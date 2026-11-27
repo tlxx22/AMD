@@ -37,6 +37,12 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    if name == 'ch4_v10_bd_histstate_v2':
+        from .bd_spec import validate_task
+        from .model_v2 import Chapter4HistoryStateModel
+        validate_task(task)
+        return Chapter4HistoryStateModel(task['C'],task['P'],task['N'],domain=task['domain'],
+                   state_profile=task['state_profile'],features=task['features'],target_idx=task['target_idx'],seed=task['seed'])
     if name in ('ModernTCN-UV-v10','ch4_v10_pdformer_him_v1'):
         return Chapter4Model(task['C'],task['P'],task['N'],spatial=name.startswith('ch4_'))
     if name in TEMPORAL:return NativeTemporal(name,task['C'],task['P'],'t' if task['domain'].startswith('PEMS') else 'h')
@@ -102,6 +108,9 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     if device.type=='cuda':torch.cuda.manual_seed_all(2024)
     prefix=Path(test_folder or task['data_path']);meta=read(prefix/'metadata.json')
     if test_folder is None and sha(prefix/'metadata.json')!=task['metadata_sha256']:raise ValueError('metadata changed')
+    if task['model']=='ch4_v10_bd_histstate_v2':
+        from .bd_spec import validate_task
+        validate_task(task,meta)
     arrays=load_arrays(prefix,meta);model=make_model(task,arrays).to(device);access=folder/(phase+'-access.jsonl')
     generator=torch.Generator().manual_seed(2024)
     if phase=='test':

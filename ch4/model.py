@@ -31,9 +31,18 @@ class Chapter4Model(nn.Module):
     def __init__(self, channels, pred_len, nodes, target_idx=0, spatial=True, seed=2024):
         super().__init__()
         self.temporal = ModernTCNUV(temporal_spec(channels, pred_len, target_idx, seed))
-        self.spatial = SpatialResponse(nodes, seed) if spatial else None
+        self.spatial = self._make_spatial(nodes, seed) if spatial else None
         self.nodes = nodes
         self.target_idx = target_idx
+
+    def _make_spatial(self, nodes, seed):
+        return SpatialResponse(nodes, seed)
+
+    def _receiver_state(self, x, flat):
+        target = flat[:, :, self.target_idx].float()
+        mean = target.mean(1)
+        var = (target - mean[:, None]).square().mean(1)
+        return torch.stack((mean, torch.log1p(var)), -1).reshape(x.shape[0], x.shape[2], 2)
 
     def forward(self, x, geo=None, sem=None, available=None, node_indices=None,
                 spatial_disabled=False, return_diagnostics=False):
@@ -59,10 +68,7 @@ class Chapter4Model(nn.Module):
                 raise ValueError('explicit target availability required')
             if available.shape != (b, l, n) or available.dtype != torch.bool:
                 raise ValueError('availability must be bool [B,L,N]')
-            target = flat[:, :, self.target_idx].float()
-            mean = target.mean(1)
-            var = (target - mean[:, None]).square().mean(1)
-            state = torch.stack((mean, torch.log1p(var)), -1).reshape(b, n, 2)
+            state = self._receiver_state(x, flat)
             ht = h[:, self.target_idx].reshape(b, n, 64, 12).permute(0, 3, 1, 2)
             delta, valid = self.spatial(ht, state, geo, sem, available, node_indices)
             h = h.clone()

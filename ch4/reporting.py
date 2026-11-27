@@ -127,7 +127,13 @@ def seal(config,folder):
                                 capture_output=True,text=True,check=True)
     verify_payload(folder,files_with_manifest,with_controls=True)
     if sha(folder/'checksums.sha256')!=checksum_sha:raise ValueError('checksum control changed')
-    publish_complete(folder/'complete.json',dict(training_tasks=len(costs),formal_test_evaluations=len(standard),
+    development={}
+    from .bd_spec import SCOPE as DEVELOPMENT_SCOPE, REVISION
+    if config['scope']==DEVELOPMENT_SCOPE:
+        development=dict(model_revision=REVISION,test_usage='development_feedback_not_blind',
+                         prior_ch4_test_evaluations=config['previous_test_evaluations'],
+                         cumulative_ch4_test_evaluations=config['previous_test_evaluations']+len(standard))
+    publish_complete(folder/'complete.json',dict(training_tasks=len(costs),formal_test_evaluations=len(standard),**development,
               epochs=sum(r['epochs'] for r in costs),updates=sum(r['updates'] for r in costs),
               worker_elapsed_sum_seconds=sum(r['worker_elapsed_seconds'] for r in costs),
               elapsed_sum_is_gpu_hours=False,manifest_sha256=sha(folder/'manifest.json'),checksums_sha256=checksum_sha,

@@ -82,7 +82,7 @@ def main():
         (folder/'test-access.jsonl').write_text('{"event":"before_forward","phase":"test","batch":0,"origins":[12]}\n'
                                                '{"event":"after_forward","phase":"test","batch":1,"samples":1,"valid":1}\n')
         metric=dict(mse=.25,mae=.5,sse=.25,sae=.5,count=1)
-        result=dict(formal_train_standardized=metric,auxiliary_physical_units=metric,positions_train_standardized=[metric],origins=1,batches=1)
+        result=dict(formal_train_standardized=metric,auxiliary_physical_units=metric,positions_train_standardized=[metric for _ in range(task['P'])],origins=1,batches=1)
         write_new(folder/'test-result.json',dict(result,task_id=args.task,best_sha256=binding['best_sha256']))
     write_new(root/'receipts'/(args.task+'-'+args.phase+'.json'),dict(task_id=args.task,phase=args.phase,result=result,
         files={str(p.relative_to(root)):sha(p) for p in folder.rglob('*') if p.is_file()}))

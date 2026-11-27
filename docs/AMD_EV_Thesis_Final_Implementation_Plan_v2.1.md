@@ -8,19 +8,19 @@ version: "v2.1-R10（PDFormer更新后空簇回滚与提前终止适配）"
 # 0. 文档定位
 
 <a id="current-research-contract"></a>
-## 当前研究合同：216项正式比较已完成，现有B/D诊断与逐版本12-task开发（2026-11-27）
+## 当前研究合同：原216项保留，histstate-v2固定规格实现与12-task准备（待实现审核）
 
 研究对象以城市电动汽车充电需求预测为核心。第三章研究时间建模，第四章在完整ModernTCN-U+V v10基础上研究空间信息扩展；CHARGED六城是六个独立EV数据域，PEMS04/08为交通流跨域比较。论文正式名称和效果结论不由工程身份代替。
 
-已完成版本采用完整v10 U/V、G5/R4；新增空间部分统一称B、D，现版本分别为PDFormer思想改造的地理/语义关系与HimNet思想改造的接收端条件低秩响应，接入最终H之后、原head/U之前；不等于两个完整原生模型。时间与空间fresh联合训练，不加载第三章真实权重。当前仅分析现有B/D可改造性；U/V结构保持。未来新嵌入模块总数为2，可两个backbone或两个增强模块，不强制一B类加一D类；位置、融合及内部结构可另审设计，须有机制依据，不以普通残差或函数/参数堆叠代替。若需要新模块，由ChatGPT完成文献深读、多方比较与最终选择；Codex不得自行搜索候选、选型或实现替代。详见§10。
+已完成v1采用完整v10 U/V、G5/R4；空间B/D分别来自PDFormer关系思想与HimNet接收端条件低秩思想，并非两个原生完整模型。用户本次同意保留这两项来源，实施有限跨历史关系与显式多变量历史状态共同条件化B/D，revision为`ch4_v10_bd_histstate_v2`，唯一固定规格见§11.1。最终target H插点、原head/U、第三章U/V结构保持；fresh联合训练，不读真实权重。本轮仅实现、合成CPU验收和12-task执行准备，不启动真实负载。不得借此选择替代模块、搜索其他结构或追加参数堆叠；未来新模块选择仍由ChatGPT深读比较后另定。
 
-独立工作区`/public/home/yueweiting/大论文/CH4-v10-spatial`、分支`M7-v10-spatial-v1`；正式q1/T2接线closure及生产commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`，父提交`3e387a9a3b52af4f0ab02763977ac399c475a6f9`。前一诊断轮入口HEAD=tracking、0/0、worktree/index clean；本次文档治理修正入口仍为同一HEAD/tracking、0/0、index空，仅canonical/M7两份已审诊断文档modified。本轮未查询实时远端，不以tracking冒充。先前79路径/r4/原子发布closure及真实producer保持历史。第三章工作区、冻结源码/配置/产物、正式216结果不动。前一轮完成只读诊断并同步研究决定；本次仅修正本canonical及[唯一M7](milestones/M7_ch4_development_and_experiments.md)的现行状态冲突，不改源码/config、不开负载、不stage/commit/push。
+原生产来源commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`；已审两文档修复精确closure为`eddb068464b7364a1025a79ef7688b4413d77b05`（唯一父节点即原生产commit），已推送且核验HEAD/tracking/实时origin一致、0/0、原工作区clean。原诊断包不重封，五份修复证据原样保全在`M7-spatial-BD-document-state-closure-r1`。本次从该实际closure建立`/public/home/yueweiting/大论文/CH4-v10-BD-v2`、分支`M7-v10-BD-v2`；新分支尚未提交或建立tracking。后续实现仅在新工作区，原`CH4-v10-spatial`、原216结果、旧AUTH与349绑定保持。本canonical和同路径唯一M7在新工作区继续维护，不建平行状态文档。
 
-最新审批取代首版19模型/228项、模型专属训练配方及固定N分段batch/并发规则：PatchSTG退出，18模型×12任务×seed2024=216项。最大16200 run-epochs；UrbanEV/CHARGED cap50、patience20，PEMS cap200、patience40。全部Adam、OneCycle、标准化MSE预测主损失；正式指标仅标准化MSE/MAE，同一strict validation MSE-best。真实零有效，方法固有辅助约束单列。联合资源探针及q1/T2接线工程审核、精确closure、外置AUTH和原216正式执行均已完成；资源选择沿用q1/T2及原batch，不再追加探针。现有封存结果的诊断统计、实现事实和可改造性结论已获ChatGPT审核接受；这不代表效果达标、新结构获批或任何新版本执行授权。
+最新审批取代首版19模型/228项、模型专属训练配方及固定N分段batch/并发规则：PatchSTG退出，18模型×12任务×seed2024=216项。最大16200 run-epochs；UrbanEV/CHARGED cap50、patience20，PEMS cap200、patience40。全部Adam、OneCycle、标准化MSE预测主损失；正式指标仅标准化MSE/MAE，同一strict validation MSE-best。真实零有效，方法固有辅助约束单列。联合资源探针及q1/T2接线工程审核、精确closure、外置AUTH和原216正式执行均已完成；资源选择沿用q1/T2及原batch，不再追加探针。现有封存结果的诊断统计、实现事实和可改造性结论已获ChatGPT审核接受；诊断接受不代表效果达标或新版本执行许可；本次v2结构实现授权来自用户后续明确固定规格，不是从诊断接受推定。
 
-第三章七类采用数据、CURRENT_ADOPTED_RESULTS、真实producer及v9/P1/V3引用链不变；M6暂停新增实验但非正式Closed，Goal1/2 Met、Goal3 Not met、单seed及test参与开发的历史保持。M8负责正文/图表/分析，M9负责终稿/复现/答辩。第四章结果诊断已完成，本次仅作文档治理修正，不沿用第三章Goal1/2/3作为第四章开发门槛；不设预先数值达标线，完整结果交用户判断。
+第三章七类采用数据、CURRENT_ADOPTED_RESULTS、真实producer及v9/P1/V3引用链不变；M6暂停新增实验但非正式Closed，Goal1/2 Met、Goal3 Not met、单seed及test参与开发的历史保持。M8负责正文/图表/分析，M9负责终稿/复现/答辩。第四章结果诊断及文档治理closure已完成，本次实施固定v2并准备送审，不沿用第三章Goal1/2/3作为第四章开发门槛；不设预先数值达标线，完整结果交用户判断。
 
-此前各轮工程审核、closure及探针producer保持历史。最新联合探针`M7-real-task-thread24-q124-probe-r2`已完成，q1/T2为当前用户批准资源选择；更早189.48小时候选及曾撤销的全q1草案均不倒改为已采用。正式结果保留在`M7-q1-t2-resource-adoption-and-formal-preparation-r1/run-formal-r1`；诊断材料在`M7-spatial-BD-postrun-diagnosis-r1`，仅为原结果的统计整理与机制分析，不是新的训练/评价producer。ChatGPT本次明确接受该诊断；原包的documents.diff、manifest/交付清单及before快照保持原交付字节，本次文档修正另记增量与SHA，不重封原包。修后文档字节仍待增量审核。
+此前各轮工程审核、closure及探针producer保持历史。联合探针`M7-real-task-thread24-q124-probe-r2`已完成，q1/T2继续复用；旧189.48小时候选及撤销草案不倒改为采用。原结果唯一producer仍为`M7-q1-t2-resource-adoption-and-formal-preparation-r1/run-formal-r1`；`M7-spatial-BD-postrun-diagnosis-r1`只是其诊断，原documents.diff、manifest及before保持原交付快照。本次实现材料在`M7-BD-histstate-v2-implementation-r1`，不是新训练/评价producer；新字节待ChatGPT实现审核。
 
 ## 0.H 已完成第三章轮次与旧规划的历史增量（不作为新M7任务许可）
 
@@ -1372,7 +1372,7 @@ UrbanEV 的 `train_validation_only` 必须在数据构造层隔离：不创建 t
 
 时间基础固定为完整ModernTCN-U+V v10及默认G5/R4。新增关系机制源于PDFormer、接收端条件参数思想源于HimNet，按§11公式改造；没有装入两个完整来源模型。最终H的target切片进行空间交互，原head与原U共同读取H*，U仍修正输出而不写回H。fresh联合训练，无独立空间预测head或额外时间旁路。
 
-上述为已完成216项比较的结构身份，不倒改旧实现。当前B/D仅诊断；后续改造或新两模块的选择职责、逐版本12task训练/test反馈按§10执行。消融、额外seed/HPO不自动授权；第四章不设置额外数值效果门槛。第三章源码、结果和历史访问保持，既有17个参照/baseline结果按来源复用。
+上述为已完成216项比较的结构身份，不倒改旧实现。当前获批开发版本为`ch4_v10_bd_histstate_v2`；具体规格与逐版本12task训练/test反馈边界按§10及§11.1执行，真实负载须在实现审核、代码closure、实际commit/AUTH绑定完成后由用户启动。消融、额外seed/HPO不自动授权；第四章不设置额外数值效果门槛。第三章源码、结果和历史访问保持，既有17个参照/baseline结果按来源复用。
 
 # 2. 第三章来源与未采用历史规划的边界
 
@@ -3175,17 +3175,19 @@ MPS 仅列可选项，须核验权限、对共享 GPU 的影响及恢复策略�
 
 # 10. M7当前授权与来源
 
-216项正式train/validation及216次test已完成并封存，生产commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`；完整结果入口和只读核验范围见唯一M7 §6。前一轮已完成既有结果诊断及现有B/D可改造性分析，ChatGPT已审核接受其统计、实现事实和可改造性结论。本次仅修正文档状态冲突，修后字节待增量审核；不选择/引入新模块，不修改模型/配置，不运行模型、测试或任何新实验。来源固定完整commit及SHA，源码可读不等于论文复现。
+216项正式train/validation及216次test已完成并封存，生产commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`。其诊断统计、实现事实和可改造性结论已获接受；文档治理已精确closure。用户本次明确同意§11.1的唯一v2结构，授权独立工作区实现、必要合成CPU验收及12-task准备，不授权本轮真实训练/validation/test、AUTH或新增实现closure。保持来源及旧生产身份，不把实现就绪称作效果已达标。
 
 **后续开发的现行协议（用户已决定；不是本轮启动许可）**：每个新主模型revision必须覆盖全部9域、12task：UrbanEV H3/H6/H9/H12各P1；AMS/JHB/LOA/MEL/SPO/SZH各H1/P1；PEMS04/08各H1/P12。只训练该主模型版本，不重复训练其余17个baseline/参照。fresh模型/优化器、q1/T2、原batch、seed2024、Adam/OneCycle/FP32、EV50/20及PEMS200/40、原数据划分/指标保持。完成全12train/validation→冻结全12best→各12test一次→标准化MAE/MSE、物理辅助、PEMS逐位置、成本/来源完整汇总封存。每版最大900 run-epochs、370400 updates，不改变已封存216任务身份。不同revision/config/task/运行目录/包严格独立，不覆盖旧结果，不warm-start或混checkpoint。
 
-每版test用于用户开发反馈和模型选择，必须累计访问，明确标为开发阶段test反馈，不称从未接触blind test；validation仍只负责best epoch，test不自动选epoch。没有Goal1/2/3或额外数值通过门槛；完整结果后由用户判断是否达到要求，Codex停止等待下一结构决定，不自动继续迭代。B/D可以实质改造，但U/V结构及第三章冻结实现不改；新模块选择由ChatGPT进行多文献比较，模块总数2，位置/融合灵活且须机制依据。本轮不作文献选型。
+每版test用于用户开发反馈和模型选择，必须累计访问，明确标为开发阶段test反馈，不称从未接触blind test；validation仍只负责best epoch，test不自动选epoch。没有Goal1/2/3或额外数值通过门槛；完整结果后由用户判断是否达到要求，Codex停止等待下一结构决定，不自动继续迭代。B/D可以实质改造，但U/V结构及第三章冻结实现不改；新模块选择由ChatGPT进行多文献比较，模块总数2，位置/融合灵活且须机制依据。本轮不作文献选型，不改变既定B/D来源。
 
-未来实际开发建议从上述生产commit建立独立worktree；诊断接受后，具体结构方案及分支/worktree仍待另行决定，本轮不创建。每个具体版本仍须工程审核和相应执行授权；已结束的216项AUTH不外推为新版本许可。
+开发工作区现已从文档closure `eddb068464b7364a1025a79ef7688b4413d77b05`建立，生产模型来源仍为`791ab775e808f3ed0c9a93136d26b37774f99fb3`。每个具体版本仍须实现审核、代码closure及相应执行授权；本轮没有AUTH或真实运行attempt，不借已结束216项AUTH启动v2。
 
 主机制来源：PDFormer `f8c8f6ad007a04fad3baee958b89504711852ce9`；HimNet `2a9aa44d1864f6fb60bdf9d14bafd6c1681e81a5`。其它外部来源详见M7来源注册；原已排除HSTGCN/core、ASTGRN/SADR、G-STAN/SC-SimGCA不恢复。PatchSTG按最新决定全局退出本轮集合，已下载来源和历史证据保留，不补入替代模型。
 
-# 11. 已封存主模型与空间公式（原批准版本；后续开发遵循§10）
+# 11. 空间实现规格：v1历史与获准实现的v2
+
+## 11.0 已封存v1公式（历史身份，不用于覆盖v2）
 
 工程身份`ch4_v10_pdformer_him_v1`不是最终论文命名。时间部分与完整v10参照同为U/V开启、G5/R4、D64、单block、ffn_ratio1、patch_size/stride1、L12/K12、large7/small3、dropout0.1、head_dropout0、RevIN affine0、不融合大小核。Urban继承cfg_adapted_v1；CHARGED/PEMS仅迁移C/P，不采用EPF patch8。P1使用原v9 U类，P12使用v10已有多步U；均从头初始化、全参数联合训练。
 
@@ -3193,13 +3195,29 @@ MPS 仅列可选项，须核验权限、对共享 GPU 的影响及恢复策略�
 
 各头拼接m64，无额外输出投影。接收端gamma=tanh(g([z;e;s]))，e16，g为82→32 GELU→8；T=mW0+((mL)⊙gamma)R，W0 64×64、L64×8、R8×64，geo/sem全部独立。ΔHt=concat(Tgeo,Tsem)Wo，Wo128×64；Ht*=Ht+ΔHt。除MLP保留bias外投影均无bias；不增LN/FFN/门控/辅助loss，不生成U/V参数或逐边64²矩阵。Wo零，W0可训练单位阵，其余线性及L/R Xavier uniform，MLP bias0，node embedding Normal(0,.02)，L/R不同时置零。先原路径初始化v10，空间初始化用局部RNG，保证主模型与v10参照时间初值相同。
 
+## 11.1 histstate-v2唯一固定实现规格（用户同意；新实现字节待审）
+
+revision=`ch4_v10_bd_histstate_v2`，scope=`m7-bd-histstate-v2-12-v1`；只扩展现有B/D的信息通路，不换来源、不增空间层。保留最终target H插点、Wp64→64、4头×16维、V64→64、原Wo128→64、原head/U和一次norm/denorm。旧model key仍分派v1或纯v10，不默认执行v2。
+
+geo offsets=(0,1,2,4)，sem=(0,1)。每支每个非零offset每head独立bias，共16参数（比v1多12）；offset0固定0、不注册参数。bias初值0，偏移只解释隐藏历史位置对齐，不是道路传播分钟。geo/sem支持、节点顺序、self及padding -1不变，不改图/缓存。
+
+共享状态使用RevIN之前现行已处理x[B,12,N,C]，不重新拟合scaler。state_profile须与域、task features和原metadata共同核对，不按C猜域：UrbanEV F=[volume,e_price,s_price,Ta,P,h]，G=[hour_sin,hour_cos,weekday_sin,weekday_cos,is_weekend]；CHARGED F=[volume,temp,humidity,pressure]、G=[]；PEMS F=[flow,occupancy,speed]、G=[]。不更改x及字段顺序，不读独立history/future calendar或未来实测变量。
+
+沿用v1目标历史mean、log1p总体方差的计算/填补口径；连续字段delta_x[0]=0，其余delta_x[k]=x[k]-x[k-1]，boundary[0]=0、其余1。唯一拼接顺序c=[target_mean,target_log1p_var,x_current_F,delta_x_F,x_current_G,boundary]，c[B,12,N,d_s]，Urban/CHARGED/PEMS的d_s=20/11/9。日历只取当前历史值、不差分；首位置不读窗口外。boundary是固定差分边界标志，available仍仅target_valid[B,L,N]，不冒充全变量mask或可靠性；差分只是已处理输入变化，不是原始观测变化率。不增可靠性门控、状态编码器、额外归一化或截断。
+
+B两支独立Q=Wq([z;c])、K=Wk([z;c])，输入84/75/73→64、无bias；V=Wv(z)。receiver Q用c[i,k]，source K/V用节点j、位置k-delta且source c也取[j,k-delta]。score=dot(Q_i,k,K_j,k-delta)/4+offset_bias；softmax沿合法邻居×offset联合归一，message64。D两支各自gamma=tanh(MLP([z;e;c]))，共享同一receiver c；MLP分别100/91/89→32 GELU→8，bias规则保留。T=mW0+((mL)⊙gamma)R，W0=64×64、L=64×8、R=8×64、e16、rank8；两支concat后经原Wo输出target增量。无新attention输出投影、边MLP、层数或额外残差。
+
+消息合法须同时满足邻居有效、k-delta>=0、source target可用、receiver target可用；全无效行安全softmax和零增量保持，padding不成为节点，非finite拒绝。先原路径初始化完整v10；新增空间用局部CPU RNG seed39025，不消费时间初始化RNG。W0单位阵、Wo全零、其它Linear Xavier uniform、MLP bias0、embedding Normal(0,.02)、offset bias0。空间关闭与实际执行但Wo零两条exact合同保持；非target H不直接回写；时间和空间fresh联合训练。
+
+新配置仅12task、900最大run-epochs/370400 updates，严格继承原主模型12task顺序及科学字段，只改revision/task ID/固定space规格和来源身份。原216断言保留，新增明确12项scope而非任意任务数。全12train/validation→全best冻结→12test各一次→封存；test标开发反馈、按原216加本版实际访问累计，不自动续训、重测或训练17基线。资源继续q1/T2、原batch；E_old=2Sg+Ss，E_new=4Sg+2Ss，是gather/logits主项2倍而非全模型倍数。delta_params=320(d_s-2)+12，分别5772/2892/2252。基于既有证据复用与差异评估接受；本轮未重新实测。旧峰值不是新版峰值；未来实际OOM等按正式失败策略停止，不降batch或追加探针。
+
 # 12. 空间关系与baseline结构
 
 主模型geo：UrbanEV官方275区域distance.csv；CHARGED各城官方WGS84椭球距离；PEMS采用发布distance.csv的距离权重（单位及是否道路物理长度未核实），派生无向图、平行边取最小合法权重、最短路不可达∞。各节点取至多8个非self有限近邻，并列按固定node order，双向并集+self，不用∞补满，不静默修改原adj。对称支持不要求对称attention。
 
 主模型sem：仅当前train目标，24小时日内均值剖面；PEMS仅构图时按小时先聚合。去均值L2归一化，严格正cosine至多8个非self，保持有向row-top-k+self。norm(centered)<=1e-12 max(1,norm(profile))为常量，仅self且不作为别人候选；真实零参与、缺失独立mask，缺训练小时不得借validation/test补齐。缓存绑定数据版本、split/node order、来源及代码SHA、方法参数。
 
-16个外部baseline为AMD、DLinear、ModernTCN、PatchTST、TimeMixer、TimeXer、iTransformer、PDFormer、HimNet、TESTAM、D2STGNN、MegaCRN、STDN、STAEformer、Graph WaveNet、AGCRN；另列完整v10及新模型，共18。保持原生机制和全部批准历史字段输入，时间模型按BN计算、无显式跨节点传播。结构与训练配置分区保存。七时间baseline跨全部第四章数据域继续使用第三章当前采用的最新统一第二轮UrbanEV MS结构，只适配N/C/L/P、target、输入及日历；不恢复历史M、C.1或弃用版本，PatchTST按实际MS的e_layers=2，ModernTCN保持B_cfg。只有九个新增空间/时空baseline适用对应数据集作者结构→作者推荐完整默认/默认入口→构造器明确默认的回退，缺必需值则报告，不任选相近数据集。完整v10与已封存主模型结构不倒改；后续主模型B/D研究按§10另审，U/V冻结。三类来源均不能携带旧训练参数覆盖§14统一协议。
+16个外部baseline为AMD、DLinear、ModernTCN、PatchTST、TimeMixer、TimeXer、iTransformer、PDFormer、HimNet、TESTAM、D2STGNN、MegaCRN、STDN、STAEformer、Graph WaveNet、AGCRN；另列完整v10及新模型，共18。保持原生机制和全部批准历史字段输入，时间模型按BN计算、无显式跨节点传播。结构与训练配置分区保存。七时间baseline跨全部第四章数据域继续使用第三章当前采用的最新统一第二轮UrbanEV MS结构，只适配N/C/L/P、target、输入及日历；不恢复历史M、C.1或弃用版本，PatchTST按实际MS的e_layers=2，ModernTCN保持B_cfg。只有九个新增空间/时空baseline适用对应数据集作者结构→作者推荐完整默认/默认入口→构造器明确默认的回退，缺必需值则报告，不任选相近数据集。完整v10与已封存主模型结构不倒改；本轮主模型v2按§11.1实现送审，U/V冻结。三类来源均不能携带旧训练参数覆盖§14统一协议。
 
 Graph WaveNet固定gcn_bool/addaptadj/randomadj=True、aptonly=False、adjtype=doubletransition，随机初始化仅指自适应参数，不随机化固定图。MegaCRN用model/traintest_MegaCRN.py默认结构；STDN PEMS08用作者默认入口conf/PEMSD4_1dim_12.conf结构，训练字段全部覆盖。PDFormer原生baseline保留train-only DTW/模式构造，主模型cosine是改造，不能互相冒名。
 
@@ -3299,7 +3317,7 @@ OneCycleLR每成功optimizer.step后一次：max_lr=.001、pct_start=.10、cos�
 
 # 16. 启动、产物和职责
 
-此前工程审核、79路径/r4/原子发布及q1/T2接线closure均已完成；q1/T2生产commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`，外置AUTH及216任务运行身份已封存。comparison-plan的execution_authorized=false保持原设计，由真实外置AUTH承担当次执行授权，不为完成状态回填配置。现正式run complete记录216训练、216test；不修改原封存包或AUTH。诊断已获接受，本次仅作文档治理修正；未来每版12task按§10独立审核、closure/身份、授权与用户最后启动，不复用旧AUTH启动新模型。初始联网/合法设备/clean与来源门禁、tmux守护、全best冻结再test-once、有界停止及失败计账机制保持；不自动重测test或恢复训练。B1仍仅helper与worker接口恢复证据，不冒称生产续跑已验收。
+此前工程审核、79路径/r4/原子发布及q1/T2接线closure均已完成；q1/T2生产commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`，外置AUTH及216任务运行身份已封存。comparison-plan的execution_authorized=false保持原设计，由真实外置AUTH承担当次执行授权，不为完成状态回填配置。现正式run complete记录216训练、216test；不修改原封存包或AUTH。诊断和文档治理已完成；本轮v2实现仍待审核，之后每版12task按§10独立审核、closure/身份、授权与用户最后启动，不复用旧AUTH启动新模型。初始联网/合法设备/clean与来源门禁、tmux守护、全best冻结再test-once、有界停止及失败计账机制保持；不自动重测test或恢复训练。B1仍仅helper与worker接口恢复证据，不冒称生产续跑已验收。
 
 实际依赖绑定须覆盖主模型、全部baseline、数据准备/读取、worker/supervisor和封存的执行链，包含包初始化、函数内导入及实际读取的配置。M7的proc_start/JSON小工具独立隔离，不再为该工具导入旧launcher。静态保守依赖闭包、实际import审计、运行时读取/验证的资产与作者来源快照分列；历史参考不是执行入口。任何漏绑/篡改负例仅使用临时合成副本，不修改第三章文件。
 
@@ -3329,7 +3347,7 @@ PDFormer固定图、候选选取、初始化与模式拟合通过分别绑定的
 
 每任务保留resolved结构和训练配置、源码/环境/数据/split/scaler/图身份、epoch/update/LR/beta1、best/last、strict-best证据、访问账、MSE/MAE两尺度、预测/真值/mask/时间/node ID及manifest/checksum/receipt/状态。汇总包含全部18模型×12任务和失败项，不只导出赢家，不自动选择论文案例、裁曲线或宣布效果成立。
 
-原216项的工程准备、实际closure与AUTH已完成，运行结果已封存。本次只修正文档；未来开发版本的AUTH仍须对应版本审核及实际closure身份，不预填commit或复用旧AUTH。本工作区canonical维护合同，唯一M7维护执行审核，docs/README导航；不创建平行milestone/current_status。M6及第三章采用索引/产物保持原字节。
+原216项的工程准备、实际closure与AUTH已完成，运行结果已封存。本次仅在独立工作区实现v2与执行准备；未来开发版本的AUTH仍须对应版本审核及实际closure身份，不预填commit或复用旧AUTH。本工作区canonical维护合同，唯一M7维护执行审核，docs/README导航；不创建平行milestone/current_status。M6及第三章采用索引/产物保持原字节。
 
 # 17. 数据完整性、公平性、无泄漏与真实成本
 
@@ -3375,14 +3393,14 @@ normalization
 
 # 18. M7开发与验证：原216项已完成，诊断接受与后续开发边界
 
-原独立ch4 wrapper、18模型适配及执行系统已完成工程审核、资源采用、精确closure和当次AUTH，原216项训练及216次test已完成封存。ChatGPT已接受现有结果诊断的统计、实现事实和B/D可改造性结论；这不代表效果达标、M7 Closed、新结构获批或新版本获得执行许可。本次仅修正文档状态冲突，新增字节待增量审核。第三章冻结实现不修改；当前结果、历史失败和下一步边界见唯一M7 §6，工程审核、训练完成、诊断接受、效果判断与阶段Closed分别记账。
+原独立ch4 wrapper、18模型适配及执行系统已完成工程审核、资源采用、closure和当次AUTH，原216训练/test已封存。诊断已接受，文档修复closure完成；当前v2唯一固定结构已获用户实现授权，新增源码/12-task准备及CPU证据待ChatGPT实现审核，不代表真实负载通过、效果达标或M7 Closed。第三章冻结实现不修改。
 
 # 19. 现行组织与旧编号映射
 
 | 阶段/会话标题 | 当前职责 |
 |---|---|
 | M0–M6 | 历史编号/名称与产物保持；M6七类数据完成、暂停新增实验，非正式Closed |
-| 大论文 07｜M7 第四章开发与实验 | 原216项训练/test已完成封存；诊断已获接受，本次文档治理增量待审；新结构与新版本执行未获批准，M7未Closed |
+| 大论文 07｜M7 第四章开发与实验 | 原216项与诊断保留；文档closure完成，histstate-v2固定规格实现/12-task准备待审；新版本真实执行未获准，M7未Closed |
 | 大论文 08｜M8 论文正文、图表与结果分析 | 正文、图表、结果叙事；原旧M12职责 |
 | 大论文 09｜M9 终稿审校、复现材料与答辩 | 终稿、复现材料、答辩；原旧M13职责 |
 
@@ -3494,7 +3512,7 @@ CHARGED：https://github.com/IntelligentSystemsLab/CHARGED
 
 # 24. 当前跨章基础与历史路线边界
 
-第四章承接完整ModernTCN-U+V v10，执行§10–16的PDFormer关系/HimNet条件低秩改造及216项统一比较；不修改第三章冻结实现或采用结果，不恢复已排除路线。M7统一工程实验，M8正文/图表/分析，M9终稿/复现/答辩。原工程实现及后续修复已审核closure，资源测量完成后已采用q1/T2，原216项训练及216次test已完成封存，诊断已获接受。本次只修正文档，后续具体B/D结构及新版本执行尚未获准；§10的每版12-task流程不等于当前启动许可。历史探针、失败、审核与生产身份保留。
+第四章承接完整ModernTCN-U+V v10，执行§10–16的PDFormer关系/HimNet条件低秩改造及216项统一比较；不修改第三章冻结实现或采用结果，不恢复已排除路线。M7统一工程实验，M8正文/图表/分析，M9终稿/复现/答辩。原工程实现及后续修复已审核closure，资源测量完成后已采用q1/T2，原216项训练及216次test已完成封存，诊断已获接受。本次histstate-v2固定规格已获实现授权，源码与12-task准备待审；真实执行仍未获准，§10流程不等于启动许可。历史探针、失败、审核与生产身份保留。
 
 ## 24.H 旧M4/M5时间路线与旧双模块总路线（原时点历史）
 
