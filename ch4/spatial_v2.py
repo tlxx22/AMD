@@ -38,6 +38,10 @@ class HistoryRelationBranch(nn.Module):
         zs=torch.cat((z,state),-1)
         return (self.q(zs).reshape(b,k,n,4,16),self.k(zs).reshape(b,k,n,4,16),self.v(z).reshape(b,k,n,4,16))
 
+    def condition_gamma(self,context,message):
+        # v2 remains receiver-only. v3 overrides this one D operation.
+        return self.condition(context)
+
     def forward(self,z,state,embedding,neighbors,available):
         b,k,n,_=z.shape
         if neighbors.ndim!=2 or neighbors.shape[0]!=n or torch.any(neighbors < -1) or torch.any(neighbors >= n):
@@ -61,7 +65,7 @@ class HistoryRelationBranch(nn.Module):
         safe_logits=torch.where(valid,logits.masked_fill(~legal,-torch.inf),torch.zeros_like(logits))
         weights=torch.softmax(safe_logits,-1).masked_fill(~legal,0).reshape(b,k,n,4,neighbors.shape[1],len(self.offsets))
         message=torch.einsum('bknhso,bknsohf->bknhf',weights,value).reshape(b,k,n,64)
-        gamma=self.condition(torch.cat((z,embedding[None,None].expand(b,k,-1,-1),state),-1))
+        gamma=self.condition_gamma(torch.cat((z,embedding[None,None].expand(b,k,-1,-1),state),-1),message)
         return self.w0(message)+self.right(self.left(message)*gamma),valid[...,0].any(-1)
 
 
@@ -72,7 +76,7 @@ class HistorySpatialResponse(nn.Module):
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(39025)
             self.project=nn.Linear(64,64,bias=False);self.embedding=nn.Embedding(nodes,16)
-            self.geo=HistoryRelationBranch((0,1,2,4),state_dim);self.sem=HistoryRelationBranch((0,1),state_dim)
+            self.geo=self._make_branch((0,1,2,4),state_dim);self.sem=self._make_branch((0,1),state_dim)
             self.output=nn.Linear(128,64,bias=False)
             for module in self.modules():
                 if isinstance(module,nn.Linear):
@@ -80,6 +84,9 @@ class HistorySpatialResponse(nn.Module):
                     if module.bias is not None: nn.init.zeros_(module.bias)
             nn.init.normal_(self.embedding.weight,0,.02)
             nn.init.eye_(self.geo.w0.weight);nn.init.eye_(self.sem.w0.weight);nn.init.zeros_(self.output.weight)
+
+    def _make_branch(self,offsets,state_dim):
+        return HistoryRelationBranch(offsets,state_dim)
 
     def forward(self,h,state,geo,sem,available,node_indices=None):
         if node_indices is None: node_indices=torch.arange(h.shape[2],device=h.device)

@@ -37,6 +37,12 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    if name == 'ch4_v10_bd_msgcond_v3':
+        from .bd_spec_v3 import validate_task
+        from .model_v3 import Chapter4MessageConditionedModel
+        validate_task(task)
+        return Chapter4MessageConditionedModel(task['C'],task['P'],task['N'],domain=task['domain'],
+                   state_profile=task['state_profile'],features=task['features'],target_idx=task['target_idx'],seed=task['seed'])
     if name == 'ch4_v10_bd_histstate_v2':
         from .bd_spec import validate_task
         from .model_v2 import Chapter4HistoryStateModel
@@ -110,6 +116,9 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     if test_folder is None and sha(prefix/'metadata.json')!=task['metadata_sha256']:raise ValueError('metadata changed')
     if task['model']=='ch4_v10_bd_histstate_v2':
         from .bd_spec import validate_task
+        validate_task(task,meta)
+    elif task['model']=='ch4_v10_bd_msgcond_v3':
+        from .bd_spec_v3 import validate_task
         validate_task(task,meta)
     arrays=load_arrays(prefix,meta);model=make_model(task,arrays).to(device);access=folder/(phase+'-access.jsonl')
     generator=torch.Generator().manual_seed(2024)

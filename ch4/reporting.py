@@ -129,8 +129,9 @@ def seal(config,folder):
     if sha(folder/'checksums.sha256')!=checksum_sha:raise ValueError('checksum control changed')
     development={}
     from .bd_spec import SCOPE as DEVELOPMENT_SCOPE, REVISION
-    if config['scope']==DEVELOPMENT_SCOPE:
-        development=dict(model_revision=REVISION,test_usage='development_feedback_not_blind',
+    from .bd_spec_v3 import SCOPE as V3_SCOPE, REVISION as V3_REVISION
+    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE):
+        development=dict(model_revision=V3_REVISION if config['scope']==V3_SCOPE else REVISION,test_usage='development_feedback_not_blind',
                          prior_ch4_test_evaluations=config['previous_test_evaluations'],
                          cumulative_ch4_test_evaluations=config['previous_test_evaluations']+len(standard))
     publish_complete(folder/'complete.json',dict(training_tasks=len(costs),formal_test_evaluations=len(standard),**development,

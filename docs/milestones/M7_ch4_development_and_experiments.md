@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**v2实现及文档增量审核、精确14路径closure和12-task正式运行已完成；用户认为结果仍不够好，当前只读诊断与方法沉淀待ChatGPT复审，无v3实现/执行许可。** 开发HEAD/tracking=`01e6abb04fc937b165298650b9f7d612842b0845`，本轮一次实时origin成功核对同值、0/0，入口worktree/index clean；之后仅canonical/M7更新。原v1模型producer仍为`791ab775e808f3ed0c9a93136d26b37774f99fb3`。当前状态见§8，§5–7保留生产时点，不倒改历史“尚未启动”。
+状态：**msgcond-v3结构已获用户同意，独立实现、11项合成CPU验收及12-task准备完成；新增字节待ChatGPT实现审核，真实负载未启动。** 开发基点为v2两文档closure `98644673ce3b222e82982a9b8a2c2c0765f718dd`，新工作区`CH4-v10-BD-v3`、分支`M7-v10-BD-v3`尚无tracking，index为空、实现未提交；来源v2三端0/0且clean。v2真实producer仍为`01e6abb04fc937b165298650b9f7d612842b0845`，原v1为`791ab775e808f3ed0c9a93136d26b37774f99fb3`。现行状态见§9，§5–8保留当时送审/生产时点。
 
 ## 1. 权威分工、现场与保护
 
@@ -462,3 +462,19 @@ AMS/MEL/SPO最佳validation分别改善0.08996%/1.79432%/1.79208%，test MSE却�
 数学补审纠正原候选的解释力度：候选2的共享线性状态差在softmax中消去receiver常量，新增项成为source偏置，不取消原q_z/k_z的receiver依赖；MLP([z;e;c;m-z])与MLP([z;e;c;m])首层可逆重参数化，新增能力来自消息输入而非减法本身，latent同宽不等于物理同坐标。候选1联合softmax严格分解为同lag邻居softmax及logsumexp lag质量，独立receiver gate才改变能力取舍；固定采样间隔、lag和自由bias下线性时间标签可吸收，不证明跨尺度适配。候选3须区分历史K=12与U控制点3；PEMS K=P=12时满列秩lifting不必压缩，native Flatten_Head另有自由768→12线性输出，U的低秩增量不限制整个head为rank3；最后锚点减少直接位置边，不等于整窗历史信息全丢失。
 
 原示例不能原样当作已论证v3规格；现有B/D仍可研究，但不为凑三方向保留无所称功能的解释，也不据此强制选择替代模块。canonical §10.1补明允许有机制依据的实质改造及原创轻量机制/架构，改造幅度不预设硬限、来源不以顶会/现成模块为必要条件；仍保护U/V、恰好两个新增模块及具体科学方案审批。仅新版本实现或实验指令受方案决定前置限制，已授权诊断/文档修正不受阻；增加优化轨迹、softmax不变性/重参数化/秩审查方法，修正§12旧送审时点。未选rho或A、未选新模块、未实现v3；最多两个未来证据缺口只记录、不运行。新统计脚本首次发现D未收录v1访问日志SHA而停止，改从原producer manifest核对新读取来源后完成，失败脚本/日志保留，不是生产身份漂移。无模型/GPU/optimizer/训练/评价/测试套件、权重或数组读取，无AUTH/attempt/worktree/stage/commit/push；修后字节待ChatGPT一次增量审核。
+
+## 9. msgcond-v3消息条件化实现与独立12-task准备（新增字节待审核）
+
+用户已同意B保持histstate-v2、D加入本支实际聚合消息。v2诊断/优化日志/数学补审已获接受，两个已审文档closure为98644673ce3b222e82982a9b8a2c2c0765f718dd，父01e6abb04fc937b165298650b9f7d612842b0845；这只是文档closure，不改v2训练producer。核对来源HEAD/tracking/实时origin一致、0/0且clean后建立独立v3工作区；原v2工作区及历史实现/运行/诊断/补审包原字节保持。v2效果仍按用户“不够好”保留。
+
+唯一revision ch4_v10_bd_msgcond_v3，scope m7-bd-msgcond-v3-12-v1，固定规格见canonical §11.2。B的所有投影/gather/mask/联合softmax/message、state和图不变；D两支各自a=condition[0]([z;e;c])+F.linear(m,Wm)，再沿原GELU/Linear/tanh及完整W0和rank8响应。两份零Wm[32,64]在全部v2初始化后注册，共4096参数，无bias、无随机数消耗、无detach；不改成m-z，不添其它机制。v2只提取默认原行为的工厂/condition方法，v3独立薄wrapper及显式分派；时间U/V、head、最终target H与一次norm/denorm保持。
+
+定向CPU共11唯一用例/11实际执行，全部Passed，0失败/0skip，unittest耗时11.249秒；10项新增＋1项原v2稀疏/dense受影响参考。覆盖三profile共同参数/RNG/注册及optimizer收录、Wm零且Wo非零的D/完整输出exact、独立非零公式与自身message、两阶段梯度、P1/P12边界、旧分派、scope/身份/协议负例，以及一次12-task最小合成监督器（24普通CPU子进程，全训练→全best冻结→各test claim一次→封存）。仅合成fixture前向/反传和空载optimizer构造，真实模型输入/optimizer更新/GPU查询/真实checkpoint读取均0；合成完成240仅测试记账，不计真实test访问。失败记录为空是本轮实际结果，不拼接不同版本Passed。
+
+独立计划由固定v2计划SHA 54ef0cd7299c4c65ce566e61e8bd018533f67e52adb18ab950d488f7614de83d逐task允许变换生成，原序12task及科学训练/数据/B/state保持；q1/T2、原batch、900最大run-epochs/370400 updates。依赖闭包363项（原356来源路径按新工作区归属重绑定，新增4个runtime文件、父计划、v3资源评估、v3资源配置共7）；旧356/349绑定和comparison-plan不改。实际test仍228，本版planned12；只有实际执行后才能累计240。17参照及v1/v2来源复用，不重训。
+
+资源复用v2正式12-task成功、原q1/T2采用及历史图/峰值证据。新增FP32权重/梯度/Adam双动量64KiB；两支投影前向4096·B·12·N MAC，激活/反向/临时量情景最大271MiB，不扩大B的邻居/lag主张量。旧峰值仍为真实旧producer，情景不是新版实测或硬上界。结论：基于既有证据复用与差异评估接受；本轮未重新实测。未来启动仍查合法分配/空闲显存，技术故障停止，无追加GPU探针或自动降batch。
+
+持续授权同步：ChatGPT可在既定章节与保护边界内完成机制分析后，将明确结构方案与实现、必要CPU验收和既定12-task准备指令一起给出，不再逐版等额外结构确认；用户可纠正、拒绝或不执行。新模块仍由ChatGPT多文献深读比较和选择，Codex不选型，允许有依据的原创改造、恰好两个新增模块及灵活插点/融合；不扩大训练超参数、seed、任务、额外实验额度、test边界、资源上限、破坏性操作或跨章保护范围。实现审核、精确closure、实际commit/AUTH及用户最后启动仍必须完成；每版交付后停止，等待ChatGPT下一明确方案或用户新指令。
+
+外置证据`amd-execution-evidence/m7/M7-BD-msgcond-v3-implementation-r1`包含源码/文档diff、前后SHA、精确候选清单、资源评估、计划、测试日志和不可启动操作草案。新增实现字节尚未由ChatGPT审核；无正式AUTH/真实attempt、无stage/commit/push、无真实训练/validation/test或CUDA负载。旧§7–8时点不倒改，未实现或承诺v3效果、未关闭M7。

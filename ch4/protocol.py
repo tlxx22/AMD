@@ -61,7 +61,7 @@ def dataset_protocol(domain):
 
 
 def resolved_optimization(name,domain):
-    if name not in (*MODELS,'ch4_v10_bd_histstate_v2'):raise ValueError('model excluded from current scope')
+    if name not in (*MODELS,'ch4_v10_bd_histstate_v2','ch4_v10_bd_msgcond_v3'):raise ValueError('model excluded from current scope')
     cfg=dataset_protocol(domain);cfg['cap']=cfg['max_epochs']
     cfg['auxiliary']=({'native_moe':1.} if name=='AMD' else
                       {'worst_avoidance':.5,'best_choice':.5,'is_quantile':False,
@@ -74,7 +74,11 @@ def validate_plan(plan):
     import math
     expected={(d,h,m) for d,h in [('UrbanEV',h) for h in (3,6,9,12)]+[(d,1) for d in (*CITIES,'PEMS04','PEMS08')] for m in MODELS}
     tasks=plan['tasks']
-    from .bd_spec import REVISION, SCOPE, ORDER, validate_task
+    from .bd_spec import REVISION, SCOPE, ORDER, validate_task, validate_parent_tasks
+    previous_tests=216
+    if plan.get('scope')=='m7-bd-msgcond-v3-12-v1':
+        from .bd_spec_v3 import REVISION, SCOPE, ORDER, validate_task, validate_parent_tasks
+        previous_tests=228
     development=plan.get('scope')==SCOPE
     if development:
         if len(tasks)!=12 or plan['models']!=[REVISION] or [(t['domain'],t['H']) for t in tasks]!=ORDER:
@@ -85,10 +89,9 @@ def validate_plan(plan):
             raise ValueError('v2 development feedback identity')
         if (plan.get('training_jobs'),plan.get('max_run_epochs'),plan.get('proposed_max_optimizer_updates'),plan.get('formal_test_evaluations'))!=(12,900,370400,12):
             raise ValueError('v2 declared execution budget')
-        if (plan.get('previous_test_evaluations'),plan.get('planned_additional_test_evaluations'))!=(216,12):
+        if (plan.get('previous_test_evaluations'),plan.get('planned_additional_test_evaluations'))!=(previous_tests,12):
             raise ValueError('v2 development test ledger')
         for task in tasks: validate_task(task)
-        from .bd_spec import validate_parent_tasks
         validate_parent_tasks(plan)
     else:
         if plan.get('scope','m7-v10-spatial-216-v1')!='m7-v10-spatial-216-v1':raise ValueError('unregistered execution scope')
