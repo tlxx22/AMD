@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**msgcond-v3结构已获用户同意，独立实现、11项合成CPU验收及12-task准备完成；新增字节待ChatGPT实现审核，真实负载未启动。** 开发基点为v2两文档closure `98644673ce3b222e82982a9b8a2c2c0765f718dd`，新工作区`CH4-v10-BD-v3`、分支`M7-v10-BD-v3`尚无tracking，index为空、实现未提交；来源v2三端0/0且clean。v2真实producer仍为`01e6abb04fc937b165298650b9f7d612842b0845`，原v1为`791ab775e808f3ed0c9a93136d26b37774f99fb3`。现行状态见§9，§5–8保留当时送审/生产时点。
+状态：**msgcond-v3已完成实现审核、精确closure、实际AUTH及12-task训练/test；本轮完成后技术文本核验通过，诊断与文档新增字节待ChatGPT审核，效果待用户判断，M7未Closed。** 当前工作区`CH4-v10-BD-v3`/分支`M7-v10-BD-v3`，实际producer与HEAD=`bbcc72dd85164e7ec874da35914e97abe9dc781c`，入口HEAD=tracking、0/0、clean/index空；本轮未重试实时origin，不冒称三端一致。v2 producer仍为`01e6abb04fc937b165298650b9f7d612842b0845`，v1仍为`791ab775e808f3ed0c9a93136d26b37774f99fb3`。现行状态见§10；§5–9保留历史送审及生产时点。
 
 ## 1. 权威分工、现场与保护
 
@@ -463,7 +463,7 @@ AMS/MEL/SPO最佳validation分别改善0.08996%/1.79432%/1.79208%，test MSE却�
 
 原示例不能原样当作已论证v3规格；现有B/D仍可研究，但不为凑三方向保留无所称功能的解释，也不据此强制选择替代模块。canonical §10.1补明允许有机制依据的实质改造及原创轻量机制/架构，改造幅度不预设硬限、来源不以顶会/现成模块为必要条件；仍保护U/V、恰好两个新增模块及具体科学方案审批。仅新版本实现或实验指令受方案决定前置限制，已授权诊断/文档修正不受阻；增加优化轨迹、softmax不变性/重参数化/秩审查方法，修正§12旧送审时点。未选rho或A、未选新模块、未实现v3；最多两个未来证据缺口只记录、不运行。新统计脚本首次发现D未收录v1访问日志SHA而停止，改从原producer manifest核对新读取来源后完成，失败脚本/日志保留，不是生产身份漂移。无模型/GPU/optimizer/训练/评价/测试套件、权重或数组读取，无AUTH/attempt/worktree/stage/commit/push；修后字节待ChatGPT一次增量审核。
 
-## 9. msgcond-v3消息条件化实现与独立12-task准备（新增字节待审核）
+## 9. msgcond-v3消息条件化实现与独立12-task准备（历史送审快照；实际完成见§10）
 
 用户已同意B保持histstate-v2、D加入本支实际聚合消息。v2诊断/优化日志/数学补审已获接受，两个已审文档closure为98644673ce3b222e82982a9b8a2c2c0765f718dd，父01e6abb04fc937b165298650b9f7d612842b0845；这只是文档closure，不改v2训练producer。核对来源HEAD/tracking/实时origin一致、0/0且clean后建立独立v3工作区；原v2工作区及历史实现/运行/诊断/补审包原字节保持。v2效果仍按用户“不够好”保留。
 
@@ -478,3 +478,20 @@ AMS/MEL/SPO最佳validation分别改善0.08996%/1.79432%/1.79208%，test MSE却�
 持续授权同步：ChatGPT可在既定章节与保护边界内完成机制分析后，将明确结构方案与实现、必要CPU验收和既定12-task准备指令一起给出，不再逐版等额外结构确认；用户可纠正、拒绝或不执行。新模块仍由ChatGPT多文献深读比较和选择，Codex不选型，允许有依据的原创改造、恰好两个新增模块及灵活插点/融合；不扩大训练超参数、seed、任务、额外实验额度、test边界、资源上限、破坏性操作或跨章保护范围。实现审核、精确closure、实际commit/AUTH及用户最后启动仍必须完成；每版交付后停止，等待ChatGPT下一明确方案或用户新指令。
 
 外置证据`amd-execution-evidence/m7/M7-BD-msgcond-v3-implementation-r1`包含源码/文档diff、前后SHA、精确候选清单、资源评估、计划、测试日志和不可启动操作草案。新增实现字节尚未由ChatGPT审核；无正式AUTH/真实attempt、无stage/commit/push、无真实训练/validation/test或CUDA负载。旧§7–8时点不倒改，未实现或承诺v3效果、未关闭M7。
+
+
+## 10. msgcond-v3完成后审计、完整比较及B/D可行性（2026-11-29，北京时间；诊断新增字节待审）
+
+此前§9实现/CPU/计划/启动链已由ChatGPT接受，精确13路径closure及实际producer为`bbcc72dd85164e7ec874da35914e97abe9dc781c`，父`98644673ce3b222e82982a9b8a2c2c0765f718dd`。实际AUTH SHA=`864dba1d9b2f66352deec705c322dcece81aa6fc6de1931d39cb9b7103c4d25b`，计划/config SHA=`1ba756f36158b17848874af8958d89f609628006a9e64462ff66ca2e353a8a9a`。用户启动后结果唯一producer为`M7-BD-msgcond-v3-implementation-r1/run-v3-r1`，complete SHA=`84f1960ba991d389c00f9ee1c61da7f06fc4d1966c650723e2661adafcadee8e`。原送审包和complete科学Pending不回填，不倒改v2 producer或历史负向结果。
+
+本轮仅消费既有文本和源码。12train/12test、12best冻结/claim、844 epochs、364276 updates与波次/生命周期/成本逐项一致；全训练结束后才进入原序test，训练访问中无test。原监督器和24worker的PID/start与命令关联均已退出、会话不存在，无所属running/staging/failure或重复任务。实际累计test从228至240，development_feedback_not_blind。生产473文件checksum成功声明复用；本轮逐份验证实际读文本SHA，192个二进制仅stat和封存引用，不打开/反序列化/重哈希。不是新增test评价或全包重新校验。
+
+共同池为17固定参照＋v1/v2/v3＝20模型，240整体、480位置，所有rank重新计算，同值并列最小名次；既有标量SAE/SSE/count及位置合计核验通过。v3相对v2为AMS/SPO/PEMS04三项双改善、Urban四H/JHB/LOA/MEL/PEMS08八项双退、SZH MAE退/MSE改善。Urban macro rank2.75/2.75，v2为1.25/1.50；CHARGED v3为5.50/8.00，v2为5.333333/7.50、v1为3.50/4.666667，池变化引起旧rank变化不等于旧指标改变。v3六城等权MAE/MSE为0.05266291192/0.09299959003，MAE较v2改善而MSE略退；MEL MAE/MSE排名8/15，SPO8/11，双指标分歧不得省略。
+
+PEMS04整体9/20，相对v2改善0.4247%/0.7219%，PEMS08整体10/20，相对v2退0.03765%/0.30959%；两域相对v1仍双改善且明显优于纯时间v10，但相对STAEformer仍高19.3238%/31.8144%及18.9580%/36.0538%。PEMS04长位置略改善，08 P1–P5双改善、P6–7分歧、P8–12双退；P12相对STAEformer仍高34.16%/57.13%与32.12%/58.59%。完整结果与物理辅助独立表保留，不将单seed称显著；用户尚未评价v3效果，v2不满意不扩张为v3裁决。
+
+v3全部364276条optimizer事件finite，lr/beta1与原完整OneCycle公式及history相符，旧v1/v2的714850条沿已审摘要复用，未作新的逐点跨版exact声明。没有协议漂移证据。PEMS04/08超clip5均0，best185/173、200cap，末20轮best新增改善0.10165%/0%、末10轮均0；不因cap建议加epoch。Urban最佳验证改善但test退、SPO相反，后段train/validation分离只能标过拟合样迹象，不能直接归因于冻结best的test。worker elapsed合计77020.29242087249秒，首train到末test可观察跨度77224.56303024292秒（不含初始准入/最终封存），均非GPU小时或纯GPU步时。
+
+源码确认v3只给D新增两份消息投影4096参数，B数学/state/最终H/head/U/V结构不变但共同参数仍联合训练。新增receiver与实际m共同条件化能力不等于已证Wm有效抑制或gamma饱和；聚合后不可识别源/lag分布、支持外/窗外信息和缺少显式未来位置条件仍是接口边界。报告仅保留聚合分布输入、显式状态相关lag先验两个有限研究模板，审查softmax常量、重参数化、固定时间标签bias和K/P秩条件，不确定下一版或选模块。若无可信机制依据，返回ChatGPT多文献研究，不能声称现B/D已被证明不可解决。
+
+证据目录`amd-execution-evidence/m7/M7-BD-msgcond-v3-postrun-diagnosis-r1`。主统计首次通过；可选matplotlib绘图因环境缺库失败，保留日志，不安装依赖、不重跑模型，以完整逐epoch CSV/数值报告交付曲线证据，补充报告与身份检查通过。canonical §10.1保留方法并将共同池规则一般化；两文档新增字节及诊断待ChatGPT审核。源码、计划/363绑定、AUTH、旧结果及第三章来源保持；无模型/GPU/optimizer/训练/评价/测试套件、checkpoint/数组读取，无新AUTH/attempt/worktree/模块检索/下一版实现或stage/commit/push。完成后停在审核前，效果由用户判断。
