@@ -42,7 +42,7 @@ class HistoryRelationBranch(nn.Module):
         # v2 remains receiver-only. v3 overrides this one D operation.
         return self.condition(context)
 
-    def forward(self,z,state,embedding,neighbors,available):
+    def aggregate(self,z,state,neighbors,available):
         b,k,n,_=z.shape
         if neighbors.ndim!=2 or neighbors.shape[0]!=n or torch.any(neighbors < -1) or torch.any(neighbors >= n):
             raise ValueError('neighbors outside node order or padding')
@@ -63,10 +63,18 @@ class HistoryRelationBranch(nn.Module):
         legal=legal.unsqueeze(3).expand_as(logits).flatten(-2);logits=logits.flatten(-2)
         valid=legal.any(-1,keepdim=True)
         safe_logits=torch.where(valid,logits.masked_fill(~legal,-torch.inf),torch.zeros_like(logits))
+        if getattr(self,'uniform_relation',False):
+            safe_logits=torch.zeros_like(safe_logits).masked_fill(~legal,-torch.inf)
+            safe_logits=torch.where(valid,safe_logits,torch.zeros_like(safe_logits))
         weights=torch.softmax(safe_logits,-1).masked_fill(~legal,0).reshape(b,k,n,4,neighbors.shape[1],len(self.offsets))
         message=torch.einsum('bknhso,bknsohf->bknhf',weights,value).reshape(b,k,n,64)
+        return message,valid[...,0].any(-1)
+
+    def forward(self,z,state,embedding,neighbors,available):
+        b,k,n,_=z.shape
+        message,valid=self.aggregate(z,state,neighbors,available)
         gamma=self.condition_gamma(torch.cat((z,embedding[None,None].expand(b,k,-1,-1),state),-1),message)
-        return self.w0(message)+self.right(self.left(message)*gamma),valid[...,0].any(-1)
+        return self.w0(message)+self.right(self.left(message)*gamma),valid
 
 
 class HistorySpatialResponse(nn.Module):

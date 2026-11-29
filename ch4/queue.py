@@ -16,7 +16,7 @@ from .dependencies import verify_closure,execution_seeds,execution_assets
 from .runtime_io import read,write_new
 from .runtime_io import proc_start,bounded_shutdown,PROCESS_POLL_SECONDS
 from . import lifecycle
-from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
+from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,V4_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
 
 ROOT=Path(__file__).resolve().parents[1]
 SCOPE='m7-v10-spatial-216-v1'
@@ -45,10 +45,11 @@ def admission(config,auth_path,online=True):
     c=read(config);a=read(auth_path)
     from .bd_spec import SCOPE as DEVELOPMENT_SCOPE
     from .bd_spec_v3 import SCOPE as V3_SCOPE
-    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
-    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
+    from .bd_spec_v4 import SCOPE as V4_SCOPE
+    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
+    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
         raise PermissionError('exact development authorization required')
-    allowed_blockers=(V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
+    allowed_blockers=(V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
                       V2_AUTH_BOUND_BLOCKERS if c['scope']==DEVELOPMENT_SCOPE else AUTH_BOUND_BLOCKERS)
     if set(c['preparation_blockers'])-set(allowed_blockers) or not c.get('resource_frozen'):raise PermissionError('unclosed engineering/resource admission')
     # The exact post-review AUTH and clean actual commit below discharge these
@@ -80,7 +81,7 @@ def admission(config,auth_path,online=True):
     return c,a
 
 
-def freeze_best(c,folder):
+def freeze_best(c,folder,destination=None):
     folder=Path(folder);rows=[]
     for task in c['tasks']:
         result=read(folder/task['id']/'train-result.json')
@@ -88,16 +89,22 @@ def freeze_best(c,folder):
         if result['task_id']!=task['id'] or not result['training_complete'] or result['test_accesses']!=0:raise ValueError('all training must complete before test')
         if sha(path)!=result['best_sha256']:raise ValueError('best checksum')
         rows.append(dict(task_id=task['id'],best_sha256=result['best_sha256'],training_binding=result['binding']))
-    write_new(folder/'frozen-best.json',dict(tasks=rows,config_sha256=sha(folder/'config.json')))
+    write_new(destination or folder/'frozen-best.json',dict(tasks=rows,config_sha256=sha(folder/'config.json')))
     return rows
 
 
 def claim_test(folder,task_id):
-    folder=Path(folder);frozen=read(folder/'frozen-best.json')
+    folder=Path(folder);c=read(folder/'config.json')
+    from .bd_spec_v4 import SCOPE as V4_SCOPE
+    path=folder/'frozen-best.json';extra={}
+    if c.get('scope')==V4_SCOPE:
+        from .grouped_execution import freeze_path
+        path=freeze_path(c,folder,task_id);extra['freeze_path']=str(path.relative_to(folder))
+    frozen=read(path)
     if frozen['config_sha256']!=sha(folder/'config.json'):raise PermissionError('frozen config changed')
     row=next(r for r in frozen['tasks'] if r['task_id']==task_id)
     # Existing claim is ambiguous/in progress/completed: never evaluate again.
-    write_new(folder/'claims'/(task_id+'.json'),dict(task_id=task_id,freeze_sha256=sha(folder/'frozen-best.json'),created=time.time()))
+    write_new(folder/'claims'/(task_id+'.json'),dict(task_id=task_id,freeze_sha256=sha(path),created=time.time(),**extra))
     return row
 
 
@@ -182,9 +189,20 @@ def supervise(config,auth,folder):
             entry['failure_receipt']=reference
             if reference:failure_receipts.append(reference)
         try:
-            for phase,waves in [('train',a['resource_plan']['waves']),('test',[[t['id']] for t in c['tasks']])]:
-                if phase=='test':freeze_best(c,folder)
-                for wave_no,wave in enumerate(waves):
+            from .bd_spec_v4 import SCOPE as V4_SCOPE
+            if c['scope']==V4_SCOPE:
+                from .grouped_execution import stages
+                execution=stages(c,folder,freeze_best)
+            else:
+                def batch_stages():
+                    yield 'train',a['resource_plan']['waves']
+                    freeze_best(c,folder)
+                    yield 'test',[[t['id']] for t in c['tasks']]
+                execution=batch_stages()
+            counters={'train':0,'test':0}
+            for phase,waves in execution:
+                for wave in waves:
+                    wave_no=counters[phase];counters[phase]+=1
                     check_stop()
                     children=[]
                     wave_entries=[]

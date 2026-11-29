@@ -61,7 +61,8 @@ def dataset_protocol(domain):
 
 
 def resolved_optimization(name,domain):
-    if name not in (*MODELS,'ch4_v10_bd_histstate_v2','ch4_v10_bd_msgcond_v3'):raise ValueError('model excluded from current scope')
+    from .bd_spec_v4 import MODELS as V4_MODELS
+    if name not in (*MODELS,'ch4_v10_bd_histstate_v2','ch4_v10_bd_msgcond_v3',*V4_MODELS):raise ValueError('model excluded from current scope')
     cfg=dataset_protocol(domain);cfg['cap']=cfg['max_epochs']
     cfg['auxiliary']=({'native_moe':1.} if name=='AMD' else
                       {'worst_avoidance':.5,'best_choice':.5,'is_quantile':False,
@@ -80,7 +81,11 @@ def validate_plan(plan):
         from .bd_spec_v3 import REVISION, SCOPE, ORDER, validate_task, validate_parent_tasks
         previous_tests=228
     development=plan.get('scope')==SCOPE
-    if development:
+    from .bd_spec_v4 import SCOPE as V4_SCOPE, validate_fixed_plan
+    grouped=plan.get('scope')==V4_SCOPE
+    if grouped:
+        validate_fixed_plan(plan)
+    elif development:
         if len(tasks)!=12 or plan['models']!=[REVISION] or [(t['domain'],t['H']) for t in tasks]!=ORDER:
             raise ValueError('exact12 v2 ordered task coverage')
         if [t['id'] for t in tasks]!=[f'{d}-H{h}-{REVISION}-s2024' for d,h in ORDER]:
@@ -107,7 +112,8 @@ def validate_plan(plan):
         windows=task['endpoints'][0]-12-task['H']-task['P']+2
         steps=math.ceil(windows/actual['batch'])
         if (task['train_origins'],task['steps_per_epoch'],task['max_updates'])!=(windows,steps,steps*actual['max_epochs']):raise ValueError('window/update budget')
-    if sum(t['training']['max_epochs'] for t in tasks)!=(900 if development else 16200):raise ValueError('epoch budget')
+    if sum(t['training']['max_epochs'] for t in tasks)!=(2500 if grouped else 900 if development else 16200):raise ValueError('epoch budget')
     if development and sum(t['max_updates'] for t in tasks)!=370400:raise ValueError('v2 update budget')
+    if grouped and sum(t['max_updates'] for t in tasks)!=992400:raise ValueError('v4 update budget')
     validate_resource_admission(plan)
     return True

@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**msgcond-v3已完成实现审核、精确closure、实际AUTH及12-task训练/test；本轮完成后技术文本核验通过，诊断与文档新增字节待ChatGPT审核，效果待用户判断，M7未Closed。** 当前工作区`CH4-v10-BD-v3`/分支`M7-v10-BD-v3`，实际producer与HEAD=`bbcc72dd85164e7ec874da35914e97abe9dc781c`，入口HEAD=tracking、0/0、clean/index空；本轮未重试实时origin，不冒称三端一致。v2 producer仍为`01e6abb04fc937b165298650b9f7d612842b0845`，v1仍为`791ab775e808f3ed0c9a93136d26b37774f99fb3`。现行状态见§10；§5–9保留历史送审及生产时点。
+状态：**v3完成后诊断、图形与两文档已获审核并精确closure；当前forecastcond-v4及固定四消融块32-task实现准备，新增字节待ChatGPT审核，真实负载未启动，M7未Closed。** v3文档closure为`0e3ea7c646a588f8cb8a043f4d7ec1ffe2d3b112`，父/真实训练producer仍为`bbcc72dd85164e7ec874da35914e97abe9dc781c`。closure已核验HEAD/tracking/实时origin一致、0/0、clean；随后建立`CH4-v10-BD-v4`/`M7-v10-BD-v4`，新分支尚无tracking。v3工作区保持clean。现行状态见§11，§5–10保留历史送审/生产时点；实际累计开发test240。
 
 ## 1. 权威分工、现场与保护
 
@@ -480,7 +480,7 @@ AMS/MEL/SPO最佳validation分别改善0.08996%/1.79432%/1.79208%，test MSE却�
 外置证据`amd-execution-evidence/m7/M7-BD-msgcond-v3-implementation-r1`包含源码/文档diff、前后SHA、精确候选清单、资源评估、计划、测试日志和不可启动操作草案。新增实现字节尚未由ChatGPT审核；无正式AUTH/真实attempt、无stage/commit/push、无真实训练/validation/test或CUDA负载。旧§7–8时点不倒改，未实现或承诺v3效果、未关闭M7。
 
 
-## 10. msgcond-v3完成后审计、完整比较及B/D可行性（2026-11-29，北京时间；诊断新增字节待审）
+## 10. msgcond-v3完成后审计、完整比较及B/D可行性（2026-11-29历史交付快照；其后已接受并文档closure）
 
 此前§9实现/CPU/计划/启动链已由ChatGPT接受，精确13路径closure及实际producer为`bbcc72dd85164e7ec874da35914e97abe9dc781c`，父`98644673ce3b222e82982a9b8a2c2c0765f718dd`。实际AUTH SHA=`864dba1d9b2f66352deec705c322dcece81aa6fc6de1931d39cb9b7103c4d25b`，计划/config SHA=`1ba756f36158b17848874af8958d89f609628006a9e64462ff66ca2e353a8a9a`。用户启动后结果唯一producer为`M7-BD-msgcond-v3-implementation-r1/run-v3-r1`，complete SHA=`84f1960ba991d389c00f9ee1c61da7f06fc4d1966c650723e2661adafcadee8e`。原送审包和complete科学Pending不回填，不倒改v2 producer或历史负向结果。
 
@@ -495,3 +495,24 @@ v3全部364276条optimizer事件finite，lr/beta1与原完整OneCycle公式及hi
 源码确认v3只给D新增两份消息投影4096参数，B数学/state/最终H/head/U/V结构不变但共同参数仍联合训练。新增receiver与实际m共同条件化能力不等于已证Wm有效抑制或gamma饱和；聚合后不可识别源/lag分布、支持外/窗外信息和缺少显式未来位置条件仍是接口边界。报告仅保留聚合分布输入、显式状态相关lag先验两个有限研究模板，审查softmax常量、重参数化、固定时间标签bias和K/P秩条件，不确定下一版或选模块。若无可信机制依据，返回ChatGPT多文献研究，不能声称现B/D已被证明不可解决。
 
 证据目录`amd-execution-evidence/m7/M7-BD-msgcond-v3-postrun-diagnosis-r1`。主统计首次通过；可选matplotlib绘图因环境缺库失败，保留日志，不安装依赖、不重跑模型，以完整逐epoch CSV/数值报告交付曲线证据，补充报告与身份检查通过。canonical §10.1保留方法并将共同池规则一般化；两文档新增字节及诊断待ChatGPT审核。源码、计划/363绑定、AUTH、旧结果及第三章来源保持；无模型/GPU/optimizer/训练/评价/测试套件、checkpoint/数组读取，无新AUTH/attempt/worktree/模块检索/下一版实现或stage/commit/push。完成后停在审核前，效果由用户判断。
+
+
+## 11. forecastcond-v4预测条件化与固定消融32-task准备（2026-11-30，北京时间；新增字节待审）
+
+本轮先仅提交v3已审两文档，实际closure为0e3ea7c646a588f8cb8a043f4d7ec1ffe2d3b112，父bbcc72dd85164e7ec874da35914e97abe9dc781c；提交内字节与审核SHA一致，三端0/0且clean。外置closure证据`M7-BD-msgcond-v3-diagnosis-document-closure-r1`保留实际回执。由此创建独立v4工作区/分支，原v3工作区不改，文档closure不是新的训练producer。§10原绘图缺库记录保留当时身份，后续经用户允许的独立matplotlib图形证据复用，不修改固定训练环境。
+
+本轮唯一主模型ch4_v10_bd_forecastcond_v4及scope m7-bd-forecastcond-v4-with-v1-ablations-32-v1，精确公式见canonical §11.3。原时间H不写回空间增量；原native head+U形成q，不detach，在标准化目标预测加入delta后原多通道denorm一次。B原始消息接口明确与旧D响应分开；v2/v3默认forward仍原计算。预测条件进入D的32维前激活，P1不注册w_p，P12有规范位置u；Theta[P,12]共享但valid分支独立。标量收缩避免完整[B,P,K,N,64]，旧Wo彻底不注册，不串联两个零投影。时间/公共初始化与RNG保护，新增w_p隔离seed39026，参数相对v3 P1−7988、P12−7792。
+
+仅四块获批消融：v4均匀合法关系、v4去新增预测条件；原v1均匀合法关系、原v1静态W0响应。后两者严格保持v1两维统计、旧offset及H融合，不混v2/v3。未参与forward的Q/K/offset或预测条件/低秩参数保留注册但单列有效参数，不将其算为生效容量。各任务fresh公共初值一致，不读旧checkpoint。
+
+独立32-task从冻结v3和原M7 v1计划逐字段变换：完整v4 12项900epochs/370400updates，四消融各5项400/155500，总2500/992400。原数据、图、协议、seed、batch、q1/T2保持。九组Urban20→AMS→JHB→LOA→MEL→SPO→SZH→PEMS04→PEMS08五项；每组全训练→全best冻结→同序test→技术核验，单队列自动接续，不依test效果选择任务。组路径及全局波号/claim不碰撞；旧全批模式保持。原216项完整v1/17参照仅绑定引用，不计新评价。当前test240，planned32，未来实际全完成才为272，始终development feedback非blind。
+
+定向CPU覆盖小合成三profile/两P、公共初始化/RNG、零输出/关闭exact、H/非target不改与原调用次数、原始B稀疏/dense、safe mask、显式T与收缩forward/gradient、q/u及消融、梯度启动、旧revision分派、精确32科学差异/预算及真实监督器合成子进程的九组冻结/test-once/封存和技术故障停止。普通浮点沿既定1e-6+1e-5尺度容差，exact不放宽。首轮模型9项通过；分组fixture初轮漏before_forward被原计账门禁拒绝，已补齐事件并保留失败日志及复验；不改生命周期门禁。计划首次误取同对象重序列化runtime config的文件SHA而拒绝，修正为父计划已绑定原冻结comparison-plan，历史字节未变。完整链第二次在seal重复claim核验处暴露新scope仍取全批冻结路径的问题；保留断言，将其绑定对应组冻结，并在汇总后再核验组完整性。第三次完整32链通过，旧全批监督器受影响路径亦通过。14个唯一CPU用例共17次执行，14次成功与3次历史失败保留；最终受影响用例均通过，不拼接不同实现Passed。
+
+资源沿用原batch、q1/T2和v3正式12-task成功，评估B未变、P维32/8宽条件激活/反向/优化器及移除Wo，最大临时情景与历史余量在resource-assessment逐域列出。结论：基于既有证据复用与差异评估接受；本轮未重新实测。旧峰值不改称v4实测，参数减少不证明速度/显存更好；无新GPU探针或自动降batch。真实checkpoint、原始观测/test与预测数组未读，真实模型负载未执行。
+
+论文不展示开发版本演进流水账；一张主对比表16外部baseline＋M7纯时间v10＋最终采用模型。Urban消融只展示四H等权macro，保留逐H标量和来源；两套版本消融不混称单因素。已有研究方法及持续结构方案授权不变，不新增seed/HPO/模块搜索，v4机制未证有效。
+
+后续训练组织按用户已明确的持续决定执行：完整主模型与当版实际结构及融合方式对应的明确消融进入同一训练链，暂定消融数据范围为Urban四H与PEMS08；每个数据组训练完成并冻结本组全部best后立即执行该组test，再进入下一组。仅额外追加原v1消融是本次一次性安排，以后不自动追加旧版本消融。后续消融矩阵由ChatGPT随具体结构方案明确，Codex不得自行扩展；各版启动前单列主模型与消融任务数、整批预算和固定顺序。本次已审代码与32-task计划不因这项文档澄清变化。
+
+外置`M7-BD-forecastcond-v4-implementation-r1`保存代码/文档diff、前后SHA、候选清单、32-task计划/实际依赖、资源分析、测试失败/通过证据及不可启动OPERATIONS。新工作区index空、未stage/commit/push，无正式AUTH/真实attempt。初始一次联网、合法GPU及来源检查由未来用户总启动器完成，后台不依持续SSH。停止于ChatGPT实现审核前；后续精确closure→实际commit/AUTH→轻量准备→用户最后启动，不为回填标记递归提交。

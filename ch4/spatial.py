@@ -59,11 +59,16 @@ class RelationBranch(nn.Module):
         valid = legal.any(-1, keepdim=True)
         # Never evaluate softmax on an all -inf row.
         safe_logits = torch.where(valid, logits.masked_fill(~legal, -torch.inf), torch.zeros_like(logits))
+        if getattr(self, 'uniform_relation', False):
+            safe_logits = torch.zeros_like(safe_logits).masked_fill(~legal, -torch.inf)
+            safe_logits = torch.where(valid, safe_logits, torch.zeros_like(safe_logits))
         weights = torch.softmax(safe_logits, -1).masked_fill(~legal, 0)
         weights = weights.reshape(b, k, n, 4, neighbors.shape[1], len(self.offsets))
         message = torch.einsum('bknhso,bknsohf->bknhf', weights, value).reshape(b, k, n, 64)
         context = torch.cat((z, embedding[None, None].expand(b, k, -1, -1),
                              state[:, None].expand(-1, k, -1, -1)), -1)
+        if getattr(self, 'static_response', False):
+            return self.w0(message), valid[..., 0].any(-1)
         gamma = self.condition(context)
         response = self.w0(message) + self.right(self.left(message) * gamma)
         return response, valid[..., 0].any(-1)

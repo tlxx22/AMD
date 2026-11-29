@@ -37,6 +37,16 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    from .bd_spec_v4 import MODELS as V4_MODELS, validate_task as validate_v4, ablation
+    if name in V4_MODELS:
+        validate_v4(task)
+        if name in V4_MODELS[:3]:
+            from .model_v4 import Chapter4ForecastConditionedModel
+            return Chapter4ForecastConditionedModel(task['C'],task['P'],task['N'],domain=task['domain'],
+                       state_profile=task['state_profile'],features=task['features'],target_idx=task['target_idx'],seed=task['seed'],
+                       uniform_relation=ablation(name)=='uniform_relation',no_forecast_condition=ablation(name)=='no_forecast_condition')
+        from .model_v1_ablations import Chapter4V1Ablation
+        return Chapter4V1Ablation(task['C'],task['P'],task['N'],ablation=ablation(name),target_idx=task['target_idx'],seed=task['seed'])
     if name == 'ch4_v10_bd_msgcond_v3':
         from .bd_spec_v3 import validate_task
         from .model_v3 import Chapter4MessageConditionedModel
@@ -120,6 +130,8 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     elif task['model']=='ch4_v10_bd_msgcond_v3':
         from .bd_spec_v3 import validate_task
         validate_task(task,meta)
+    from .bd_spec_v4 import MODELS as V4_MODELS, validate_task as validate_v4
+    if task['model'] in V4_MODELS:validate_v4(task,meta)
     arrays=load_arrays(prefix,meta);model=make_model(task,arrays).to(device);access=folder/(phase+'-access.jsonl')
     generator=torch.Generator().manual_seed(2024)
     if phase=='test':
