@@ -37,6 +37,13 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    from .bd_spec_v5 import MODELS as V5_MODELS, validate_task as validate_v5, ablation as ablation_v5
+    if name in V5_MODELS:
+        validate_v5(task)
+        from .model_v5 import Chapter4LagReadoutModel
+        return Chapter4LagReadoutModel(task['C'],task['P'],task['N'],domain=task['domain'],
+            state_profile=task['state_profile'],features=task['features'],target_idx=task['target_idx'],seed=task['seed'],
+            no_lag_correction=ablation_v5(name)=='no_lag_correction',shared_readout=ablation_v5(name)=='shared_readout')
     from .bd_spec_v4 import MODELS as V4_MODELS, validate_task as validate_v4, ablation
     if name in V4_MODELS:
         validate_v4(task)
@@ -131,6 +138,8 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
         from .bd_spec_v3 import validate_task
         validate_task(task,meta)
     from .bd_spec_v4 import MODELS as V4_MODELS, validate_task as validate_v4
+    from .bd_spec_v5 import MODELS as V5_MODELS, validate_task as validate_v5
+    if task['model'] in V5_MODELS:validate_v5(task,meta)
     if task['model'] in V4_MODELS:validate_v4(task,meta)
     arrays=load_arrays(prefix,meta);model=make_model(task,arrays).to(device);access=folder/(phase+'-access.jsonl')
     generator=torch.Generator().manual_seed(2024)

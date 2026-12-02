@@ -1,13 +1,14 @@
-"""Only the approved v4 nine-group schedule; reuse owned queue, claims and seal."""
+"""Only the approved v4/v5 nine-group schedules; reuse owned queue, claims and seal."""
 from pathlib import Path
 from .bd_spec_v4 import SCOPE,groups_for
+from .bd_spec_v5 import SCOPE as V5_SCOPE
 from .runtime_io import read,write_new
 from .imports import sha
 
 
 def checked_groups(c):
     groups=c.get('execution_groups')
-    if c.get('scope')!=SCOPE or groups!=groups_for(c['tasks']) or any(not g['task_ids'] for g in groups):raise ValueError('wrong/empty/missing execution group')
+    if c.get('scope') not in (SCOPE,V5_SCOPE) or groups!=groups_for(c['tasks']) or any(not g['task_ids'] for g in groups):raise ValueError('wrong/empty/missing execution group')
     ids=[i for g in groups for i in g['task_ids']]
     if ids!=[t['id'] for t in c['tasks']] or len(ids)!=len(set(ids)):raise ValueError('group task coverage/order')
     return groups

@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**forecastcond-v4及本批四消融块已完成32训练/32test，累计272次开发test；本轮技术文本核验通过，完整结果/同版消融诊断及方法论更新待ChatGPT审核，M7未Closed。** 实际producer commit=`7702237d043781f535f946cfe642331ba1dde1ca`。入口HEAD=tracking、0/0且clean；本轮不重试既有代理失败的实时origin，不宣称三端一致。现行完成后记录见§12，§11保留实施准备历史。用户认为PEMS仍不满意、CHARGED部分城市改善；无v5实现或新实验授权。
+状态：**v4诊断及方法论更新已获ChatGPT接受，两文档精确closure为`9ba2543e09cfa669f781582fa9b0158547f2a312`；当前lagreadout-v5限定实现、合成CPU与22-task准备已完成，新字节待ChatGPT审核。实际累计272开发test，无v5正式AUTH或真实attempt，M7未Closed。** v4真实producer仍为`7702237d043781f535f946cfe642331ba1dde1ca`。本轮closure三端一致0/0、旧v4工作区clean；从实际closure建立`CH4-v10-BD-v5`/`M7-v10-BD-v5`，新分支无tracking。用户对v4的PEMS仍不满意、CHARGED部分城市改善的判断保留；现行v5记录见§13，§12为已接受v4诊断历史。
 
 ## 1. 权威分工、现场与保护
 
@@ -518,7 +518,7 @@ v3全部364276条optimizer事件finite，lr/beta1与原完整OneCycle公式及hi
 外置`M7-BD-forecastcond-v4-implementation-r1`保存代码/文档diff、前后SHA、候选清单、32-task计划/实际依赖、资源分析、测试失败/通过证据及不可启动OPERATIONS。新工作区index空、未stage/commit/push，无正式AUTH/真实attempt。初始一次联网、合法GPU及来源检查由未来用户总启动器完成，后台不依持续SSH。停止于ChatGPT实现审核前；后续精确closure→实际commit/AUTH→轻量准备→用户最后启动，不为回填标记递归提交。
 
 
-## 12. forecastcond-v4整轮完成后审计与同版消融（2026-12-02，北京时间；本轮新增字节待审核）
+## 12. forecastcond-v4整轮完成后审计与同版消融（2026-12-02历史交付快照；其后已接受并文档closure）
 
 **forecastcond-v4当前完成与诊断（2026-12-02，北京时间；本轮新增字节待ChatGPT审核）**：唯一producer为`M7-BD-forecastcond-v4-implementation-r1/run-v4-r1`，实际commit `7702237d043781f535f946cfe642331ba1dde1ca`；计划SHA `e440f52b2765e1da82ef9adaaa05ecb02961c390348c216299b3200756364cdd`，AUTH SHA `9196c9bf865fd17c4d373a710b06213be75660a315d7dc442cb747fa0805f168`，complete SHA `dc5173d8176e6647ec47c30e1a5e6da28ff54294ea0da08e5db965dc008218bd`，manifest SHA `f00c2ddba206a566085e4fecab6f72349912bb9772423191dc07b450bc9687fe`。32训练/32test、32best/claim、九组顺序和访问逐项对账；12 full实绩860epochs/366036updates、v4两消融770/307760、v1两追加788/309704，总2418/983500。worker训练elapsed合计173560.60475499462秒，首worker至末worker可观察跨度173982.52520799637秒，非GPU小时且不含初始准入/最终封存。原监督器及64worker身份均退出、会话不存在，无所属失败/运行/暂存任务；本批新增32、累计272开发test。
 
@@ -531,3 +531,25 @@ v3全部364276条optimizer事件finite，lr/beta1与原完整OneCycle公式及hi
 审计脚本首次整轮执行通过；全部32任务实绩与64receipt/128生命周期、32claim、9组freeze/complete对账，所有test都在所属组全部训练退出及绑定best冻结后发生，组序自动接续且无跨任务重叠。文本消费逐份SHA；历史优化摘要复用，不重扫旧更新日志；未重新哈希/解码真实二进制。后续单文件metadata检查曾误写PEMS08-prefix-r2路径，在打开前FileNotFoundError；正确路径由固定计划取PEMS08-prefix-r1，前述正式审计一直使用计划路径并通过。该工具路径失误保留日志，不误报生产损坏，不修改任何producer。
 
 机制诊断保留空间消息、条件响应研究价值，同时指出关系选择与输出融合值得重新组织；现有证据不证明继续小改最优，也未证明现B/D不可改。v4 full PEMS均无clip>5，末20轮best改善仅0.10916%/0.07968%、末10轮0；不因cap加epoch。六城validation与test方向一致仍不等于D因果；没有城市消融不推广。具体下一结构交ChatGPT决定，Codex不选新B/D、公式、插点或超参数，不建立v5计划/AUTH/attempt，不运行模型/训练/test/资源探针，不读取权重或观测数组，不stage/commit/push。
+
+## 13. lagreadout-v5固定实现与22-task准备（2026-12-02，北京时间；新字节待审）
+
+任务一仅提交获审两文档，内容SHA未再改动；实际closure `9ba2543e09cfa669f781582fa9b0158547f2a312`，父`7702237d043781f535f946cfe642331ba1dde1ca`，三端一致0/0、index/worktree clean，回执在`M7-BD-forecastcond-v4-postrun-review-closure-r1`。§12诊断与方法论已被ChatGPT接受，原报告、封存数据及科学Pending快照未改；文档closure不替代v4训练producer。
+
+从该closure建立独立v5工作区，固定revision `ch4_v10_bd_lagreadout_v5`、scope `m7-bd-lagreadout-v5-with-ablations-22-v1`。B保留原联合m0算术，再以per-lag mu/logZ和[z;c]/q/u的GELU条件校正lag质量；D保留原响应并增加Omega[2,P,12,64]的p/k专属读出。精确公式、参数shape、局部RNG39027、mask/guard及边界见canonical §11.4；不改原B同lag关系、图/窗/状态或U/V，不新增第三模块。参数增量Urban11392、CHARGED10816、PEMS27648；原w与Omega常量分量冗余如实记录，不把注册数当独立能力维度。
+
+完整12项＋no_lag五项＋shared_readout五项=22fresh，上限1700epochs/681400updates。九组Urban12→六城各1→PEMS04一项→PEMS08三项，逐组全训练/冻结/test-once/核验自动接续；原q1/T2、各域batch、seed2024和统一科学字段不变。5项v4 full缓存（Urban四H、PEMS08）单列第四角，不产生新receipt/claim/test或成本；双关闭与v4有效梯度及短合成Adam等价不保证重训指标逐位相同。当前真实累计272，本版planned22，未完成不得写294。Urban四H等权、PEMS08完整位置，交互用同一误差尺度；不对无四角域作同样归因，不续加v1消融。
+
+CPU唯一13用例，实际48次执行、46通过2失败；最终r4同一字节13/13通过。r1 FP32平方损失梯度超界，r3未归一化同cotangent仍1/4096元素超界（最大1.3532117e-6），不能将前者仅归因于两侧cotangent。最终保留FP32前向/归一化VJP，加FP64未归一化VJP数学核验；生产公式和atol1e-6/rtol1e-5未改。r3 FP32未归一化补强不宣称通过，数值适用边界明确提交ChatGPT审核。失败快照、修正diff、复验及22-task九组合成监督日志完整保留。合成成功22/22与294累计是fixture，不是真实实验；另验Urban组完成后技术失败停止后续，缓存不造claim。无真实模型/观测/预测/权重读取、GPU查询或启动器执行。旧v1/v2/v3/v4/v10分派、公共初值/时间RNG及冻结U/V保护通过；源码绑定381项，旧v4计划373项保持原字节。
+
+资源结合已封存v4正式成功、q1/T2来源与本次lag统计/P维条件、反向/临时量评估，结论“基于既有证据复用与差异评估接受；本轮未重新实测”。不把旧峰值或估计当v5实测，不机械新增探针或改batch；未来启动仍核对合法GPU分配、当前空闲及进程。外置`M7-BD-lagreadout-v5-implementation-r1`含独立计划、缓存来源、参数与科学差异、完整diff/清单、CPU日志、资源评估、AUTH.draft及OPERATIONS。草案commit=null/两批准false，尚不可启动；新工作区index空、未stage/commit/push，无正式AUTH/attempt。等待ChatGPT实现审核，然后精确closure、实际commit/AUTH绑定、用户最后启动。新机制收益未评价，不宣称审核新字节或M7 Closed。现行§10.1方法逐字保持。
+
+### 13.1 Omega FP32原条件恢复、等价修复与修后准备（本轮新字节待增量审核）
+
+ChatGPT本轮直读审查接受v5固定公式、任务科学合同、缓存来源、旧版本保护、方法论和执行接线；未授权代码closure或真实训练。§13原实施包48次执行、46通过2失败与各次中间精度检查是历史记录，E全包原字节保持。本轮唯一新证据及后续启动草案目录为`M7-BD-lagreadout-v5-numerical-repair-r1`，不把旧E计划或启动器混入新入口。
+
+恢复原r1 A（分别square().mean()）及r3 B（共同linspace cotangent，不除numel），同fixture/seed/构造顺序/FP32及原atol1e-6/rtol1e-5。逐个m/gamma/Omega/W0/L/R梯度输出shape、超界数、最大差、索引、两侧值和逐元素容差。原A left.weight 2个超界；B w0.weight 1个、left.weight 3个。W0单项重排只解决W0差异，不能冒称A/B已闭合。实际最小修复在Omega路径将两项改为先W0(m)、R(low*gamma)投影再各自与Omega相乘求和，保留原共享w算序和全部B/gamma/q/u/Theta；不合并w/Omega，无自定义backward、FP64生产、hook、缩放、clamp、epsilon、detach或运行时回退。单p内两个向量不堆成完整T[B,P,K,N,64]；no_lag的W0(m0)每支复用一次，shared不做新增投影。
+
+生产修后原A/B全部六组梯度通过，8个持久定向用例通过。两项外置诊断ID跨四阶段共8次，加持久8次，共10唯一ID/16执行、12通过4失败；失败来自修前原路径及W0单项定位，各次真实错误输出保留，5个具名gradient subTest超界不混为5个task。原48次历史不重跑/重记；归一化FP32与FP64只保留补充角色。邻近exact/空支持/有限反向/梯度启动/消融和投影计数通过；未受影响的B公式、初始化/旧分派及22-task合成监督按SHA复用。
+
+R计划由原prepare重新生成，22个task对象与E完全相等，381绑定按实际修后源码与材料路径更新；22fresh＋5缓存、1700epochs/681400updates、九组原序及q1/T2原batch保持。缓存文件与E逐字节相同，真实累计test仍272。资源新增量计入全P两支autograd保存和前向/反向计算，参数/优化器状态增量0，未把单个临时张量当总峰值；资源结论“基于既有证据复用与差异评估接受；本轮未重新实测”。R启动/配置/AUTH草案/输出路径统一，Bash/AST和绑定静态检查通过；commit=null、两批准false，无正式AUTH/attempt、GPU查询或真实负载。仓库只在原14候选内修Omega、测试和两文档，其余10条原字节保持；index空，不stage/commit/push。旧v4工作区/closure及封存包不改，停止在ChatGPT增量审核前。

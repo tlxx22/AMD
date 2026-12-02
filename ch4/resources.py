@@ -8,6 +8,7 @@ from .imports import sha
 
 AUTH_BOUND_BLOCKERS=['q1/T2 wiring engineering review pending', 'exact Git closure and actual AUTH pending']
 V2_AUTH_BOUND_BLOCKERS=['BD histstate v2 implementation review pending', 'exact Git closure and actual AUTH pending']
+V5_AUTH_BOUND_BLOCKERS=['BD lagreadout v5 implementation review pending', 'exact Git closure and actual AUTH pending']
 V4_AUTH_BOUND_BLOCKERS=['BD forecastcond v4 implementation review pending', 'exact Git closure and actual AUTH pending']
 V3_AUTH_BOUND_BLOCKERS=['BD msgcond v3 implementation review pending', 'exact Git closure and actual AUTH pending']
 THREAD_ENV={'OMP_NUM_THREADS':'2','MKL_NUM_THREADS':'2','OPENBLAS_NUM_THREADS':'1',
