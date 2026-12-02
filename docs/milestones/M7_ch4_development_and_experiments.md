@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**v3完成后诊断、图形与两文档已获审核并精确closure；当前forecastcond-v4及固定四消融块32-task实现准备，新增字节待ChatGPT审核，真实负载未启动，M7未Closed。** v3文档closure为`0e3ea7c646a588f8cb8a043f4d7ec1ffe2d3b112`，父/真实训练producer仍为`bbcc72dd85164e7ec874da35914e97abe9dc781c`。closure已核验HEAD/tracking/实时origin一致、0/0、clean；随后建立`CH4-v10-BD-v4`/`M7-v10-BD-v4`，新分支尚无tracking。v3工作区保持clean。现行状态见§11，§5–10保留历史送审/生产时点；实际累计开发test240。
+状态：**forecastcond-v4及本批四消融块已完成32训练/32test，累计272次开发test；本轮技术文本核验通过，完整结果/同版消融诊断及方法论更新待ChatGPT审核，M7未Closed。** 实际producer commit=`7702237d043781f535f946cfe642331ba1dde1ca`。入口HEAD=tracking、0/0且clean；本轮不重试既有代理失败的实时origin，不宣称三端一致。现行完成后记录见§12，§11保留实施准备历史。用户认为PEMS仍不满意、CHARGED部分城市改善；无v5实现或新实验授权。
 
 ## 1. 权威分工、现场与保护
 
@@ -497,7 +497,7 @@ v3全部364276条optimizer事件finite，lr/beta1与原完整OneCycle公式及hi
 证据目录`amd-execution-evidence/m7/M7-BD-msgcond-v3-postrun-diagnosis-r1`。主统计首次通过；可选matplotlib绘图因环境缺库失败，保留日志，不安装依赖、不重跑模型，以完整逐epoch CSV/数值报告交付曲线证据，补充报告与身份检查通过。canonical §10.1保留方法并将共同池规则一般化；两文档新增字节及诊断待ChatGPT审核。源码、计划/363绑定、AUTH、旧结果及第三章来源保持；无模型/GPU/optimizer/训练/评价/测试套件、checkpoint/数组读取，无新AUTH/attempt/worktree/模块检索/下一版实现或stage/commit/push。完成后停在审核前，效果由用户判断。
 
 
-## 11. forecastcond-v4预测条件化与固定消融32-task准备（2026-11-30，北京时间；新增字节待审）
+## 11. forecastcond-v4预测条件化与固定消融32-task准备（2026-11-30历史交付；后续已审并完成执行）
 
 本轮先仅提交v3已审两文档，实际closure为0e3ea7c646a588f8cb8a043f4d7ec1ffe2d3b112，父bbcc72dd85164e7ec874da35914e97abe9dc781c；提交内字节与审核SHA一致，三端0/0且clean。外置closure证据`M7-BD-msgcond-v3-diagnosis-document-closure-r1`保留实际回执。由此创建独立v4工作区/分支，原v3工作区不改，文档closure不是新的训练producer。§10原绘图缺库记录保留当时身份，后续经用户允许的独立matplotlib图形证据复用，不修改固定训练环境。
 
@@ -516,3 +516,18 @@ v3全部364276条optimizer事件finite，lr/beta1与原完整OneCycle公式及hi
 后续训练组织按用户已明确的持续决定执行：完整主模型与当版实际结构及融合方式对应的明确消融进入同一训练链，暂定消融数据范围为Urban四H与PEMS08；每个数据组训练完成并冻结本组全部best后立即执行该组test，再进入下一组。仅额外追加原v1消融是本次一次性安排，以后不自动追加旧版本消融。后续消融矩阵由ChatGPT随具体结构方案明确，Codex不得自行扩展；各版启动前单列主模型与消融任务数、整批预算和固定顺序。本次已审代码与32-task计划不因这项文档澄清变化。
 
 外置`M7-BD-forecastcond-v4-implementation-r1`保存代码/文档diff、前后SHA、候选清单、32-task计划/实际依赖、资源分析、测试失败/通过证据及不可启动OPERATIONS。新工作区index空、未stage/commit/push，无正式AUTH/真实attempt。初始一次联网、合法GPU及来源检查由未来用户总启动器完成，后台不依持续SSH。停止于ChatGPT实现审核前；后续精确closure→实际commit/AUTH→轻量准备→用户最后启动，不为回填标记递归提交。
+
+
+## 12. forecastcond-v4整轮完成后审计与同版消融（2026-12-02，北京时间；本轮新增字节待审核）
+
+**forecastcond-v4当前完成与诊断（2026-12-02，北京时间；本轮新增字节待ChatGPT审核）**：唯一producer为`M7-BD-forecastcond-v4-implementation-r1/run-v4-r1`，实际commit `7702237d043781f535f946cfe642331ba1dde1ca`；计划SHA `e440f52b2765e1da82ef9adaaa05ecb02961c390348c216299b3200756364cdd`，AUTH SHA `9196c9bf865fd17c4d373a710b06213be75660a315d7dc442cb747fa0805f168`，complete SHA `dc5173d8176e6647ec47c30e1a5e6da28ff54294ea0da08e5db965dc008218bd`，manifest SHA `f00c2ddba206a566085e4fecab6f72349912bb9772423191dc07b450bc9687fe`。32训练/32test、32best/claim、九组顺序和访问逐项对账；12 full实绩860epochs/366036updates、v4两消融770/307760、v1两追加788/309704，总2418/983500。worker训练elapsed合计173560.60475499462秒，首worker至末worker可观察跨度173982.52520799637秒，非GPU小时且不含初始准入/最终封存。原监督器及64worker身份均退出、会话不存在，无所属失败/运行/暂存任务；本批新增32、累计272开发test。
+
+983500新optimizer事件finite且与原OneCycle公式/history一致，未重扫旧优化日志；352二进制仅stat并复用生产1071项校验声明，不读权重/原始观测/预测数组。21完整模型252条、20消融、552位置及固定18池独立复算，标量SAE/SSE/count与表对账。v4相对v3为5双改善、6双退、1分歧；Urban等权MAE/MSE为0.4001673388/0.3650064407，21池macro rank2.5/2.5、固定18池1/1。六城macro为0.0513907295/0.0887943518、21池rank4.5/6.833333；JHB/MEL/SPO改善、AMS/LOA/SZH退，MEL MAE第1/MSE第12的弱项保留。PEMS04相对v3双退0.20943%/0.30675%，PEMS08 MAE改善0.02621%而MSE退0.01937%；短位置损失抵消后段小收益，PEMS04后段也退，不能概括预测条件主要改善长位置。
+
+同版PEMS08 uniform相对full：v1双改善1.19257%/2.94246%，v4双改善0.15602%/0.57430%；Urban v4 uniform双退0.57110%/0.77069%，v1为MAE退0.20910%而MSE改善0.33646%，不据此全域uniform或称B无用。v4 no_forecast在PEMS08使误差增加2.94110%/4.19833%、全部位置双退；支持新增条件在当前融合内的价值，不分离q/u，不证明新融合优于旧融合。v3→v4条件、读出与插点组合变化不可拆为已证独立贡献；Theta秩、native head能力和U增量边界按实际接口分析，不把K=P=12认定必然压缩。用户认为PEMS仍不满意、CHARGED部分城市改善，效果由用户裁决；不设置自动通过线或进入v5。独立诊断`M7-BD-forecastcond-v4-postrun-diagnosis-r1`及本轮文档待ChatGPT审核，原complete科学Pending/封存包保持。
+
+本轮canonical §10.1原位替换为“每轮主模型与消融结果分析及下一步指令生成方法”：任务矩阵推导计数、全链/九组核验、完整共同池及固定17参照视图、同版消融独立分析、全任务训练优化/分块成本、信息流数学审查、事实/推导/假设/未知分类、改造与替换决策及持续授权反馈。保留原v2/v3历史应用，不另建方法论或状态副本。主比较一张论文表，Urban消融只展示四H等权，开发版本比较仅内部诊断；一次性v1消融不自动延续。
+
+审计脚本首次整轮执行通过；全部32任务实绩与64receipt/128生命周期、32claim、9组freeze/complete对账，所有test都在所属组全部训练退出及绑定best冻结后发生，组序自动接续且无跨任务重叠。文本消费逐份SHA；历史优化摘要复用，不重扫旧更新日志；未重新哈希/解码真实二进制。后续单文件metadata检查曾误写PEMS08-prefix-r2路径，在打开前FileNotFoundError；正确路径由固定计划取PEMS08-prefix-r1，前述正式审计一直使用计划路径并通过。该工具路径失误保留日志，不误报生产损坏，不修改任何producer。
+
+机制诊断保留空间消息、条件响应研究价值，同时指出关系选择与输出融合值得重新组织；现有证据不证明继续小改最优，也未证明现B/D不可改。v4 full PEMS均无clip>5，末20轮best改善仅0.10916%/0.07968%、末10轮0；不因cap加epoch。六城validation与test方向一致仍不等于D因果；没有城市消融不推广。具体下一结构交ChatGPT决定，Codex不选新B/D、公式、插点或超参数，不建立v5计划/AUTH/attempt，不运行模型/训练/test/资源探针，不读取权重或观测数组，不stage/commit/push。
