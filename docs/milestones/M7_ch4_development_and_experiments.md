@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**v4诊断及方法论更新已获ChatGPT接受，两文档精确closure为`9ba2543e09cfa669f781582fa9b0158547f2a312`；当前lagreadout-v5限定实现、合成CPU与22-task准备已完成，新字节待ChatGPT审核。实际累计272开发test，无v5正式AUTH或真实attempt，M7未Closed。** v4真实producer仍为`7702237d043781f535f946cfe642331ba1dde1ca`。本轮closure三端一致0/0、旧v4工作区clean；从实际closure建立`CH4-v10-BD-v5`/`M7-v10-BD-v5`，新分支无tracking。用户对v4的PEMS仍不满意、CHARGED部分城市改善的判断保留；现行v5记录见§13，§12为已接受v4诊断历史。
+状态：**v5已完成实现增量审核、精确14路径closure/正式AUTH及22训练/22test，累计294开发test；本轮完成后诊断与文档新增字节待ChatGPT审核，效果由用户判断，M7未Closed。** 实际producer `34c6862b79a86e1e2c9b5660b68e5c806d9af381`，父`9ba2543e09cfa669f781582fa9b0158547f2a312`；当前HEAD/tracking/实时origin一致0/0，入口clean。当前结果与本轮读取边界见§13.2；§13/§13.1待审及未启动文字保留其历史交付时点。
 
 ## 1. 权威分工、现场与保护
 
@@ -532,7 +532,7 @@ v3全部364276条optimizer事件finite，lr/beta1与原完整OneCycle公式及hi
 
 机制诊断保留空间消息、条件响应研究价值，同时指出关系选择与输出融合值得重新组织；现有证据不证明继续小改最优，也未证明现B/D不可改。v4 full PEMS均无clip>5，末20轮best改善仅0.10916%/0.07968%、末10轮0；不因cap加epoch。六城validation与test方向一致仍不等于D因果；没有城市消融不推广。具体下一结构交ChatGPT决定，Codex不选新B/D、公式、插点或超参数，不建立v5计划/AUTH/attempt，不运行模型/训练/test/资源探针，不读取权重或观测数组，不stage/commit/push。
 
-## 13. lagreadout-v5固定实现与22-task准备（2026-12-02，北京时间；新字节待审）
+## 13. lagreadout-v5固定实现与22-task准备（2026-12-02历史送审；其后已审核并完成运行）
 
 任务一仅提交获审两文档，内容SHA未再改动；实际closure `9ba2543e09cfa669f781582fa9b0158547f2a312`，父`7702237d043781f535f946cfe642331ba1dde1ca`，三端一致0/0、index/worktree clean，回执在`M7-BD-forecastcond-v4-postrun-review-closure-r1`。§12诊断与方法论已被ChatGPT接受，原报告、封存数据及科学Pending快照未改；文档closure不替代v4训练producer。
 
@@ -544,7 +544,7 @@ CPU唯一13用例，实际48次执行、46通过2失败；最终r4同一字节13
 
 资源结合已封存v4正式成功、q1/T2来源与本次lag统计/P维条件、反向/临时量评估，结论“基于既有证据复用与差异评估接受；本轮未重新实测”。不把旧峰值或估计当v5实测，不机械新增探针或改batch；未来启动仍核对合法GPU分配、当前空闲及进程。外置`M7-BD-lagreadout-v5-implementation-r1`含独立计划、缓存来源、参数与科学差异、完整diff/清单、CPU日志、资源评估、AUTH.draft及OPERATIONS。草案commit=null/两批准false，尚不可启动；新工作区index空、未stage/commit/push，无正式AUTH/attempt。等待ChatGPT实现审核，然后精确closure、实际commit/AUTH绑定、用户最后启动。新机制收益未评价，不宣称审核新字节或M7 Closed。现行§10.1方法逐字保持。
 
-### 13.1 Omega FP32原条件恢复、等价修复与修后准备（本轮新字节待增量审核）
+### 13.1 Omega FP32原条件恢复、等价修复与修后准备（历史送审快照；其后已通过增量审核）
 
 ChatGPT本轮直读审查接受v5固定公式、任务科学合同、缓存来源、旧版本保护、方法论和执行接线；未授权代码closure或真实训练。§13原实施包48次执行、46通过2失败与各次中间精度检查是历史记录，E全包原字节保持。本轮唯一新证据及后续启动草案目录为`M7-BD-lagreadout-v5-numerical-repair-r1`，不把旧E计划或启动器混入新入口。
 
@@ -553,3 +553,19 @@ ChatGPT本轮直读审查接受v5固定公式、任务科学合同、缓存来�
 生产修后原A/B全部六组梯度通过，8个持久定向用例通过。两项外置诊断ID跨四阶段共8次，加持久8次，共10唯一ID/16执行、12通过4失败；失败来自修前原路径及W0单项定位，各次真实错误输出保留，5个具名gradient subTest超界不混为5个task。原48次历史不重跑/重记；归一化FP32与FP64只保留补充角色。邻近exact/空支持/有限反向/梯度启动/消融和投影计数通过；未受影响的B公式、初始化/旧分派及22-task合成监督按SHA复用。
 
 R计划由原prepare重新生成，22个task对象与E完全相等，381绑定按实际修后源码与材料路径更新；22fresh＋5缓存、1700epochs/681400updates、九组原序及q1/T2原batch保持。缓存文件与E逐字节相同，真实累计test仍272。资源新增量计入全P两支autograd保存和前向/反向计算，参数/优化器状态增量0，未把单个临时张量当总峰值；资源结论“基于既有证据复用与差异评估接受；本轮未重新实测”。R启动/配置/AUTH草案/输出路径统一，Bash/AST和绑定静态检查通过；commit=null、两批准false，无正式AUTH/attempt、GPU查询或真实负载。仓库只在原14候选内修Omega、测试和两文档，其余10条原字节保持；index空，不stage/commit/push。旧v4工作区/closure及封存包不改，停止在ChatGPT增量审核前。
+
+### 13.2 lagreadout-v5整轮完成后审计、四角及机制诊断（2026-12-04，北京时间；本轮新增字节待审）
+
+**当前lagreadout-v5完成后诊断（2026-12-04，北京时间；本轮新增字节待ChatGPT审核）**：实际producer commit为`34c6862b79a86e1e2c9b5660b68e5c806d9af381`，父为v4文档closure `9ba2543e09cfa669f781582fa9b0158547f2a312`。唯一结果为`M7-BD-lagreadout-v5-numerical-repair-r1/run-v5-r1`；计划SHA `9803e3a0d9765c3c15672ff3bbbfe12c8fe1aeb98e02ca10fe288e348616312d`，正式AUTH SHA `b96694b8288e946a569f804d6c4604ad93fda00d55f58b6c7c0e72e4818a8a9f`，complete SHA `2c68cf30f1a482def12a39fc6ec25dd88800111aad92f0fe020d2f2e69d60cd0`，manifest SHA `ba10db476f45276903fc08207826e4ce58e37a44f007ab545488ee68f8fc53c8`。原Omega A/B数值阻塞已闭合并获ChatGPT增量审核，14路径closure与实际AUTH已完成；本轮核验本地及实时origin三端一致0/0，入口clean，不将先前代理离线误称训练失败。
+
+22fresh的唯一task ledger为full12、no_lag_correction5、shared_readout5；另5项v4 full缓存第四角无新增训练/test/成本。九组Urban12→AMS/JHB/LOA/MEL/SPO/SZH各1→PEMS04一项→PEMS08三项，组内全部train/validation完成、全best冻结、同序test及下一组顺序均对账。实绩full835epochs/363296updates、no_lag391/154528、shared382/153556，总1608/671380；22train/22test、22best/claim、44receipt、累计272+22=294。监督器及44worker按PID/start确认结束，会话不存在，无所属失败/运行/暂存或STOP。q1/T2、原batch/seed2024/Adam/完整OneCycle/FP32/clip5、EV50-20与PEMS200-40及数据/图/指标/best合同保持。
+
+本轮全部671380优化记录finite，与原OneCycle公式和history一致；381来源中289文本SHA实核、92数值来源仅冻结身份/stat复用；272份运行二进制只核对封存引用与存在/大小，不读取或重哈希。生产781项完整checksum成功声明按原范围复用，不冒称本轮重做。旧v4优化摘要复用，不重扫旧日志；原complete scientific_review=Pending及全部封存包保持。独立诊断`M7-BD-lagreadout-v5-postrun-diagnosis-r1`含REPORT/RESULTS/ABLATION/POSITION/TRAINING/CAUSE-MATRIX、未舍入CSV、读取账、脚本、日志与内部诊断图，不是新的训练或评价producer。
+
+当前固定17参照＋v5为18模型，历史完整版本共同池为22模型；264完整结果、10本轮消融，528完整模型PEMS位置＋24消融位置。标准化与物理辅助分离，并列最小名次。PEMS04/08相对v4 MAE/MSE改善0.16614%/0.43720%、0.43145%/1.36753%，固定18池均9/9；历史22池04为10/9、08为9/9，名次不变不等于误差不变。Urban四H等权MAE/MSE为0.40276721678764427/0.36916769309826764，较v4退；H3双改而H6/H9/H12双退。CHARGED六城等权为0.052057034998190595/0.08942016052376446，较v4退，固定18池平均名次为3.5/5（相对v4的3.0/5.166666666666667，MAE退步、MSE改善）；历史22共同池平均名次为4.666666666666667/6.666666666666667（相对v4的5.166666666666667/7.5，两项改善）。AMS/JHB/LOA/SZH双改、MEL/SPO双退，保留MSE弱项与尺度/名次口径差异；用户对PEMS排名仍不满意，效果由用户裁决，不设自动通过线。
+
+四角E00=v4缓存、E10=shared_readout（仅新lag）、E01=no_lag（仅Omega）、E11=full。Urban两个单项test等权略优E00而组合退；PEMS08组合全部位置双指标最优，单项无稳定双改善。I_E用原误差尺度E11−E10−E01+E00：Urban为+0.0030872324491480474/+0.004820255440044663，PEMS08整体为−0.0011340587184602846/−0.0005763235609995213。PEMS08 I_MAE十二位置均负，I_MSE在P1为+0.000014061275068019685、其余负；full排序最优不等于交互处处同号。单seed、跨时段缓存和联合训练限制保留，不把验证/test分歧或组合效应冒称内部干扰/饱和/抵消的因果实测；CHARGED/PEMS04无完整四角。
+
+训练worker elapsed合计167395.027371726秒；可观察首worker至末test退出跨度167681.80245113373秒，非GPU小时，不含初始准入/最终封存。PEMS04/08同更新数成本较v4增加42.43536%/45.88018%，不能只按参数量称轻量或全部归因Omega数值修复。full末20轮累计best收益仅0.0131982%/0.0560564%、末10为0；PEMS所有本版路径clip>5为0，不因best近cap加epoch。现有B/D相对纯时间仍有收益，但跨域退步与成本不支持默认继续小改；把现有机制实质改造、关系/消息/响应/融合接口重组和替代B/D多文献比较交ChatGPT作结构决定。本轮不选新模块/公式/插点、不建v6计划/AUTH/attempt，不模型计算、不新训练/test、不stage/commit/push；本轮诊断及两文档新增字节仍待审核，M7未Closed。
+
+本轮沿用canonical §10.1，方法正文逐字保持。原v5实现与修复包、A/B及历史48/16次执行账、实际closure回执/AUTH/生产结果、v4缓存与已审诊断包均保持原字节。主审计与补充来源脚本首轮通过，未出现生产身份或技术完整性异常；671380更新日志本轮新增检查，旧优化摘要及二进制封存校验明确复用。内部图覆盖全部22任务训练/validation、PEMS所有位置及Urban等权/PEMS08四角，沿用隔离绘图依赖，不修改训练环境。文档补丁首次因同名历史组织行多匹配而在内存断言停止；改为现行§19完整行精确定位后通过，未写入错误字节，失败日志保留。仅两文档unstaged、index空；不自行closure、不新评价、不进入下一版。
