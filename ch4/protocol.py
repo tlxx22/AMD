@@ -63,7 +63,8 @@ def dataset_protocol(domain):
 def resolved_optimization(name,domain):
     from .bd_spec_v4 import MODELS as V4_MODELS
     from .bd_spec_v5 import MODELS as V5_MODELS
-    if name not in (*MODELS,'ch4_v10_bd_histstate_v2','ch4_v10_bd_msgcond_v3',*V4_MODELS,*V5_MODELS):raise ValueError('model excluded from current scope')
+    from .bd_spec_v6 import MODELS as V6_MODELS
+    if name not in (*MODELS,'ch4_v10_bd_histstate_v2','ch4_v10_bd_msgcond_v3',*V4_MODELS,*V5_MODELS,*V6_MODELS):raise ValueError('model excluded from current scope')
     cfg=dataset_protocol(domain);cfg['cap']=cfg['max_epochs']
     cfg['auxiliary']=({'native_moe':1.} if name=='AMD' else
                       {'worst_avoidance':.5,'best_choice':.5,'is_quantile':False,
@@ -84,9 +85,13 @@ def validate_plan(plan):
     development=plan.get('scope')==SCOPE
     from .bd_spec_v4 import SCOPE as V4_SCOPE, validate_fixed_plan
     from .bd_spec_v5 import SCOPE as V5_SCOPE, validate_fixed_plan as validate_v5_plan
+    from .bd_spec_v6 import SCOPE as V6_SCOPE, validate_fixed_plan as validate_v6_plan
+    v6=plan.get('scope')==V6_SCOPE
     v5=plan.get('scope')==V5_SCOPE
-    grouped=plan.get('scope') in (V4_SCOPE,V5_SCOPE)
-    if v5:
+    grouped=plan.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE)
+    if v6:
+        validate_v6_plan(plan)
+    elif v5:
         validate_v5_plan(plan)
     elif grouped:
         validate_fixed_plan(plan)
@@ -117,8 +122,8 @@ def validate_plan(plan):
         windows=task['endpoints'][0]-12-task['H']-task['P']+2
         steps=math.ceil(windows/actual['batch'])
         if (task['train_origins'],task['steps_per_epoch'],task['max_updates'])!=(windows,steps,steps*actual['max_epochs']):raise ValueError('window/update budget')
-    if sum(t['training']['max_epochs'] for t in tasks)!=(1700 if v5 else 2500 if grouped else 900 if development else 16200):raise ValueError('epoch budget')
+    if sum(t['training']['max_epochs'] for t in tasks)!=(2100 if v6 else 1700 if v5 else 2500 if grouped else 900 if development else 16200):raise ValueError('epoch budget')
     if development and sum(t['max_updates'] for t in tasks)!=370400:raise ValueError('v2 update budget')
-    if grouped and sum(t['max_updates'] for t in tasks)!=(681400 if v5 else 992400):raise ValueError('fixed grouped update budget')
+    if grouped and sum(t['max_updates'] for t in tasks)!=(836900 if v6 else 681400 if v5 else 992400):raise ValueError('fixed grouped update budget')
     validate_resource_admission(plan)
     return True

@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**v5已完成实现增量审核、精确14路径closure/正式AUTH及22训练/22test，累计294开发test；本轮完成后诊断与文档新增字节待ChatGPT审核，效果由用户判断，M7未Closed。** 实际producer `34c6862b79a86e1e2c9b5660b68e5c806d9af381`，父`9ba2543e09cfa669f781582fa9b0158547f2a312`；当前HEAD/tracking/实时origin一致0/0，入口clean。当前结果与本轮读取边界见§13.2；§13/§13.1待审及未启动文字保留其历史交付时点。
+状态：**globalroute-v6固定实现及27-task准备完成，新字节待ChatGPT审核；真实负载未启动，M7未Closed。** v5诊断与确定性文档澄清已接受，实际closure/base `ffddbba8e6d1755ca1552699a9cdacfc6bf6a338`；v5真实producer仍为`34c6862b79a86e1e2c9b5660b68e5c806d9af381`。新工作区`CH4-v10-BD-v6`/分支`M7-v10-BD-v6`未提交、尚无tracking，v5工作区保持clean。当前实现与停止边界见§14。
 
 ## 1. 权威分工、现场与保护
 
@@ -554,7 +554,7 @@ ChatGPT本轮直读审查接受v5固定公式、任务科学合同、缓存来�
 
 R计划由原prepare重新生成，22个task对象与E完全相等，381绑定按实际修后源码与材料路径更新；22fresh＋5缓存、1700epochs/681400updates、九组原序及q1/T2原batch保持。缓存文件与E逐字节相同，真实累计test仍272。资源新增量计入全P两支autograd保存和前向/反向计算，参数/优化器状态增量0，未把单个临时张量当总峰值；资源结论“基于既有证据复用与差异评估接受；本轮未重新实测”。R启动/配置/AUTH草案/输出路径统一，Bash/AST和绑定静态检查通过；commit=null、两批准false，无正式AUTH/attempt、GPU查询或真实负载。仓库只在原14候选内修Omega、测试和两文档，其余10条原字节保持；index空，不stage/commit/push。旧v4工作区/closure及封存包不改，停止在ChatGPT增量审核前。
 
-### 13.2 lagreadout-v5整轮完成后审计、四角及机制诊断（2026-12-04，北京时间；本轮新增字节待审）
+### 13.2 lagreadout-v5整轮完成后诊断（历史交付快照；其后已接受并完成文档澄清closure）
 
 **当前lagreadout-v5完成后诊断（2026-12-04，北京时间；本轮新增字节待ChatGPT审核）**：实际producer commit为`34c6862b79a86e1e2c9b5660b68e5c806d9af381`，父为v4文档closure `9ba2543e09cfa669f781582fa9b0158547f2a312`。唯一结果为`M7-BD-lagreadout-v5-numerical-repair-r1/run-v5-r1`；计划SHA `9803e3a0d9765c3c15672ff3bbbfe12c8fe1aeb98e02ca10fe288e348616312d`，正式AUTH SHA `b96694b8288e946a569f804d6c4604ad93fda00d55f58b6c7c0e72e4818a8a9f`，complete SHA `2c68cf30f1a482def12a39fc6ec25dd88800111aad92f0fe020d2f2e69d60cd0`，manifest SHA `ba10db476f45276903fc08207826e4ce58e37a44f007ab545488ee68f8fc53c8`。原Omega A/B数值阻塞已闭合并获ChatGPT增量审核，14路径closure与实际AUTH已完成；本轮核验本地及实时origin三端一致0/0，入口clean，不将先前代理离线误称训练失败。
 
@@ -569,3 +569,17 @@ R计划由原prepare重新生成，22个task对象与E完全相等，381绑定�
 训练worker elapsed合计167395.027371726秒；可观察首worker至末test退出跨度167681.80245113373秒，非GPU小时，不含初始准入/最终封存。PEMS04/08同更新数成本较v4增加42.43536%/45.88018%，不能只按参数量称轻量或全部归因Omega数值修复。full末20轮累计best收益仅0.0131982%/0.0560564%、末10为0；PEMS所有本版路径clip>5为0，不因best近cap加epoch。现有B/D相对纯时间仍有收益，但跨域退步与成本不支持默认继续小改；把现有机制实质改造、关系/消息/响应/融合接口重组和替代B/D多文献比较交ChatGPT作结构决定。本轮不选新模块/公式/插点、不建v6计划/AUTH/attempt，不模型计算、不新训练/test、不stage/commit/push；本轮诊断及两文档新增字节仍待审核，M7未Closed。
 
 本轮沿用canonical §10.1，方法正文逐字保持。原v5实现与修复包、A/B及历史48/16次执行账、实际closure回执/AUTH/生产结果、v4缓存与已审诊断包均保持原字节。主审计与补充来源脚本首轮通过，未出现生产身份或技术完整性异常；671380更新日志本轮新增检查，旧优化摘要及二进制封存校验明确复用。内部图覆盖全部22任务训练/validation、PEMS所有位置及Urban等权/PEMS08四角，沿用隔离绘图依赖，不修改训练环境。文档补丁首次因同名历史组织行多匹配而在内存断言停止；改为现行§19完整行精确定位后通过，未写入错误字节，失败日志保留。仅两文档unstaged、index空；不自行closure、不新评价、不进入下一版。
+
+## 14. globalroute-v6固定实现、三消融与27-task准备（新字节待审）
+
+任务一在v5工作区精确复现两份预审文档SHA：canonical `5c1b569a22aed0ceadaf8b2defb11932201849fa21faadcdc05086482cc64719`、M7 `a898cf2d788c176ec7183fc22f0e3d021e3fc125bdf2ec30d415505afd3a51c5`。仅提交两路径取得实际closure `ffddbba8e6d1755ca1552699a9cdacfc6bf6a338`，父为v5 producer；commit blobs、HEAD/tracking/实时origin一致0/0、worktree/index clean。证据在`M7-BD-lagreadout-v5-postrun-review-closure-r1`；原诊断D及所有历史包保持。v5诊断接受不代表PEMS达标或M7 Closed；原报告平均名次改善的省略口径指历史22池，固定18池MAE退/MSE进已澄清。
+
+从实际closure建立v6工作区，完整revision `ch4_v10_bd_globalroute_v6`、scope `m7-bd-globalroute-v6-with-ablations-27-v1`。B/D固定公式、shape/初始化/能力边界见canonical §11.5；B全节点因子化关系取代旧geo/sem硬支持，D从原stem S/m/c/E_R响应并在时间block之前注入。原head/U/norm/denorm各一次，原flat/Z不变；非target只要求注入瞬间保护，后续FFN2允许变化。无旧lag校正、预测q/u、Theta/Omega或第三模块。全参数fresh联合训练；第三章受保护源码与旧模型默认分派保持。
+
+完整12＋self_only5＋static_response5＋late_injection5=27fresh，2100epochs/836900updates上限；Urban16、六城各1、PEMS04一项、PEMS08四项九组原序train→组内全freeze→各test-once→技术核验，单总启动q1/T2及原科学字段。逐任务除id/revision/ablation/structure.space之外解析对象无差异；不再追加旧v1消融或缓存干预。旧比较只引用，不造新test；实际累计294，计划27，未真实完成不得写321。
+
+唯一CPU用例13，实际执行23次、21通过2失败；最后同一生产字节9模型（含直接原生v10前向/BN补强）＋4监督通过。r1因子化/dense VJP的WV[38,3]超差；r2按k/head矩阵收缩未解决。固定fixture、cotangent、FP32、atol1e-6/rtol1e-5及原错误输出均保留。FP64辅助定位代数一致，WV投影长归约贡献约8.16e-7；将WV按k各算一次后r3原用例通过，r4完整受影响8项通过。注册/科学公式不变，无升精度生产、改门槛或自定义backward。合成27项/27claim/九组封存及Urban完成后故障停止均通过，合成累计321是fixture、不是真实访问；失败成本为合成CPU，真实技术失败成本0，未启动真实负载。
+
+实际参数实例匹配空间总量49352+480ds+32N，B/D分项、相对v5净差与消融生效数见parameters.json。资源包括全12 beta/softmax、历史摘要、value/D、H副本及反向/优化器场景；沿用历史正式成功和余量，最低保守剩余约28073MiB（场景而非峰值保证）。结论“基于既有证据复用与差异评估接受；本轮未重新实测”，不预言加速、不新增GPU查询/探针或更改batch。源绑定389项，旧381和生产计划不改；草案commit=null、review/formal授权false。
+
+外置`M7-BD-globalroute-v6-implementation-r1`包含精确源码/文档diff与候选清单、来源与失败快照、CPU原始日志、科学差异表、27-task计划、资源、AUTH.draft和OPERATIONS。来源只读状态逐份记录：Efficient Attention/D2STGNN官方摘要已读，全文及其它比较论文未新读，不冒称复现或Codex自行选型。canonical §10.1原字节保持；v6新代码及两文档未stage/commit/push、无正式AUTH/真实attempt、不执行真实训练/validation/test或GPU查询。后续由ChatGPT审核新增字节，再精确closure、实际commit/AUTH和用户最后启动；不为回填commit递归改文档。
