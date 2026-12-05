@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**globalroute-v6固定实现及27-task准备完成，新字节待ChatGPT审核；真实负载未启动，M7未Closed。** v5诊断与确定性文档澄清已接受，实际closure/base `ffddbba8e6d1755ca1552699a9cdacfc6bf6a338`；v5真实producer仍为`34c6862b79a86e1e2c9b5660b68e5c806d9af381`。新工作区`CH4-v10-BD-v6`/分支`M7-v10-BD-v6`未提交、尚无tracking，v5工作区保持clean。当前实现与停止边界见§14。
+状态：**globalroute-v6已完成27项训练/test；整轮技术文本核验通过，新诊断与两文档增量待ChatGPT审核，效果由用户判断，M7未Closed。** 实际代码closure/producer `6f6780b3ca4b4500584873ccb06d0332af954ea8`，父为v5文档closure `ffddbba8e6d1755ca1552699a9cdacfc6bf6a338`。本地HEAD=tracking、0/0且入口clean；本轮未查询实时origin，不冒称三端一致。1964 epochs、800661 updates，294+27=321次开发test；用户仍不满意PEMS效果。当前完成后诊断见§14.1，§14保留实现送审历史。
 
 ## 1. 权威分工、现场与保护
 
@@ -570,7 +570,9 @@ R计划由原prepare重新生成，22个task对象与E完全相等，381绑定�
 
 本轮沿用canonical §10.1，方法正文逐字保持。原v5实现与修复包、A/B及历史48/16次执行账、实际closure回执/AUTH/生产结果、v4缓存与已审诊断包均保持原字节。主审计与补充来源脚本首轮通过，未出现生产身份或技术完整性异常；671380更新日志本轮新增检查，旧优化摘要及二进制封存校验明确复用。内部图覆盖全部22任务训练/validation、PEMS所有位置及Urban等权/PEMS08四角，沿用隔离绘图依赖，不修改训练环境。文档补丁首次因同名历史组织行多匹配而在内存断言停止；改为现行§19完整行精确定位后通过，未写入错误字节，失败日志保留。仅两文档unstaged、index空；不自行closure、不新评价、不进入下一版。
 
-## 14. globalroute-v6固定实现、三消融与27-task准备（新字节待审）
+## 14. globalroute-v6实现与准备的原送审记录（历史时点）
+
+以下保留原交付快照与失败记录；其中未提交/无tracking/未启动/待审是当时状态。其后实现审核、代码closure、正式AUTH及运行已完成，现行记录见§14.1。
 
 任务一在v5工作区精确复现两份预审文档SHA：canonical `5c1b569a22aed0ceadaf8b2defb11932201849fa21faadcdc05086482cc64719`、M7 `a898cf2d788c176ec7183fc22f0e3d021e3fc125bdf2ec30d415505afd3a51c5`。仅提交两路径取得实际closure `ffddbba8e6d1755ca1552699a9cdacfc6bf6a338`，父为v5 producer；commit blobs、HEAD/tracking/实时origin一致0/0、worktree/index clean。证据在`M7-BD-lagreadout-v5-postrun-review-closure-r1`；原诊断D及所有历史包保持。v5诊断接受不代表PEMS达标或M7 Closed；原报告平均名次改善的省略口径指历史22池，固定18池MAE退/MSE进已澄清。
 
@@ -583,3 +585,26 @@ R计划由原prepare重新生成，22个task对象与E完全相等，381绑定�
 实际参数实例匹配空间总量49352+480ds+32N，B/D分项、相对v5净差与消融生效数见parameters.json。资源包括全12 beta/softmax、历史摘要、value/D、H副本及反向/优化器场景；沿用历史正式成功和余量，最低保守剩余约28073MiB（场景而非峰值保证）。结论“基于既有证据复用与差异评估接受；本轮未重新实测”，不预言加速、不新增GPU查询/探针或更改batch。源绑定389项，旧381和生产计划不改；草案commit=null、review/formal授权false。
 
 外置`M7-BD-globalroute-v6-implementation-r1`包含精确源码/文档diff与候选清单、来源与失败快照、CPU原始日志、科学差异表、27-task计划、资源、AUTH.draft和OPERATIONS。来源只读状态逐份记录：Efficient Attention/D2STGNN官方摘要已读，全文及其它比较论文未新读，不冒称复现或Codex自行选型。canonical §10.1原字节保持；v6新代码及两文档未stage/commit/push、无正式AUTH/真实attempt、不执行真实训练/validation/test或GPU查询。后续由ChatGPT审核新增字节，再精确closure、实际commit/AUTH和用户最后启动；不为回填commit递归改文档。
+
+
+## 14.1 globalroute-v6整轮完成后审计与诊断（本轮新增字节待ChatGPT审核）
+
+实际代码closure/producer `6f6780b3ca4b4500584873ccb06d0332af954ea8`，父为`ffddbba8e6d1755ca1552699a9cdacfc6bf6a338`；唯一结果`M7-BD-globalroute-v6-implementation-r1/run-v6-r1`。计划SHA `77beb62a2ff7fb0abc57d8eaf68a6a29fadcca5007f6f0964ce33edd41fbb30c`，正式AUTH SHA `4da407e82dcdf9f28e82400edc9a0f15c0814e51c18eab81eaaf96448c22ee87`；complete SHA `59fc7cefc88330568c26b3b1c547dc5b49737f13b5834b827332c22ed7192e47`；从complete机器读取manifest/checksums并核验，原scientific_review=Pending不改。本轮入口HEAD/tracking一致0/0、worktree/index clean；未重复联网，用户报告17890代理不可用，不把离线诊断称为实时远端核验或生产失败。原closure/initial admission及运行身份一致。
+
+**技术实核**：唯一ledger full12+self_only5+static_response5+late_injection5=27fresh，没有缓存或旧版追加；27 train/test、27冻结best、27 claims、54收据、1964 epochs、800661 updates独立对账一致。九组Urban16→AMS→JHB→LOA→MEL→SPO→SZH→PEMS04一项→PEMS08四项，组内全train完成→全best冻结→同序test→技术核验，组间顺序成立。训练期test_accesses为0，实际访问与任务origin/count一致，无重复或越界任务；294+27=321开发test。所属监督器与54 workers按PID/start核对原实例结束，所属tmux不存在，无STOP/failure/running/staging或额外v6 attempt，不影响无关进程。
+
+389来源绑定按类型核验：297文本SHA，92数值来源只按冻结身份及存在/原记录大小；生产312份真实二进制只stat，复用complete所声明926文件全包校验，不重哈希/反序列化权重或读取观测/预测数组。实际消费文本逐份记录SHA；旧v5及历史统计沿已审source ledger回到producer，诊断副本不是新评价。27个task除获准模型/结构/消融身份外，科学字段与v5对应冻结任务精确相等；q1/T2/seed/完整OneCycle/FP32/clip/loss/best及数据合同没有漂移。
+
+**主比较**：固定17参照+v6=18池，历史固定17+v1—v6=23池，按未舍入值与并列最小名次重算；276完整模型行、15新消融行，PEMS位置552+36=588。当前27份test-result的SAE/SSE/count及全位置独立复算，与整体/位置CSV及Urban四H等权macro一致；物理辅助单列。Urban各H双改善于v5，macro MAE/MSE 0.39989017309358077/0.3625577559023756，改善0.714319%/1.790497%；固定18池四H均1/1，历史23池平均2.5/1.75。CHARGED macro 0.05219266057775179/0.09225158595303079，较v5退0.260533%/3.166428%；固定18平均名次4.166666666666667/7.166666666666667、历史23为6.833333333333333/10.333333333333334。AMS/JHB/LOA/SPO双退，MEL MAE进/MSE退，SZH双进；MEL/SPO分别贡献MSE macro增量约0.00115304/0.00108244，AMS约0.0000014328，不能用相对退步百分比代替绝对贡献。
+
+PEMS04 MAE/MSE 0.13709073614684358/0.04574747238139609、08为0.11745366231859704/0.033124557328338744；较v5改善5.72134%/9.50603%及6.29026%/10.92984%，两池名次分别7/7与8/8。较纯时间改善17.8623%/30.7556%及18.3100%/32.9883%，较STAEformer仍高12.5452%/19.1269%及10.9652%/19.5493%；04前一名PDFormer差2.48269%/3.23847%，08前一名MegaCRN差2.54268%/1.98004%。全12位置均较v5双改善、也均仍劣于STAEformer，后段差距缩小但仍大于短位置。用户仍不满意PEMS效果，不设置自动达标线。
+
+**三个同版干预**：ΔE=100*(消融/full−1)，正值更差；Urban只展示四H等权MAE/MSE，self/static/late分别+0.108261%/+0.262025%、+0.423046%/+0.821885%、+0.187087%/−0.009315%。PEMS08分别+15.417145%/+29.720576%、+0.907784%/+1.583158%、−0.203197%/−0.882175%。self_only保留本地WV/D/ER，绕过显式跨节点路径但不删除全部注册B或原BN统计影响；12位置双退，后段差距更大；它仍优于纯时间，支持本地适配也贡献收益。static只去条件低秩通路，保留B/W0/Wo；PEMS08 MSE每位置变差，MAE短P1—P3略优、P4—P12更差，不能分离S/m/c/ER责任。late仍从stem计算增量，各自fresh联合训练；PEMS08 P1—P2双差、P3—P4 MAE差/MSE优、P5—P12双优，整体略优full，Urban指标分歧；前置注入未显示稳定优势。没有组合关闭角，不套v5四角公式或声称分离三者交互；城市及PEMS04未做这些消融，不能外推已验证因果。
+
+**训练/优化/成本**：800661条optimizer_completed全finite，实际lr/beta1逐点等于冻结OneCycle公式并与history一致；clip>5为1511次，PEMS五任务均0；只代表裁剪前全模型L2范数。旧优化日志不重扫，复用已审摘要，不称逐点新旧exact。完整27任务history及按epoch/截至best/之后优化摘要均保存。full04/08 best190/191，末20轮新增best收益0.00868917%/0.02315779%，末10轮0/0.000267686%；不因近cap加epoch。Urban static最佳validation好于full而test差，不能确证过拟合；CHARGED除SZH外最佳validation较v5差，MEL仍有MAE/MSE分歧。
+
+full/self/static/late实际epochs 816/381/391/376、updates 350446/153438/154528/142249、worker elapsed秒41917.52271935064/15870.017055555247/16501.854215162806/16273.366199516691；全批90562.76018958539秒，无失败训练成本。首train到末test观察跨度90849.56993460655秒，不含initial admission/最终封存，不等于GPU小时。PEMS04/08同更新数worker耗时较v5减少68.7392%/69.5841%；固定设备/环境/q1/T2/batch一致，跨时段含validation/IO等，不是纯模型benchmark。PEMS08 late早停181轮、121089 updates，其总成本降低不能当单步更快；秒/update略高于full。未以v5全22对v6全27作加速比较。
+
+**机制判断与交付**：显式通信和条件响应有保留价值，前置插点优势未兑现为稳定结果。v5→v6同时改变支持、信息组织、D与融合，不能拆成独立贡献。优先将有效通路的接口重组及替代路线比较交ChatGPT，不默认小幅叠加，也不要求先证明现结构毫无潜力。rank≤16只是结构上界；路由塌缩、gamma饱和、Wo幅度、空间增量抵消、异常样本与城市责任均缺内部观测，未读取权重/激活/数组，不自行补实验或选择v7。
+
+外置`/public/home/yueweiting/大论文/amd-execution-evidence/m7/M7-BD-globalroute-v6-postrun-diagnosis-r1`交付六份报告、未舍入CSV、完整逐epoch与优化摘要、27任务训练/validation图及PEMS/消融PNG+SVG、脚本/原日志/来源读取账/manifest/checksums和文档before/diff。只复用既有隔离绘图包，不修改训练环境；图为内部诊断，论文主比较仍一张表，不生成论文版本演进展示。§10.1方法正文原字节保持。原源码/测试/计划/AUTH及生产历史包不改，本轮无stage/commit/push，无新AUTH/attempt/模型负载；两文档和诊断新字节待ChatGPT审核，M7未Closed。
