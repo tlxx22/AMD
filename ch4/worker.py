@@ -37,6 +37,14 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7, ablation as ablation_v7
+    if name in V7_MODELS:
+        validate_v7(task)
+        from .model_v7 import Chapter4ContextReadModel
+        mode=ablation_v7(name)
+        return Chapter4ContextReadModel(task['C'],task['P'],task['N'],domain=task['domain'],
+            state_profile=task['state_profile'],features=task['features'],target_idx=task['target_idx'],seed=task['seed'],
+            no_context=mode=='no_context',static_response=mode=='static_response',late_injection=mode=='late_injection')
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6, ablation as ablation_v6
     if name in V6_MODELS:
         validate_v6(task)
@@ -151,6 +159,8 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v4 import MODELS as V4_MODELS, validate_task as validate_v4
     from .bd_spec_v5 import MODELS as V5_MODELS, validate_task as validate_v5
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6
+    from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7
+    if task['model'] in V7_MODELS:validate_v7(task,meta)
     if task['model'] in V6_MODELS:validate_v6(task,meta)
     if task['model'] in V5_MODELS:validate_v5(task,meta)
     if task['model'] in V4_MODELS:validate_v4(task,meta)
