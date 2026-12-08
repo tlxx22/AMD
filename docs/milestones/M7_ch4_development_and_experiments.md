@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**contextread-v7实现、合成CPU与22fresh＋5cached独立准备完成，新增字节待ChatGPT实现审核，未启动真实负载；M7未Closed。** contextread-v7按ChatGPT持续授权的唯一固定规格完成实现与定向合成CPU/执行准备，新增字节待ChatGPT实现审核；无正式AUTH或真实负载。v6诊断及两文档已获接受，并精确closure为`8d76ace6fb9ac6176b69667e6919b6f59c013732`（父为v6 producer `6f6780b3ca4b4500584873ccb06d0332af954ea8`），三端0/0及clean核验后据此创建`CH4-v10-BD-v7`/`M7-v10-BD-v7`；v7分支尚无tracking。累计真实开发test仍321，效果由用户判断，M7未Closed。 当前实质记录见§15；§14/§14.1保留v6送审及诊断历史。
+状态：**contextread-v7已完成22fresh训练/test及5cached引用；整轮诊断与信息/接口增量待ChatGPT审核，M7未Closed。** contextread-v7实现、CPU/计划/缓存等价与资源差异已获审核，14路径代码closure及真实producer为`7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`（父为v6诊断文档closure `8d76ace6fb9ac6176b69667e6919b6f59c013732`）。正式AUTH绑定该commit和原计划，用户启动的22fresh已全部训练/test完成，另5项no_context仅引用v6 full；1562 epochs、666340 updates、22次新test及321→343逐项对账。当前分支已有tracking；本轮入口HEAD/tracking/实时origin一次查询一致0/0、clean。技术文本核验通过，本轮诊断和文档新增字节待ChatGPT审核，效果由用户判断，M7未Closed；不选择或实现v8。 当前实质记录见§16；§15保留原实现送审时点。
 
 ## 1. 权威分工、现场与保护
 
@@ -609,7 +609,7 @@ full/self/static/late实际epochs 816/381/391/376、updates 350446/153438/154528
 
 外置`/public/home/yueweiting/大论文/amd-execution-evidence/m7/M7-BD-globalroute-v6-postrun-diagnosis-r1`交付六份报告、未舍入CSV、完整逐epoch与优化摘要、27任务训练/validation图及PEMS/消融PNG+SVG、脚本/原日志/来源读取账/manifest/checksums和文档before/diff。只复用既有隔离绘图包，不修改训练环境；图为内部诊断，论文主比较仍一张表，不生成论文版本演进展示。§10.1方法正文原字节保持。原源码/测试/计划/AUTH及生产历史包不改，本轮无stage/commit/push，无新AUTH/attempt/模型负载；两文档和诊断新字节待ChatGPT审核，M7未Closed。
 
-## 15. contextread-v7固定实现与准备（新增字节待ChatGPT审核）
+## 15. contextread-v7固定实现与准备（历史送审快照；其后已审核并完成运行）
 
 contextread-v7按ChatGPT持续授权的唯一固定规格完成实现与定向合成CPU/执行准备，新增字节待ChatGPT实现审核；无正式AUTH或真实负载。v6诊断及两文档已获接受，并精确closure为`8d76ace6fb9ac6176b69667e6919b6f59c013732`（父为v6 producer `6f6780b3ca4b4500584873ccb06d0332af954ea8`），三端0/0及clean核验后据此创建`CH4-v10-BD-v7`/`M7-v10-BD-v7`；v7分支尚无tracking。累计真实开发test仍321，效果由用户判断，M7未Closed。
 
@@ -624,3 +624,21 @@ contextread-v7按ChatGPT持续授权的唯一固定规格完成实现与定向�
 资源沿v6正式成功与既有准入，覆盖全K query/score/softmax、C反向依赖、拼接/优化器及原模型激活，最小场景剩余约27099.88MiB，非新版实测峰值/速度。结论“基于既有证据复用与差异评估接受；本轮未重新实测”，q1/T2不变且T2不是两任务并发。官方Efficient Attention、Set Transformer、Agent Attention指定公式已定向读，源码/机制映射明确，不称整网复现或新增选型。
 
 外置`M7-BD-contextread-v7-implementation-r1`保存REPORT、全diff、候选SHA、参数/科学差异、22-task计划与5缓存来源链、CPU逐ID及所有失败/修复快照、资源、AUTH.draft及OPERATIONS和manifest/checksums。§10.1方法正文保持原字节；论文主表仍一张、Urban消融只四H等权展示、历史消融不冒充本版。v7 index空且未commit/push，无正式AUTH/真实attempt/run目录，原包和环境不改。停在ChatGPT实现审核前，之后仍需精确closure、实际commit/AUTH与用户最后启动；不宣称v7效果或M7 Closed。
+
+## 16. contextread-v7整轮完成后诊断与信息/接口审查（新增字节待ChatGPT审核）
+
+contextread-v7实现、CPU/计划/缓存等价与资源差异已获审核，14路径代码closure及真实producer为`7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`（父为v6诊断文档closure `8d76ace6fb9ac6176b69667e6919b6f59c013732`）。正式AUTH绑定该commit和原计划，用户启动的22fresh已全部训练/test完成，另5项no_context仅引用v6 full；1562 epochs、666340 updates、22次新test及321→343逐项对账。当前分支已有tracking；本轮入口HEAD/tracking/实时origin一次查询一致0/0、clean。技术文本核验通过，本轮诊断和文档新增字节待ChatGPT审核，效果由用户判断，M7未Closed；不选择或实现v8。
+
+实际producer为`M7-BD-contextread-v7-implementation-r1/run-v7-r1`，commit=`7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`。原计划SHA=`ef76b2d450affcbd5a5fd6b159e6acbe0afdbdcfd591753f30532bafadd8c0d3`，正式AUTH SHA=`bb1d19a6fde0ac4b3c41a315f3ff18c0e674978e47b58b2bf328976fb1099273`，complete SHA=`772e263ba2d2daf83f719b57ec80994ce9095fc8293acecf8e1df7b3297d6264`。原封存scientific_review=Pending不翻写。22fresh（full12/static5/late5）及5cached来源分别核对；22train/22test、best/claim/receipt/access和九组train→freeze→test真实顺序一致，无所属运行/失败/额外attempt；1562 epochs、666340 updates、累计343。所有新增optimizer事件finite，原完整周期lr/beta1与history一致，旧优化证据复用。生产781文件全包校验声明复用，本轮只实核消费文本，272运行二进制及缓存best仅存在/大小，不读真实权重/观测/预测数组。
+
+24完整模型×12=288主结果、固定17参照＋v7的18池，PEMS full位置576＋本版消融24=600。未舍入值、并列最小名次、标准化与物理辅助分开。相对v6：Urban四H等权MAE/MSE为0.40208691043289796/0.36625841913797946，综合双退，固定18池四H仍双第一；CHARGED六城为0.05121038377799339/0.09013510272058603，综合双进但MEL MSE、JHB/SZH MAE退，SPO贡献主要净改善。PEMS04/08整体改善0.430883%/0.954537%及0.242043%/0.704569%，两池均双7/双8；对STAEformer P12仍高20.481425%/30.897118%和17.092048%/28.504753%，不把排名不变写成误差不变或效果达标。
+
+同版ΔE=(ablation/full−1)×100%：Urban static −0.497085%/−1.318685%、late −0.092337%/−0.406713%、缓存no_context −0.546334%/−1.010397%；PEMS08 static +1.209964%/+2.078768%、late −0.106171%/−0.047046%、缓存no_context +0.242631%/+0.709568%。不支持全域去D；late仍读stem，未验证post-time读取。额外历史v6 static依据未改父类路径、共同初始化/RNG、已有no_context exact与static验收及任务科学字段相等，作组合代码推导的描述性第四角：E11=v7 full、E10=v7 static、E01=v6 full、E00=v6 static。Urban I双正、PEMS08整体双负但位置符号不同；组合本身未另行实测CPU/CUDA，不称显著或已识别内部责任，不改变原22fresh＋5cached或累计test。
+
+full12/static5/late5实绩为798/391/373 epochs、359232/154528/152580 updates，worker elapsed为44637.47503197566/16983.247264751233/15961.378338485956秒，总77582.10063521285秒；可观察跨度77848.30572533607秒，不是GPU小时。PEMS04/08同更新数较v6 full耗时+3.4361%/+7.2859%，末20轮新增best收益0.02061976%/0.00323650%，末10轮均0；不据cap加epoch，不把成本变化归给单算子。
+
+信息消费实核：Urban x含5项日历；PEMS/CHARGED state无日历。GraphWindows提供history_calendar，但v6/v7 predict仅传x/available；实际绑定STAEformer、D2STGNN、PDFormer adapter/native消费历史TOD/DOW。PEMS冻结builder以2018-01-01/2016-07-01为起点、5分钟零基行轴；metadata边界一致，README支持月份/采样聚合，精确起点是冻结构造定义，不冒充原始逐行时间观测。消费差异不自动等于漂移、泄漏、不公平或性能根因，新增字段消费须登记科学接口变化。
+
+读取源、关系算子与注入分开：full为T(S+Δ(S))，late为T(S)+Δ(S)，两者Δ均读原stem；H=T(S)、H+Δ(H)仅是ChatGPT指定研究接口。原block有H残差，不称BN必然洗掉增量；native head与U并存，不套U控制点限制整个输出。三研究轴为合法历史时间身份、完整时间表示读取、同输入接口的因式路由/直接节点关系；本轮只审softmax常量消去/等价性、shape/mask/梯度、计算与完整反向保存及最小判别逻辑，不选v8公式/rank/top-k/日历编码或实验矩阵。AMS N2449/batch4的直接窗口/逐k/全时空单score FP32为366.0645/4392.7742/52713.2900MiB，尚不含概率/梯度/原时间模型；分块不消除N²计算，未验证FP32 Flash可用。
+
+外置`M7-BD-contextread-v7-postrun-diagnosis-r1`提供完整报告、未舍入表、全部22项训练图、PEMS/同版消融图、信息消费与接口成本、来源SHA及文档diff。绘图首轮默认Python ABI不匹配失败保留，后用历史固定解释器及独立包完成，训练环境不改。现有信息消费和读取源值得分轴比较，不默认继续小改；具体结构及是否替代交ChatGPT。本轮未做新模型计算/test/GPU查询或权重读取；新增诊断与文档待审，效果由用户判断，M7不自动Closed。
