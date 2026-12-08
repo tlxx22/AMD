@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**contextread-v7已完成22fresh训练/test及5cached引用；整轮诊断与信息/接口增量待ChatGPT审核，M7未Closed。** contextread-v7实现、CPU/计划/缓存等价与资源差异已获审核，14路径代码closure及真实producer为`7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`（父为v6诊断文档closure `8d76ace6fb9ac6176b69667e6919b6f59c013732`）。正式AUTH绑定该commit和原计划，用户启动的22fresh已全部训练/test完成，另5项no_context仅引用v6 full；1562 epochs、666340 updates、22次新test及321→343逐项对账。当前分支已有tracking；本轮入口HEAD/tracking/实时origin一次查询一致0/0、clean。技术文本核验通过，本轮诊断和文档新增字节待ChatGPT审核，效果由用户判断，M7未Closed；不选择或实现v8。 当前实质记录见§16；§15保留原实现送审时点。
+状态：**calread-v8固定实现及22fresh＋5cached准备完成，新字节待ChatGPT实现审核；真实负载未启动，M7未Closed。** calread-v8固定方案由ChatGPT依据持续结构授权确定：完整时间编码H读取＋新增合法历史日历通路，具体公式与缓存角见§11.7。v7已完成22fresh及5cached引用，1562 epochs、666340 updates、累计343开发test；其诊断、信息/接口审查与确定性单句澄清已获ChatGPT接受，文档closure为`4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`，父为真实v7 producer `7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`。本轮新工作区`CH4-v10-BD-v8`/`M7-v10-BD-v8`从该实际closure建立；v7保持clean。v8实现、定向合成CPU验收与22fresh＋5cached准备完成，新字节待ChatGPT实现审核；新分支无tracking，index空、未commit/push，无正式AUTH、真实attempt或模型负载。效果由用户判断，M7未Closed。 当前实质记录见§17；§15/§16保留原送审/诊断快照。
 
 ## 1. 权威分工、现场与保护
 
@@ -625,7 +625,9 @@ contextread-v7按ChatGPT持续授权的唯一固定规格完成实现与定向�
 
 外置`M7-BD-contextread-v7-implementation-r1`保存REPORT、全diff、候选SHA、参数/科学差异、22-task计划与5缓存来源链、CPU逐ID及所有失败/修复快照、资源、AUTH.draft及OPERATIONS和manifest/checksums。§10.1方法正文保持原字节；论文主表仍一张、Urban消融只四H等权展示、历史消融不冒充本版。v7 index空且未commit/push，无正式AUTH/真实attempt/run目录，原包和环境不改。停在ChatGPT实现审核前，之后仍需精确closure、实际commit/AUTH与用户最后启动；不宣称v7效果或M7 Closed。
 
-## 16. contextread-v7整轮完成后诊断与信息/接口审查（新增字节待ChatGPT审核）
+## 16. contextread-v7整轮完成后诊断与信息/接口审查（历史交付；其后已接受并closure）
+
+以下保留原交付时点。ChatGPT已接受本轮诊断及单句确定性澄清；文档closure为`4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`，父producer为`7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`；两路径blob、三端0/0和clean已核验，原诊断包不重封。
 
 contextread-v7实现、CPU/计划/缓存等价与资源差异已获审核，14路径代码closure及真实producer为`7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`（父为v6诊断文档closure `8d76ace6fb9ac6176b69667e6919b6f59c013732`）。正式AUTH绑定该commit和原计划，用户启动的22fresh已全部训练/test完成，另5项no_context仅引用v6 full；1562 epochs、666340 updates、22次新test及321→343逐项对账。当前分支已有tracking；本轮入口HEAD/tracking/实时origin一次查询一致0/0、clean。技术文本核验通过，本轮诊断和文档新增字节待ChatGPT审核，效果由用户判断，M7未Closed；不选择或实现v8。
 
@@ -642,3 +644,19 @@ full12/static5/late5实绩为798/391/373 epochs、359232/154528/152580 updates�
 读取源、关系算子与注入分开：full为T(S+Δ(S))，late为T(S)+Δ(S)，两者Δ均读原stem；H=T(S)、H+Δ(H)仅是ChatGPT指定研究接口。原block有H残差，不称BN必然洗掉增量；native head与U并存，不套U控制点限制整个输出。三研究轴为合法历史时间身份、完整时间表示读取、同输入接口的因式路由/直接节点关系；本轮只审softmax常量消去/等价性、shape/mask/梯度、计算与完整反向保存及最小判别逻辑，不选v8公式/rank/top-k/日历编码或实验矩阵。AMS N2449/batch4的直接窗口/逐k/全时空单score FP32为366.0645/4392.7742/52713.2900MiB，尚不含概率/梯度/原时间模型；分块不消除N²计算，未验证FP32 Flash可用。
 
 外置`M7-BD-contextread-v7-postrun-diagnosis-r1`提供完整报告、未舍入表、全部22项训练图、PEMS/同版消融图、信息消费与接口成本、来源SHA及文档diff。绘图首轮默认Python ABI不匹配失败保留，后用历史固定解释器及独立包完成，训练环境不改。现有信息消费和读取源值得分轴比较，不默认继续小改；具体结构及是否替代交ChatGPT。本轮未做新模型计算/test/GPU查询或权重读取；新增诊断与文档待审，效果由用户判断，M7不自动Closed。
+
+## 17. calread-v8固定方案、合成CPU验收与22fresh＋5cached准备（新字节待ChatGPT审核）
+
+calread-v8固定方案由ChatGPT依据持续结构授权确定：完整时间编码H读取＋新增合法历史日历通路，具体公式与缓存角见§11.7。v7已完成22fresh及5cached引用，1562 epochs、666340 updates、累计343开发test；其诊断、信息/接口审查与确定性单句澄清已获ChatGPT接受，文档closure为`4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`，父为真实v7 producer `7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`。本轮新工作区`CH4-v10-BD-v8`/`M7-v10-BD-v8`从该实际closure建立；v7保持clean。v8实现、定向合成CPU验收与22fresh＋5cached准备完成，新字节待ChatGPT实现审核；新分支无tracking，index空、未commit/push，无正式AUTH、真实attempt或模型负载。效果由用户判断，M7未Closed。
+
+v7收口只按预审单句修改canonical，其余已审字节提交；修后canonical SHA bbad9f0e796fb6615ace691bc6c3bd5ebe87beb16124e79dda3d601b353b4b99、M7 SHA 022f4d1102f56b386d22f40964854ae3a8fd21e742b2c65e2459e4c54754211b。R7独立保存修前/PATCH_SPEC/diff/实际命令/closure回执，v7生产producer不改成文档closure。
+
+本次ChatGPT固定两轴：full/no_calendar从完整时间block H读取B摘要/value/Wc及D接收状态；stem_read和双关闭从原stem读取且先delta后block。所有角在block后仅target注入，原norm/stem/block/head/U/denorm各一次。新显式history_calendar仅历史TOD/DOW，24/288槽验证，无future/y；E_tod/E_dow各8维，A_B(g_last)加原history Linear后GELU前，A_D(g_k)加原condition第一Linear后GELU前。日历可与节点/时刻状态非线性交互，不保证收益；Urban原五日历不删，no_calendar只关闭新增通路，PEMS/CHARGED消费合法既有历史字段不等于旧比较不公平。精确规格见canonical §11.7，§10.1获审方法正文逐字节保持。
+
+新增参数在完整v7初始化后隔离CPU39031构造：表Normal(0,.02)、A_B/A_D零；外部RNG、公共参数及顺序不变。Urban/CHARGED+1272、PEMS+3384；27逻辑配置注册/生效参数逐项核算，不把关闭参数计为有效容量。11唯一CPU ID共19次执行：18通过、1失败。首轮训练态零日历exact用例没有对齐两次forward的原dropout RNG；保存原fixture/日志后补同入口RNG及出口一致断言，未变生产、输入/构造/seed/loss/容差。定向复验通过，最终同一候选字节7模型＋4监督11项全通过。双关闭非零Wo的输出/BN/公共梯度/clip/四步Adam-OneCycle/RNG exact，新增calendar参数grad=None；日历开启零投影同源exact、B/D独立公式VJP、合法槽/非法拒绝、mask/节点/读取/旧分派及九组监督覆盖。合成故障停止的预期失败不是生产训练成本；本轮无真实训练/新test/GPU查询。
+
+22fresh=full12/no_calendar5/stem_read5，机械汇总1700epochs/681400updates；九组Urban12→六城各1→PEMS04一项→PEMS08三项，组内全train→冻结→同序test一次→核验接续。缓存5项仅v7 late Urban四H/PEMS08，完整producer/plan/AUTH/manifest/claim/receipt/best标量链与合同核验，不重读best内容、不重test。当前累计343，正常实际完成22后才365；2×2不拆B/D日历作用、CHARGED不做无消融因果归因。科学字段差异只允许模型/结构/接口/矩阵和来源，训练/data其余逐对象相等。
+
+独立计划495实际绑定（403文本SHA、92数值冻结身份/stat），不是照搬旧442。资源计入H/融合及全K反向、日历投影与Adam，额外4倍激活场景最小剩余约26349.06MiB；不称峰值或benchmark。基于既有证据复用与差异评估接受；本轮未重新实测。q1/T2、原batch/精度不变；总启动器/状态/完成/停止操作草案仅shell/AST/身份静态检查，无正式AUTH或run目录。
+
+外置M7-BD-calread-v8-implementation-r1保存实现diff/精确allowlist、参数/科学差异、缓存/资源/来源、CPU全部日志快照及交付manifest。v8源码与两权威文档未stage/commit/push、index空；旧v7工作区clean，第三章/旧叶子/旧包不改。所有新增字节待ChatGPT实现审核，不称效果达标或M7Closed；不自动开始下一版。

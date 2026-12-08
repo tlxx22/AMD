@@ -4,13 +4,14 @@ from .bd_spec_v4 import SCOPE,groups_for
 from .bd_spec_v5 import SCOPE as V5_SCOPE
 from .bd_spec_v6 import SCOPE as V6_SCOPE
 from .bd_spec_v7 import SCOPE as V7_SCOPE
+from .bd_spec_v8 import SCOPE as V8_SCOPE
 from .runtime_io import read,write_new
 from .imports import sha
 
 
 def checked_groups(c):
     groups=c.get('execution_groups')
-    if c.get('scope') not in (SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE) or groups!=groups_for(c['tasks']) or any(not g['task_ids'] for g in groups):raise ValueError('wrong/empty/missing execution group')
+    if c.get('scope') not in (SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE) or groups!=groups_for(c['tasks']) or any(not g['task_ids'] for g in groups):raise ValueError('wrong/empty/missing execution group')
     ids=[i for g in groups for i in g['task_ids']]
     if ids!=[t['id'] for t in c['tasks']] or len(ids)!=len(set(ids)):raise ValueError('group task coverage/order')
     return groups

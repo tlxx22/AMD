@@ -37,6 +37,14 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    from .bd_spec_v8 import ALL_MODELS as V8_MODELS, validate_task as validate_v8, ablation as ablation_v8
+    if name in V8_MODELS:
+        validate_v8(task)
+        from .model_v8 import Chapter4CalendarReadModel
+        mode = ablation_v8(name)
+        return Chapter4CalendarReadModel(task['C'],task['P'],task['N'],domain=task['domain'],
+            state_profile=task['state_profile'],features=task['features'],target_idx=task['target_idx'],seed=task['seed'],
+            no_calendar=mode in ('no_calendar','no_calendar_stem_read'),stem_read=mode in ('stem_read','no_calendar_stem_read'))
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7, ablation as ablation_v7
     if name in V7_MODELS:
         validate_v7(task)
@@ -93,6 +101,9 @@ def make_model(task,arrays):
 
 
 def predict(model,batch,task,arrays,device,step):
+    from .model_v8 import Chapter4CalendarReadModel
+    if isinstance(model,Chapter4CalendarReadModel):
+        return model(batch['x'],available=batch['available'],history_calendar=batch['history_calendar']),None
     from .model_v6 import Chapter4GlobalRouteModel
     if isinstance(model,Chapter4GlobalRouteModel):
         return model(batch['x'],available=batch['available']),None
@@ -160,6 +171,8 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v5 import MODELS as V5_MODELS, validate_task as validate_v5
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7
+    from .bd_spec_v8 import ALL_MODELS as V8_MODELS, validate_task as validate_v8
+    if task['model'] in V8_MODELS:validate_v8(task,meta)
     if task['model'] in V7_MODELS:validate_v7(task,meta)
     if task['model'] in V6_MODELS:validate_v6(task,meta)
     if task['model'] in V5_MODELS:validate_v5(task,meta)
