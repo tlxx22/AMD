@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**calread-v8固定实现及22fresh＋5cached准备完成，新字节待ChatGPT实现审核；真实负载未启动，M7未Closed。** calread-v8固定方案由ChatGPT依据持续结构授权确定：完整时间编码H读取＋新增合法历史日历通路，具体公式与缓存角见§11.7。v7已完成22fresh及5cached引用，1562 epochs、666340 updates、累计343开发test；其诊断、信息/接口审查与确定性单句澄清已获ChatGPT接受，文档closure为`4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`，父为真实v7 producer `7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`。本轮新工作区`CH4-v10-BD-v8`/`M7-v10-BD-v8`从该实际closure建立；v7保持clean。v8实现、定向合成CPU验收与22fresh＋5cached准备完成，新字节待ChatGPT实现审核；新分支无tracking，index空、未commit/push，无正式AUTH、真实attempt或模型负载。效果由用户判断，M7未Closed。 当前实质记录见§17；§15/§16保留原送审/诊断快照。
+状态：**v8实现审核、14路径closure及正式AUTH已完成。九组22项fresh已封存，累计365次开发test；完成后诊断待ChatGPT审核，用户仍不满意效果，M7未Closed。** 本轮执行与诊断见§18。
 
 ## 1. 权威分工、现场与保护
 
@@ -645,7 +645,7 @@ full12/static5/late5实绩为798/391/373 epochs、359232/154528/152580 updates�
 
 外置`M7-BD-contextread-v7-postrun-diagnosis-r1`提供完整报告、未舍入表、全部22项训练图、PEMS/同版消融图、信息消费与接口成本、来源SHA及文档diff。绘图首轮默认Python ABI不匹配失败保留，后用历史固定解释器及独立包完成，训练环境不改。现有信息消费和读取源值得分轴比较，不默认继续小改；具体结构及是否替代交ChatGPT。本轮未做新模型计算/test/GPU查询或权重读取；新增诊断与文档待审，效果由用户判断，M7不自动Closed。
 
-## 17. calread-v8固定方案、合成CPU验收与22fresh＋5cached准备（新字节待ChatGPT审核）
+## 17. calread-v8固定方案、合成CPU验收与准备（原实现送审快照）
 
 calread-v8固定方案由ChatGPT依据持续结构授权确定：完整时间编码H读取＋新增合法历史日历通路，具体公式与缓存角见§11.7。v7已完成22fresh及5cached引用，1562 epochs、666340 updates、累计343开发test；其诊断、信息/接口审查与确定性单句澄清已获ChatGPT接受，文档closure为`4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`，父为真实v7 producer `7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`。本轮新工作区`CH4-v10-BD-v8`/`M7-v10-BD-v8`从该实际closure建立；v7保持clean。v8实现、定向合成CPU验收与22fresh＋5cached准备完成，新字节待ChatGPT实现审核；新分支无tracking，index空、未commit/push，无正式AUTH、真实attempt或模型负载。效果由用户判断，M7未Closed。
 
@@ -660,3 +660,15 @@ v7收口只按预审单句修改canonical，其余已审字节提交；修后can
 独立计划495实际绑定（403文本SHA、92数值冻结身份/stat），不是照搬旧442。资源计入H/融合及全K反向、日历投影与Adam，额外4倍激活场景最小剩余约26349.06MiB；不称峰值或benchmark。基于既有证据复用与差异评估接受；本轮未重新实测。q1/T2、原batch/精度不变；总启动器/状态/完成/停止操作草案仅shell/AST/身份静态检查，无正式AUTH或run目录。
 
 外置M7-BD-calread-v8-implementation-r1保存实现diff/精确allowlist、参数/科学差异、缓存/资源/来源、CPU全部日志快照及交付manifest。v8源码与两权威文档未stage/commit/push、index空；旧v7工作区clean，第三章/旧叶子/旧包不改。所有新增字节待ChatGPT实现审核，不称效果达标或M7Closed；不自动开始下一版。
+
+## 18. calread-v8生产完成与同版四角诊断（待审核）
+
+实际producer为 M7-BD-calread-v8-implementation-r1/run-v8-r1，commit `893bbdaf108e93f00a9ac28a8ca4792e7325eacd`，父提交 `4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`。计划/config SHA-256 为 `ce81500d0e6bb966cc06e1119358663576583e7ec50f3f02dfd06eaea3a8fccd`，正式AUTH为 `5bf79cd13a351cf2bb175d70ed819be89c097c2448bc18692978893008e183a7`。22份train与22份test收据、22个claim和九组冻结顺序通过文本对账。共1591 epochs、659019 updates、77919.15 worker秒，5项v7 late缓存零新增成本与访问，343＋22＝365。
+
+full/no_calendar/stem_read分别806/389/396 epochs、352444/153190/153385 updates、43485.70/16974.63/17458.83 worker秒。无技术失败成本，GPU时间无独立观测。
+
+相对v7，PEMS04/08的MAE分别降低2.7954%/4.7796%，MSE降低4.7042%/8.3987%，固定18池双指标分别升至第6/7。两域全部位置双改善，P12仍比该位置最优参照高0.020319/0.011432 MAE。Urban四H等权MAE/MSE改善0.2506%/1.0352%；CHARGED六城等权MAE退步2.7656%、MSE改善0.6866%。SZH双改善、LOA/MEL双退步，AMS/JHB/SPO指标分歧。
+
+同为block后注入时，PEMS08在两种读取源下均受益于新增日历，full去日历使MAE/MSE升4.8268%/8.5016%；关日历时H读取在P10–P12反而提高MAE。Urban开日历时H读取使四H综合MAE略升、MSE下降。不能拆分B/D各自日历贡献，CHARGED和PEMS04无四角。单seed开发反馈仅作条件描述。路线取舍应结合长位置领先差距、六城代价与可区分的接口假设，由ChatGPT决定。
+
+外置 M7-BD-calread-v8-postrun-diagnosis-r1 保存技术核验、未舍入数据与图表。用户仍不满意效果，诊断待ChatGPT审核，M7未Closed。
