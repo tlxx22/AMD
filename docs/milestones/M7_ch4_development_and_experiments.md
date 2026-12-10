@@ -1,6 +1,6 @@
 # 大论文 07｜M7 第四章开发与实验
 
-状态：**v8实现审核、14路径closure及正式AUTH已完成。九组22项fresh已封存，累计365次开发test；完成后诊断待ChatGPT审核，用户仍不满意效果，M7未Closed。** 本轮执行与诊断见§18。
+状态：v8生产已完成，诊断与证据边界已获ChatGPT接受。累计365次开发test；用户仍不满意，M7未Closed。slotroute-v9实现及22 fresh＋5 cached准备待ChatGPT审核，见canonical §11.8。 本轮工作见§19。
 
 ## 1. 权威分工、现场与保护
 
@@ -661,7 +661,7 @@ v7收口只按预审单句修改canonical，其余已审字节提交；修后can
 
 外置M7-BD-calread-v8-implementation-r1保存实现diff/精确allowlist、参数/科学差异、缓存/资源/来源、CPU全部日志快照及交付manifest。v8源码与两权威文档未stage/commit/push、index空；旧v7工作区clean，第三章/旧叶子/旧包不改。所有新增字节待ChatGPT实现审核，不称效果达标或M7Closed；不自动开始下一版。
 
-## 18. calread-v8生产完成与同版四角诊断（待审核）
+## 18. calread-v8生产完成与同版四角诊断（原送审记录；后续接受见§19）
 
 实际producer为 M7-BD-calread-v8-implementation-r1/run-v8-r1，commit `893bbdaf108e93f00a9ac28a8ca4792e7325eacd`，父提交 `4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`。计划/config SHA-256 为 `ce81500d0e6bb966cc06e1119358663576583e7ec50f3f02dfd06eaea3a8fccd`，正式AUTH为 `5bf79cd13a351cf2bb175d70ed819be89c097c2448bc18692978893008e183a7`。22份train与22份test收据、22个claim和九组冻结顺序通过文本对账。共1591 epochs、659019 updates、77919.15 worker秒，5项v7 late缓存零新增成本与访问，343＋22＝365。
 
@@ -672,3 +672,13 @@ full/no_calendar/stem_read分别806/389/396 epochs、352444/153190/153385 update
 同为block后注入时，PEMS08在两种读取源下均受益于新增日历，full去日历使MAE/MSE升4.8268%/8.5016%；关日历时H读取在P10–P12反而提高MAE。Urban开日历时H读取使四H综合MAE略升、MSE下降。不能拆分B/D各自日历贡献，CHARGED和PEMS04无四角。单seed开发反馈仅作条件描述。路线取舍应结合长位置领先差距、六城代价与可区分的接口假设，由ChatGPT决定。
 
 外置 M7-BD-calread-v8-postrun-diagnosis-r1 保存技术核验、未舍入数据与图表。用户仍不满意效果，诊断待ChatGPT审核，M7未Closed。
+
+## 19. slotroute-v9实现与执行准备（待ChatGPT审核）
+
+v8真实producer为893bbdaf108e93f00a9ac28a8ca4792e7325eacd。实际文档closure为cc8ba82ba9070f75a64eae881f66373d0ac7fb13，其父为上述producer；仅两条路径，canonical §20.2执行一次获批句替换，M7提交原送审字节。HEAD/tracking/实时origin一致、0/0、W8 clean。原诊断及失败材料保留。W9分支M7-v10-BD-v9从该文档closure建立。用户仍不满意v8效果。v9方案保持不变，后续结构设计按当轮结果和分析决定；如需文献调研，应扩大新增文献的检索范围，允许实质性重构B/D，见canonical §10.1第9项。
+
+slotroute-v9在v8 full的B内加入逐历史位置来源选择A和路由内中心化时间交互T。完整H读取、历史日历、D与block后target融合沿用v8 full。 规格与公式见canonical §11.8。full12、no_slot_key5、no_route_time5，共22 fresh；双关闭仅引用v8 full的Urban四H和PEMS08五项。九组按Urban12（full四H→no_slot_key四H→no_route_time四H）、AMS、JHB、LOA、MEL、SPO、SZH、PEMS04、PEMS08三项（full→no_slot_key→no_route_time）执行。每组全部train/validation→全组best冻结→同序test-once→技术核验，再进入下一组。每个fresh任务独立初始化；单worker、T2、原batch和统一训练字段保持。 full和每个消融块的上限分别为900/370400与400/155500；整批1700 epochs/681400 updates。此前365开发test，全部22个新test实际完成且无额外访问后才可记387。
+
+新增2752个注册参数，A为1024，T为1728；关闭项无梯度及Adam状态。合成CPU 10个唯一ID，三轮共30例次，首轮9通过1报错，修正后10/10通过；将分发所用上下文写明确并重新绑定计划后，最终候选字节再次10/10通过。测试脚本另有一次解析错误，未执行用例。来源参考VJP首次重复释放共享图，修正图的保留方式，原fixture、cotangent与容差保持。原始日志与三轮快照均在实施包。非零Wo、四步Adam/OneCycle精确缓存准入、独立A/T参考、九组成功与失败停止均有记录。
+
+实施包M7-BD-slotroute-v9-implementation-r1含独立计划、548项依赖（456文本SHA、92冻结身份及stat）、五缓存与原v8文本链、参数/科学字段对照、资源差异、操作和AUTH草案。沿用原q1/T2与batch；4倍反向/workspace静态场景最小余量约25795.52 MiB（SZH），基于既有证据复用与差异评估接受；本轮未重新实测。当前仅合成CPU证据；正式执行仍须实现审核、实际closure与AUTH绑定并由用户启动。本轮未创建正式AUTH、真实attempt或生产队列。

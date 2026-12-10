@@ -16,7 +16,7 @@ from .dependencies import verify_closure,execution_seeds,execution_assets
 from .runtime_io import read,write_new
 from .runtime_io import proc_start,bounded_shutdown,PROCESS_POLL_SECONDS
 from . import lifecycle
-from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,V4_AUTH_BOUND_BLOCKERS,V5_AUTH_BOUND_BLOCKERS,V6_AUTH_BOUND_BLOCKERS,V7_AUTH_BOUND_BLOCKERS,V8_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
+from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,V4_AUTH_BOUND_BLOCKERS,V5_AUTH_BOUND_BLOCKERS,V6_AUTH_BOUND_BLOCKERS,V7_AUTH_BOUND_BLOCKERS,V8_AUTH_BOUND_BLOCKERS,V9_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
 
 ROOT=Path(__file__).resolve().parents[1]
 SCOPE='m7-v10-spatial-216-v1'
@@ -50,10 +50,11 @@ def admission(config,auth_path,online=True):
     from .bd_spec_v6 import SCOPE as V6_SCOPE
     from .bd_spec_v7 import SCOPE as V7_SCOPE
     from .bd_spec_v8 import SCOPE as V8_SCOPE
-    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
-    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
+    from .bd_spec_v9 import SCOPE as V9_SCOPE
+    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
+    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
         raise PermissionError('exact development authorization required')
-    allowed_blockers=(V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
+    allowed_blockers=(V9_AUTH_BOUND_BLOCKERS if c['scope']==V9_SCOPE else V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
                       V2_AUTH_BOUND_BLOCKERS if c['scope']==DEVELOPMENT_SCOPE else AUTH_BOUND_BLOCKERS)
     if set(c['preparation_blockers'])-set(allowed_blockers) or not c.get('resource_frozen'):raise PermissionError('unclosed engineering/resource admission')
     # The exact post-review AUTH and clean actual commit below discharge these
@@ -104,8 +105,9 @@ def claim_test(folder,task_id):
     from .bd_spec_v6 import SCOPE as V6_SCOPE
     from .bd_spec_v7 import SCOPE as V7_SCOPE
     from .bd_spec_v8 import SCOPE as V8_SCOPE
+    from .bd_spec_v9 import SCOPE as V9_SCOPE
     path=folder/'frozen-best.json';extra={}
-    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE):
+    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
         from .grouped_execution import freeze_path
         path=freeze_path(c,folder,task_id);extra['freeze_path']=str(path.relative_to(folder))
     frozen=read(path)
@@ -202,7 +204,8 @@ def supervise(config,auth,folder):
             from .bd_spec_v6 import SCOPE as V6_SCOPE
             from .bd_spec_v7 import SCOPE as V7_SCOPE
             from .bd_spec_v8 import SCOPE as V8_SCOPE
-            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE):
+            from .bd_spec_v9 import SCOPE as V9_SCOPE
+            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
                 from .grouped_execution import stages
                 execution=stages(c,folder,freeze_best)
             else:

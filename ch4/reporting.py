@@ -57,7 +57,8 @@ def seal(config,folder):
     from .bd_spec_v6 import SCOPE as V6_SCOPE
     from .bd_spec_v7 import SCOPE as V7_SCOPE
     from .bd_spec_v8 import SCOPE as V8_SCOPE
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE):
+    from .bd_spec_v9 import SCOPE as V9_SCOPE
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
         from .grouped_execution import verify_group_seal
         verify_group_seal(config,folder)
     for task in config['tasks']:
@@ -69,7 +70,7 @@ def seal(config,folder):
         if sha(folder/name/'last.pt')!=train['last_sha256'] or train['best_sha256']!=frozen[name]['best_sha256']:raise ValueError('training checkpoint identity')
         claim=read(folder/'claims'/(name+'.json'))
         freeze=folder/'frozen-best.json'
-        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE):
+        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
             from .grouped_execution import freeze_path
             freeze=freeze_path(config,folder,name)
             if claim.get('freeze_path')!=str(freeze.relative_to(folder)):raise ValueError('claim group identity')
@@ -114,12 +115,12 @@ def seal(config,folder):
     write_new(folder/'source-ledger.json',ledger)
     # All generated tables and ledger are closed before collecting identities.
     if verify_task_set(config,folder)!=frozen:raise ValueError('frozen set changed while writing summaries')
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE):verify_group_seal(config,folder)
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):verify_group_seal(config,folder)
     for task in config['tasks']:
         name=task['id']
         if sha(folder/name/'best.pt')!=frozen[name]['best_sha256']:raise ValueError('best changed before seal')
         claim=read(folder/'claims'/(name+'.json'))
-        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE) else folder/'frozen-best.json'
+        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE) else folder/'frozen-best.json'
         if claim['task_id']!=name or claim['freeze_sha256']!=sha(freeze):raise ValueError('claim changed before seal')
         for phase in ('train','test'):
             for rel,expected in read(folder/'receipts'/(name+'-'+phase+'.json'))['files'].items():
@@ -145,7 +146,7 @@ def seal(config,folder):
     development={}
     from .bd_spec import SCOPE as DEVELOPMENT_SCOPE, REVISION
     from .bd_spec_v3 import SCOPE as V3_SCOPE, REVISION as V3_REVISION
-    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE):
+    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
         development=dict(model_revision=config['model_revision'],test_usage='development_feedback_not_blind',
                          prior_ch4_test_evaluations=config['previous_test_evaluations'],
                          cumulative_ch4_test_evaluations=config['previous_test_evaluations']+len(standard))

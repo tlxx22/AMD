@@ -37,6 +37,14 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    from .bd_spec_v9 import ALL_MODELS as V9_MODELS, validate_task as validate_v9, ablation as ablation_v9
+    if name in V9_MODELS:
+        validate_v9(task)
+        from .model_v9 import Chapter4SlotRouteModel
+        mode = ablation_v9(name)
+        return Chapter4SlotRouteModel(task['C'],task['P'],task['N'],domain=task['domain'],
+            state_profile=task['state_profile'],features=task['features'],target_idx=task['target_idx'],seed=task['seed'],
+            no_slot_key=mode in ('no_slot_key','no_slot_key_no_route_time'),no_route_time=mode in ('no_route_time','no_slot_key_no_route_time'))
     from .bd_spec_v8 import ALL_MODELS as V8_MODELS, validate_task as validate_v8, ablation as ablation_v8
     if name in V8_MODELS:
         validate_v8(task)
@@ -171,6 +179,8 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v5 import MODELS as V5_MODELS, validate_task as validate_v5
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7
+    from .bd_spec_v9 import ALL_MODELS as V9_MODELS, validate_task as validate_v9
+    if task['model'] in V9_MODELS:validate_v9(task,meta)
     from .bd_spec_v8 import ALL_MODELS as V8_MODELS, validate_task as validate_v8
     if task['model'] in V8_MODELS:validate_v8(task,meta)
     if task['model'] in V7_MODELS:validate_v7(task,meta)
