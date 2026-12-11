@@ -1,0 +1,142 @@
+# M7 第四章开发与实验
+
+## 当前进度
+
+slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户仍不满意效果，M7 进行中。
+
+生产代码 88937b3f42aa205b6582a8b99a96ba33363c0eef，父提交 cc8ba82ba9070f75a64eae881f66373d0ac7fb13。原固定计划、正式授权、run-v9-r1、此次诊断位于共享 amd-execution-evidence/m7 下。v9 共 1558 epochs、654896 updates，训练 worker elapsed 76612.543397 秒；无技术失败成本。分块 full 807/352554，no_slot_key 375/152800，no_route_time 376/149542。九组依次完成训练、冻结与 test。新增 22 次；五个原 v8 full 只作缓存控制。
+
+Urban 四 H MAE/MSE 均改善且固定 18 池均第一。CHARGED 两项等权误差改善，城市存在反向和分歧。PEMS04/08 均较 v8 退步，固定池分别第六、第七。PEMS08 双开相对双关 MAE/MSE 高 0.4227%/0.4392%，同尺度交互为负；Urban 综合联合最好。远期原始差距本来较大，追回比例未系统下降。v8 在两域 P6–12 两种误差及两个划分均居九版首位。缺分层残差与隐状态观测；不指定下一结构。
+
+[本轮审计与专项诊断](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-postrun-diagnosis-r1/REPORT.md)｜[原始生产 complete](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-implementation-r1/run-v9-r1/complete.json)。
+
+## 历史计算、负向结果与来源
+
+各版执行时的实际合同、临时故障和修复保存在原 SHA 及原运行目录。以下记录中的时序以该次生产为准。
+
+- v1 ch4_v10_pdformer_him_v1，216 训练，13477 epochs，5521911 updates；[生产入口](../../amd-execution-evidence/m7/M7-q1-t2-resource-adoption-and-formal-preparation-r1/run-formal-r1/complete.json)，commit 791ab775e808f3ed0c9a93136d26b37774f99fb3。
+- v2 ch4_v10_bd_histstate_v2，12 训练，832 epochs，350692 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-histstate-v2-implementation-r1/run-v2-r1/complete.json)，commit 01e6abb04fc937b165298650b9f7d612842b0845。
+- v3 ch4_v10_bd_msgcond_v3，12 训练，844 epochs，364276 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-msgcond-v3-implementation-r1/run-v3-r1/complete.json)，commit bbcc72dd85164e7ec874da35914e97abe9dc781c。
+- v4 ch4_v10_bd_forecastcond_v4，32 训练，2418 epochs，983500 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-forecastcond-v4-implementation-r1/run-v4-r1/complete.json)，commit 7702237d043781f535f946cfe642331ba1dde1ca。
+- v5 ch4_v10_bd_lagreadout_v5，22 训练，1608 epochs，671380 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-lagreadout-v5-numerical-repair-r1/run-v5-r1/complete.json)，commit 34c6862b79a86e1e2c9b5660b68e5c806d9af381。
+- v6 ch4_v10_bd_globalroute_v6，27 训练，1964 epochs，800661 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-globalroute-v6-implementation-r1/run-v6-r1/complete.json)，commit 6f6780b3ca4b4500584873ccb06d0332af954ea8。
+- v7 ch4_v10_bd_contextread_v7，22 训练，1562 epochs，666340 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-contextread-v7-implementation-r1/run-v7-r1/complete.json)，commit 7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2。
+- v8 ch4_v10_bd_calread_v8，22 训练，1591 epochs，659019 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-calread-v8-implementation-r1/run-v8-r1/complete.json)，commit 893bbdaf108e93f00a9ac28a8ca4792e7325eacd。
+- v9 ch4_v10_bd_slotroute_v9，22 训练，1558 epochs，654896 updates；[生产入口](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-implementation-r1/run-v9-r1/complete.json)，commit 88937b3f42aa205b6582a8b99a96ba33363c0eef。
+
+初始 216 包含固定 17 参照；v2/v3 各 12，v4 32（含一次性旧 v1 消融），v5 22，v6 27，v7/v8/v9 各 22。各版累计开发 test 依次为 216、228、240、272、294、321、343、365、387。
+
+### 版本决策与失败记录
+
+前一诊断轮核验216 train-result/216 test-result/216 resolved、432收据、216 claims与13477条history；原6388 payload及manifest/checksum覆盖一致，4564文本文件新鲜SHA通过，1824 checkpoint/数组未打开，其二进制SHA仅复用封存及交叉引用，不冒称本轮全二进制重验。432生命周期均确认退出0、216test计账完整，432线程身份符合q1/T2，原序全训练后全test且无worker生命周期重叠。test共12780批/202590窗口呈现，逐任务范围完整无重复；该诊断轮没有新增模型评价或test访问。349执行绑定/169来源快照中，388份去重非二进制来源新鲜SHA通过，83二进制缓存引用不打开。图邻居按允许范围只读geo/sem并核SHA；不解码原始test、prediction/truth或checkpoint。
+
+实际13477 run-epochs、5521911 updates；train-result计时和668470.0578685198秒（185.686127小时），不是GPU忙碌小时。完整子进程/观察区间另见诊断成本表，不把worker累计秒冒充总墙钟。历史探针、技术失败和原结果保持原字节。分析脚本初次把test receipt返回值与新增task/best字段的test-result作同schema比较而失败；另有缓存二进制读取边界保护和成功train生命周期不含失败计账字段的工具schema错误；均核源码后更正分析工具、保留失败日志，不是模型/封存故障，不改生产门禁。
+
+诊断证据在`amd-execution-evidence/m7/M7-spatial-BD-postrun-diagnosis-r1`：REPORT、216全表/名次、六城等权macro、PEMS逐位置、训练曲线、图/数据/来源核验。主模型Urban四H MAE/MSE均1/18；CHARGED等权平均名次2.833/4.333，六城逐项并非全胜；MEL为3/9、SPO为2/8，MAE与MSE分歧保留。PEMS04/08双9/18，相对v10 MSE改善21.41%/20.41%，但距STAEformer高35.20%/41.99%，差距主要在后段位置。best185/190、均到200，最后20轮best validation改善仅0.097902%/0.031372%，不据此自动加epoch。MEL/SPO训练损失下降而验证回升，须与PEMS平台问题分开。单seed，不称统计显著或目标已达成。
+
+独立19模型池结果：Urban四H v2 MAE/MSE macro rank1.25/1.50，v1=1.75/1.50；H6双退、H9 MAE几乎持平而MSE退，H12双改善。CHARGED v1 macro3.166667/4.50→v2 5.00/7.00；v2逐城AMS4/6、JHB7/5、LOA1/1、MEL7/12、SPO10/12、SZH1/6。LOA双改善；SZH MAE改善4.5328%但MSE退步2.5201%，不能称全面改善。PEMS04/08相对v1 MAE/MSE改善0.9275%/1.7928%和2.2116%/4.4759%，v2均9/19；相对STAEformer仍高19.8327%/32.7730%和18.9133%/35.6339%。P12仍有更大差距，逐位置完整保留；单seed不称显著。
+
+AMS/MEL/SPO最佳validation分别改善0.08996%/1.79432%/1.79208%，test MSE却退步8.88845%/6.31024%/5.87839%；属已验证方向分歧，不能直接写成已证过拟合根因。MEL/SPO后段train/validation分离提供过拟合样迹象，但test使用best而非last。PEMS best185/190、都200轮；末20轮best validation新增改善仅0.126833%/0.006941%，末10轮均0，不自动加epoch。v2 worker累计elapsed71036.203478秒（19.732279小时），v1对应12项57350.398530秒；不同epoch/早停，非GPU小时。首train启动至末test退出可观察跨度71221.354334秒，不冒充含全部准入/封存的总墙钟。
+
+源码确认v2的finite offsets与共享c进入Q/K和D，source状态随节点/历史位置gather；固定支持内attention已动态，rank8仅限制条件增量，W0仍完整。无权重/激活观察，不断言lag稀释、gamma饱和或rank瓶颈已发生。有限历史竞争分工、关系与接收响应条件分工、预测位置响应是本轮有限研究候选，不是v3已批准规格；现有B/D仍有研究价值，但组合收益/退步不能拆成独立因果，是否继续由ChatGPT审核及用户决定。若现有机制无法合理解除主要限制，返回ChatGPT做多文献深读比较并选恰好两个新嵌入模块；Codex不选模块、不搜索论文、不实现下一版。
+
+本轮仅消费既有文本和源码。12train/12test、12best冻结/claim、844 epochs、364276 updates与波次/生命周期/成本逐项一致；全训练结束后才进入原序test，训练访问中无test。原监督器和24worker的PID/start与命令关联均已退出、会话不存在，无所属running/staging/failure或重复任务。实际累计test从228至240，development_feedback_not_blind。生产473文件checksum成功声明复用；本轮逐份验证实际读文本SHA，192个二进制仅stat和封存引用，不打开/反序列化/重哈希。不是新增test评价或全包重新校验。
+
+共同池为17固定参照＋v1/v2/v3＝20模型，240整体、480位置，所有rank重新计算，同值并列最小名次；既有标量SAE/SSE/count及位置合计核验通过。v3相对v2为AMS/SPO/PEMS04三项双改善、Urban四H/JHB/LOA/MEL/PEMS08八项双退、SZH MAE退/MSE改善。Urban macro rank2.75/2.75，v2为1.25/1.50；CHARGED v3为5.50/8.00，v2为5.333333/7.50、v1为3.50/4.666667，池变化引起旧rank变化不等于旧指标改变。v3六城等权MAE/MSE为0.05266291192/0.09299959003，MAE较v2改善而MSE略退；MEL MAE/MSE排名8/15，SPO8/11，双指标分歧不得省略。
+
+983500新optimizer事件finite且与原OneCycle公式/history一致，未重扫旧优化日志；352二进制仅stat并复用生产1071项校验声明，不读权重/原始观测/预测数组。21完整模型252条、20消融、552位置及固定18池独立复算，标量SAE/SSE/count与表对账。v4相对v3为5双改善、6双退、1分歧；Urban等权MAE/MSE为0.4001673388/0.3650064407，21池macro rank2.5/2.5、固定18池1/1。六城macro为0.0513907295/0.0887943518、21池rank4.5/6.833333；JHB/MEL/SPO改善、AMS/LOA/SZH退，MEL MAE第1/MSE第12的弱项保留。PEMS04相对v3双退0.20943%/0.30675%，PEMS08 MAE改善0.02621%而MSE退0.01937%；短位置损失抵消后段小收益，PEMS04后段也退，不能概括预测条件主要改善长位置。
+
+同版PEMS08 uniform相对full：v1双改善1.19257%/2.94246%，v4双改善0.15602%/0.57430%；Urban v4 uniform双退0.57110%/0.77069%，v1为MAE退0.20910%而MSE改善0.33646%，不据此全域uniform或称B无用。v4 no_forecast在PEMS08使误差增加2.94110%/4.19833%、全部位置双退；支持新增条件在当前融合内的价值，不分离q/u，不证明新融合优于旧融合。v3→v4条件、读出与插点组合变化不可拆为已证独立贡献；Theta秩、native head能力和U增量边界按实际接口分析，不把K=P=12认定必然压缩。用户认为PEMS仍不满意、CHARGED部分城市改善，效果由用户裁决；不设置自动通过线或进入v5。独立诊断`M7-BD-forecastcond-v4-postrun-diagnosis-r1`及本轮文档待ChatGPT审核，原complete科学Pending/封存包保持。
+
+本轮canonical §10.1原位替换为“每轮主模型与消融结果分析及下一步指令生成方法”：任务矩阵推导计数、全链/九组核验、完整共同池及固定17参照视图、同版消融独立分析、全任务训练优化/分块成本、信息流数学审查、事实/推导/假设/未知分类、改造与替换决策及持续授权反馈。保留原v2/v3历史应用，不另建方法论或状态副本。主比较一张论文表，Urban消融只展示四H等权，开发版本比较仅内部诊断；一次性v1消融不自动延续。
+
+审计脚本首次整轮执行通过；全部32任务实绩与64receipt/128生命周期、32claim、9组freeze/complete对账，所有test都在所属组全部训练退出及绑定best冻结后发生，组序自动接续且无跨任务重叠。文本消费逐份SHA；历史优化摘要复用，不重扫旧更新日志；未重新哈希/解码真实二进制。后续单文件metadata检查曾误写PEMS08-prefix-r2路径，在打开前FileNotFoundError；正确路径由固定计划取PEMS08-prefix-r1，前述正式审计一直使用计划路径并通过。该工具路径失误保留日志，不误报生产损坏，不修改任何producer。
+
+ChatGPT本轮直读审查接受v5固定公式、任务科学合同、缓存来源、旧版本保护、方法论和执行接线；未授权代码closure或真实训练。§13原实施包48次执行、46通过2失败与各次中间精度检查是历史记录，E全包原字节保持。本轮唯一新证据及后续启动草案目录为`M7-BD-lagreadout-v5-numerical-repair-r1`，不把旧E计划或启动器混入新入口。
+
+恢复原r1 A（分别square().mean()）及r3 B（共同linspace cotangent，不除numel），同fixture/seed/构造顺序/FP32及原atol1e-6/rtol1e-5。逐个m/gamma/Omega/W0/L/R梯度输出shape、超界数、最大差、索引、两侧值和逐元素容差。原A left.weight 2个超界；B w0.weight 1个、left.weight 3个。W0单项重排只解决W0差异，不能冒称A/B已闭合。实际最小修复在Omega路径将两项改为先W0(m)、R(low*gamma)投影再各自与Omega相乘求和，保留原共享w算序和全部B/gamma/q/u/Theta；不合并w/Omega，无自定义backward、FP64生产、hook、缩放、clamp、epsilon、detach或运行时回退。单p内两个向量不堆成完整T[B,P,K,N,64]；no_lag的W0(m0)每支复用一次，shared不做新增投影。
+
+生产修后原A/B全部六组梯度通过，8个持久定向用例通过。两项外置诊断ID跨四阶段共8次，加持久8次，共10唯一ID/16执行、12通过4失败；失败来自修前原路径及W0单项定位，各次真实错误输出保留，5个具名gradient subTest超界不混为5个task。原48次历史不重跑/重记；归一化FP32与FP64只保留补充角色。邻近exact/空支持/有限反向/梯度启动/消融和投影计数通过；未受影响的B公式、初始化/旧分派及22-task合成监督按SHA复用。
+
+当前固定17参照＋v5为18模型，历史完整版本共同池为22模型；264完整结果、10本轮消融，528完整模型PEMS位置＋24消融位置。标准化与物理辅助分离，并列最小名次。PEMS04/08相对v4 MAE/MSE改善0.16614%/0.43720%、0.43145%/1.36753%，固定18池均9/9；历史22池04为10/9、08为9/9，名次不变不等于误差不变。Urban四H等权MAE/MSE为0.40276721678764427/0.36916769309826764，较v4退；H3双改而H6/H9/H12双退。CHARGED六城等权为0.052057034998190595/0.08942016052376446，较v4退，固定18池平均名次为3.5/5（相对v4的3.0/5.166666666666667，MAE退步、MSE改善）；历史22共同池平均名次为4.666666666666667/6.666666666666667（相对v4的5.166666666666667/7.5，两项改善）。AMS/JHB/LOA/SZH双改、MEL/SPO双退，保留MSE弱项与尺度/名次口径差异；用户对PEMS排名仍不满意，效果由用户裁决，不设自动通过线。
+
+四角E00=v4缓存、E10=shared_readout（仅新lag）、E01=no_lag（仅Omega）、E11=full。Urban两个单项test等权略优E00而组合退；PEMS08组合全部位置双指标最优，单项无稳定双改善。I_E用原误差尺度E11−E10−E01+E00：Urban为+0.0030872324491480474/+0.004820255440044663，PEMS08整体为−0.0011340587184602846/−0.0005763235609995213。PEMS08 I_MAE十二位置均负，I_MSE在P1为+0.000014061275068019685、其余负；full排序最优不等于交互处处同号。单seed、跨时段缓存和联合训练限制保留，不把验证/test分歧或组合效应冒称内部干扰/饱和/抵消的因果实测；CHARGED/PEMS04无完整四角。
+
+训练worker elapsed合计167395.027371726秒；可观察首worker至末test退出跨度167681.80245113373秒，非GPU小时，不含初始准入/最终封存。PEMS04/08同更新数成本较v4增加42.43536%/45.88018%，不能只按参数量称轻量或全部归因Omega数值修复。full末20轮累计best收益仅0.0131982%/0.0560564%、末10为0；PEMS所有本版路径clip>5为0，不因best近cap加epoch。现有B/D相对纯时间仍有收益，但跨域退步与成本不支持默认继续小改；把现有机制实质改造、关系/消息/响应/融合接口重组和替代B/D多文献比较交ChatGPT作结构决定。本轮不选新模块/公式/插点、不建v6计划/AUTH/attempt，不模型计算、不新训练/test、不stage/commit/push；本轮诊断及两文档新增字节仍待审核，M7未Closed。
+
+唯一CPU用例13，实际执行23次、21通过2失败；最后同一生产字节9模型（含直接原生v10前向/BN补强）＋4监督通过。r1因子化/dense VJP的WV[38,3]超差；r2按k/head矩阵收缩未解决。固定fixture、cotangent、FP32、atol1e-6/rtol1e-5及原错误输出均保留。FP64辅助定位代数一致，WV投影长归约贡献约8.16e-7；将WV按k各算一次后r3原用例通过，r4完整受影响8项通过。注册/科学公式不变，无升精度生产、改门槛或自定义backward。合成27项/27claim/九组封存及Urban完成后故障停止均通过，合成累计321是fixture、不是真实访问；失败成本为合成CPU，真实技术失败成本0，未启动真实负载。
+
+PEMS04 MAE/MSE 0.13709073614684358/0.04574747238139609、08为0.11745366231859704/0.033124557328338744；较v5改善5.72134%/9.50603%及6.29026%/10.92984%，两池名次分别7/7与8/8。较纯时间改善17.8623%/30.7556%及18.3100%/32.9883%，较STAEformer仍高12.5452%/19.1269%及10.9652%/19.5493%；04前一名PDFormer差2.48269%/3.23847%，08前一名MegaCRN差2.54268%/1.98004%。全12位置均较v5双改善、也均仍劣于STAEformer，后段差距缩小但仍大于短位置。用户仍不满意PEMS效果，不设置自动达标线。
+
+**三个同版干预**：ΔE=100*(消融/full−1)，正值更差；Urban只展示四H等权MAE/MSE，self/static/late分别+0.108261%/+0.262025%、+0.423046%/+0.821885%、+0.187087%/−0.009315%。PEMS08分别+15.417145%/+29.720576%、+0.907784%/+1.583158%、−0.203197%/−0.882175%。self_only保留本地WV/D/ER，绕过显式跨节点路径但不删除全部注册B或原BN统计影响；12位置双退，后段差距更大；它仍优于纯时间，支持本地适配也贡献收益。static只去条件低秩通路，保留B/W0/Wo；PEMS08 MSE每位置变差，MAE短P1—P3略优、P4—P12更差，不能分离S/m/c/ER责任。late仍从stem计算增量，各自fresh联合训练；PEMS08 P1—P2双差、P3—P4 MAE差/MSE优、P5—P12双优，整体略优full，Urban指标分歧；前置注入未显示稳定优势。没有组合关闭角，不套v5四角公式或声称分离三者交互；城市及PEMS04未做这些消融，不能外推已验证因果。
+
+**训练/优化/成本**：800661条optimizer_completed全finite，实际lr/beta1逐点等于冻结OneCycle公式并与history一致；clip>5为1511次，PEMS五任务均0；只代表裁剪前全模型L2范数。旧优化日志不重扫，复用已审摘要，不称逐点新旧exact。完整27任务history及按epoch/截至best/之后优化摘要均保存。full04/08 best190/191，末20轮新增best收益0.00868917%/0.02315779%，末10轮0/0.000267686%；不因近cap加epoch。Urban static最佳validation好于full而test差，不能确证过拟合；CHARGED除SZH外最佳validation较v5差，MEL仍有MAE/MSE分歧。
+
+full/self/static/late实际epochs 816/381/391/376、updates 350446/153438/154528/142249、worker elapsed秒41917.52271935064/15870.017055555247/16501.854215162806/16273.366199516691；全批90562.76018958539秒，无失败训练成本。首train到末test观察跨度90849.56993460655秒，不含initial admission/最终封存，不等于GPU小时。PEMS04/08同更新数worker耗时较v5减少68.7392%/69.5841%；固定设备/环境/q1/T2/batch一致，跨时段含validation/IO等，不是纯模型benchmark。PEMS08 late早停181轮、121089 updates，其总成本降低不能当单步更快；秒/update略高于full。未以v5全22对v6全27作加速比较。
+
+24完整模型×12=288主结果、固定17参照＋v7的18池，PEMS full位置576＋本版消融24=600。未舍入值、并列最小名次、标准化与物理辅助分开。相对v6：Urban四H等权MAE/MSE为0.40208691043289796/0.36625841913797946，综合双退，固定18池四H仍双第一；CHARGED六城为0.05121038377799339/0.09013510272058603，综合双进但MEL MSE、JHB/SZH MAE退，SPO贡献主要净改善。PEMS04/08整体改善0.430883%/0.954537%及0.242043%/0.704569%，两池均双7/双8；对STAEformer P12仍高20.481425%/30.897118%和17.092048%/28.504753%，不把排名不变写成误差不变或效果达标。
+
+同版ΔE=(ablation/full−1)×100%：Urban static −0.497085%/−1.318685%、late −0.092337%/−0.406713%、缓存no_context −0.546334%/−1.010397%；PEMS08 static +1.209964%/+2.078768%、late −0.106171%/−0.047046%、缓存no_context +0.242631%/+0.709568%。不支持全域去D；late仍读stem，未验证post-time读取。额外历史v6 static依据未改父类路径、共同初始化/RNG、已有no_context exact与static验收及任务科学字段相等，作组合代码推导的描述性第四角：E11=v7 full、E10=v7 static、E01=v6 full、E00=v6 static。Urban I双正、PEMS08整体双负但位置符号不同；组合本身未另行实测CPU/CUDA，不称显著或已识别内部责任，不改变原22fresh＋5cached或累计test。
+
+full12/static5/late5实绩为798/391/373 epochs、359232/154528/152580 updates，worker elapsed为44637.47503197566/16983.247264751233/15961.378338485956秒，总77582.10063521285秒；可观察跨度77848.30572533607秒，不是GPU小时。PEMS04/08同更新数较v6 full耗时+3.4361%/+7.2859%，末20轮新增best收益0.02061976%/0.00323650%，末10轮均0；不据cap加epoch，不把成本变化归给单算子。
+
+信息消费实核：Urban x含5项日历；PEMS/CHARGED state无日历。GraphWindows提供history_calendar，但v6/v7 predict仅传x/available；实际绑定STAEformer、D2STGNN、PDFormer adapter/native消费历史TOD/DOW。PEMS冻结builder以2018-01-01/2016-07-01为起点、5分钟零基行轴；metadata边界一致，README支持月份/采样聚合，精确起点是冻结构造定义，不冒充原始逐行时间观测。消费差异不自动等于漂移、泄漏、不公平或性能根因，新增字段消费须登记科学接口变化。
+
+full/no_calendar/stem_read分别806/389/396 epochs、352444/153190/153385 updates、43485.70/16974.63/17458.83 worker秒。无技术失败成本，GPU时间无独立观测。
+
+相对v7，PEMS04/08的MAE分别降低2.7954%/4.7796%，MSE降低4.7042%/8.3987%，固定18池双指标分别升至第6/7。两域全部位置双改善，P12仍比该位置最优参照高0.020319/0.011432 MAE。Urban四H等权MAE/MSE改善0.2506%/1.0352%；CHARGED六城等权MAE退步2.7656%、MSE改善0.6866%。SZH双改善、LOA/MEL双退步，AMS/JHB/SPO指标分歧。
+
+同为block后注入时，PEMS08在两种读取源下均受益于新增日历，full去日历使MAE/MSE升4.8268%/8.5016%；关日历时H读取在P10–P12反而提高MAE。Urban开日历时H读取使四H综合MAE略升、MSE下降。不能拆分B/D各自日历贡献，CHARGED和PEMS04无四角。单seed开发反馈仅作条件描述。路线取舍应结合长位置领先差距、六城代价与可区分的接口假设，由ChatGPT决定。
+
+新增2752个注册参数，A为1024，T为1728；关闭项无梯度及Adam状态。合成CPU 10个唯一ID，三轮共30例次，首轮9通过1报错，修正后10/10通过；将分发所用上下文写明确并重新绑定计划后，最终候选字节再次10/10通过。测试脚本另有一次解析错误，未执行用例。来源参考VJP首次重复释放共享图，修正图的保留方式，原fixture、cotangent与容差保持。原始日志与三轮快照均在实施包。非零Wo、四步Adam/OneCycle精确缓存准入、独立A/T参考、九组成功与失败停止均有记录。
+
+
+### §10.1 的历史应用记录
+
+历史应用（v2诊断时点）：v2在共同19模型池Urban四H MAE/MSE macro rank=1.25/1.50；CHARGED由v1的3.166667/4.50变为5.00/7.00，LOA双改善而SZH仅MAE改善、MSE退步；PEMS04/08相对v1改善MAE/MSE为0.9275%/1.7928%及2.2116%/4.4759%，均双9/19。AMS/MEL/SPO最佳validation改善但test MSE退步，暂不归为已证根因。PEMS末20轮best validation改善仅0.126833%/0.006941%，不据此加epoch。上述为已接受的v2诊断结果，用户仍不满意；原诊断候选不倒改为实施规格。后续用户明确同意的msgcond-v3以§11.2为唯一规格并已完成执行；上述v2历史数字不改写成本轮20模型名次。
+
+
+历史应用（msgcond-v3完成后诊断，现已接受）：12训练/12test、12best/claim、844 epochs/364276 updates及累计240访问逐项对账；25个原监督器/worker PID与原会话已退出，无所属运行/失败任务。本轮仅重哈希实际消费文本，192个二进制只stat并引用生产封存身份，473文件全包校验复用生产声明，不读权重/原始观测/预测数组。20模型池独立重算240整体与480位置，SAE/SSE/count核对通过；不新增test评价。
+
+v3相对v2为3项双改善、8项双退、1项分歧。Urban四H双退，等权MAE/MSE macro rank2.75/2.75；CHARGED为5.50/8.00，AMS/SPO双改善，JHB/LOA/MEL双退，SZH MAE退/MSE改善。PEMS04相对v2改善0.4247%/0.7219%、排9/20；PEMS08退0.03765%/0.30959%、排10/20；相对STAEformer整体误差仍高19.3238%/31.8144%及18.9580%/36.0538%。PEMS04长位置小改善而PEMS08 P8–P12双退，不能称统一解决多步差距。全部未舍入表和物理辅助独立结果见本轮外置报告，不跨域按绝对误差排名。
+
+增量364276条optimizer事件finite且lr/beta1符合原完整OneCycle公式和history，旧714850条按已审摘要复用；没有优化协议漂移证据，不冒称本轮v3-v2逐点exact。PEMS均未触发clip5，末20轮best新增改善0.10165%/0%，末10轮均0，不凭cap加epoch。Urban验证best改善而test退、SPO相反；不是已证根因。worker elapsed合计77020.292421秒，首train至末test可观察跨度77224.563030秒，非GPU小时且不包含初始准入/最终封存。固定receiver时D新增实际消息条件能力已由源码确认，但Wm作用、gamma饱和及分支责任未知；共同B/U/V仍联合训练。仅保留聚合分布信息、状态相关lag先验两个待审研究问题，不选新模块或下一版规格。该次外置诊断及图形已获ChatGPT审核；两文档已精确closure，原报告送审时点不回填，效果由用户判断。固定下一结构以本轮§11.3为准，不由历史候选推定。
+
+
+各轮完整细节与早期失败成本按原 v9 生产 commit 的 docs/milestones/M7_ch4_development_and_experiments.md §§5–19 检索，包括模式拟合失败、发布故障、线程探针和原队列失败恢复；原失败与重试不充作新实验。
+
+## 早期工程失败与成本来源（原执行时点）
+
+原 §5 记录行 83：UrbanEV新attempt `patterns/UrbanEV-r1`：train-only KShape16/长度3/max_iter5/seed2024，336合法历史×275节点=92400候选，实际n_iter3，16簇均非空，中心[16,3,1]有限；墙钟836.248804秒，user CPU878.344663秒，system CPU436.299158秒。未新增GPU小时或真实test访问。旧DTW仅引用，旧中断不改写为算法失败；其余AMS/JHB/LOA/MEL/SPO/SZH/PEMS04/PEMS08均未执行本轮拟合。
+
+原 §5 记录行 95：附带现场事实：CPU缓存监督器PID64476已退出，AMS失败为“source KShape exhausted its native initialization attempts without a successful fit”。AMS墙钟12140.760329秒、user CPU12786.245508秒、system CPU6242.498447秒；后续七域未执行。仅登记现状，不将本并发政策授权扩大为缓存修复或重跑。旧CPU计划不更新、不自动重用。
+
+原 §5 记录行 103：AMS先前失败诊断见`M7-AMS-PDFormer-KShape-diagnosis-r1/REPORT.md`（SHA `99b62ce017caeb43d8a1cc7badf8d16de47fa48efe3145de55ae9dc0d2e1044e`）：原822864候选中795545个全零三点；固定seed的10次原生初始化各16个中心均取到相同全零向量，按tslearn执行条件可推出首次分配空簇。这是保留现场加静态/确定性索引分析所得，不冒称日志逐次记录了内部状态。旧AMS墙钟12140.760329秒、user CPU12786.245508秒、system CPU6242.498447秒完整保留，DTW阶段包含在其中，CPU秒不算GPU小时。旧Urban成功墙钟836.248804秒不抹除。
+
+原 §5 记录行 113：旧AMS重复常量中心用原生_assign的小型16点检查保留精确EmptyClusterError证据，新的16点见证检查确保首次分配每簇至少一池内样本。后续更新仍可能空簇；显式中心下原生内部重试重复相同起点，不能写成可消除所有确定性失败。原AMS wall12140.760329秒、user12786.245508秒、system6242.498447秒和旧Urban成功成本全部保持；DTW不重算。前轮方案B仅禁止初始化变更的条款已被本次批准取代，其历史回执不倒改。
+
+原 §5 记录行 137：MEL原成本完整保留：wall818.402638秒、user CPU863.772010秒、system CPU425.886139秒、max RSS582536 KiB；DTW包含于其中，不重复加算。MEL DTW文件SHA `55829997ffc2bce2044dc14b51134f2559c03516d8e48b0c03b4b248394be759`由本轮失败诊断首次登记，63×63 finite/非负/对称/零对角检查通过，不伪称旧失败attempt已有最终pattern manifest。原DTW、中心、失败、日志和receipt保持原字节。整队列wall10485.494330秒不作为单域或GPU小时。
+
+原 §5 记录行 147：MEL观测事件SHA `d981446aefd6b5c1301c0fd17278bdcc8e3d3f924b7073424c7e85e41cfa0ff4`：簇7初始478、第一次更新后508、第二次更新后0，原生_assign在空簇检查处抛EmptyClusterError，相关距离finite。用户审核指出第二次更新后簇7/5的SBD约1.98e-10，支持中心趋同。其触发阶段适用本策略，但本轮未实际运行新MEL fit，不预先宣布成功。原失败wall818.402638秒与单次观测wall86.642033秒分别保留，均为CPU技术成本；原DTW SHA `55829997ffc2bce2044dc14b51134f2559c03516d8e48b0c03b4b248394be759`、中心/日志/失败回执不变。前节“观测尚未执行”是当时提案记录，由本节新增实际结果承接，不倒改历史。
+
+原 §5 记录行 151：新证据scope为`amd-execution-evidence/m7/M7-PDFormer-empty-cluster-rollback-r1`。18个定向测试用例最终覆盖通过：11项回滚状态机（含真实原生公式的小型2簇对照、16簇受控更新/实际原生归属、首次失败、正常max_iter/inertia回滚、非finite及其他异常、重复确定性），4项方案B合成范围/接线，3项身份/历史来源/DTW复用门禁。累计19次用例执行，曾因合成负例文件与policy侧车重名出现1次FileExistsError；只修复fixture路径后定向复验，没有删除断言、skip或放宽容差。测试累计wall43.747808秒、user CPU46.092560秒、system CPU3.491554秒，峰值RSS546820 KiB；2线程、CUDA不可见。只读审计脚本另有工作区导入路径和annotated tag对象/commit区分两处工具错误，已修正工具并保留记录，失败审计的完整CPU计时未采集，不伪造成本。正常/故障fixture通过不等于真实九域fit成功。
+
+原 §5 记录行 194：五域监督器实际wall21896.097165秒（约6.08小时），包含调度/验证等开销，与各producer计时口径分开。原MEL失败818.402638秒、单次观测86.642033秒、旧AMS失败和所有此前成本继续保留，不从训练额度扣减或抹除。新五域results和preparation-finished均完整有效；旧结束记录scientific_or_engineering_review_passed=false保留其生成时事实，本轮用户转交的后续审核结论在本节承接，不改历史收据。
+
+原 §5 记录行 204：本轮6项定向CPU测试通过，9.671秒：成功完整监督器→freeze→合成一次评价→seal且无失败回执；技术异常及后续停止；STOP、损坏日志、缺失成功receipt、SIGTERM负退出码；同wave失败使同伴STOP；监督器启动后异常；启动偏移及损坏history/截断负例。随后将“完整JSON但缺失事件类型”也明确判为损坏，新增该负例并仅复验对应日志解析用例通过，共6项独立用例、7次执行，无失败。仅少量合成子进程，无真实模型、数据或checkpoint。旧checksum/claim等既有验收复用，不机械重跑。生产216断言、原封存代码不变。
+
+原 §5 记录行 238：r3旧错误将“PID/start变化或进程退出”合为同一文案，异常后即时poll=None即拒绝。已观察到四份完整结果、真实退出0和归属样本；源码确定缺少有界退出过渡。旧日志不足以证明具体内核分支为Z状态或PID替换，不为微时序重跑模型。占卡成本绑定原attempt收据：r1=6.6386255687102675秒，r2=101.2724538249895秒，r3 elapsed=289.0257544461638秒；沿用r3较保守的cumulative=396.9368384378031秒，原字段因不同monotonic采样与elapsed求和略有差异，cost-ledger.json分列。4小时剩余14003.063161562197秒，保留60秒收尾后有效deadline额度13943.063161562197秒；不再加wave/worker时间，不将整个r3记为无效失败成本。
+
+原 §5 记录行 271：旧成本保守415.89825103618205秒，剩余13984.101748963818秒；8400/1800/1800秒分配和至少60秒最终预留，均是硬预算下有限搜索，不是完成保证。原r4 cost与complete采样毫秒差分别保留，不相加为两次执行。所有实际技术失败停止后续；容量预判排除、预算未覆盖、技术失败与实测分列。
+
+原 §5 记录行 295：新准入先计所选对照所有尚缺的两次独立确认波次（含每波20秒清理裕量），通过后连续完成两轮、第二轮反向。全集合放不下则依次闭合赢家/相邻q、赢家/必要参照、赢家/其余；同组已完成候选结果可复用，不为另一对照重复执行，不混入初筛。混合三模式两轮最小1960秒不能进入1800秒预算，但q2/q4模式对最小840秒可进入；再补serial只预留其尚缺的1120秒。未覆盖模式保留，工作量完成不是自动确认通过，真实失败仍终止后续。
+
+原 §5 记录行 297：新增5项推进假时钟的controller CPU用例全部通过：48组×q1/q2/q4、每波120+20秒预留/实际模拟10秒，闭合21组共126确认波，阶段实际模拟1260秒（旧轮次优先算法在该fixture闭合0组）；混合先闭合具体模式对并复用已完成模式，实际模拟120秒/波的分支保留serial预算未覆盖；第二轮首波失败保留首轮3波和确认阶段40秒模拟成本、不封存/不继续；另验证全局截止、每候选3波及扩展总12波。受影响既有3项controller用例通过，未重跑其它已审测试。日志为`revisions/selection-r3/cpu-final.log`、`affected-existing.log`，这些秒数为合成假时钟，不是实测GPU成本。
+
+原 §5 记录行 306：r1 attempt墙钟2999.2392212999985秒；原累计415.89825103618205秒；失败回执保守累计3415.1374728847295秒，剩余10984.86252711527秒。基础阶段已用2998.604080704972秒、剩余5401.395919295028秒；混合/确认各1800秒上限不变，最终至少60秒清理。累计字段与分项直接相加的微秒级采样差照实保留，成本不加各wave/worker求和。原r1全部4799文件、267个登记进程身份检查（无同start存活者）保留；失败波部分更新不得采用completed，r1不补写complete。
+
+原 §5 记录行 338：按r2较晚complete采样，历史保守占卡10439.34133428149秒、余额3960.6586657185107秒，至少60秒收尾。旧阶段剩余额度明确撤销隔离，统一用于缺项；同一次cost/complete采样差0.216899941675秒不相加。逐项最近同单元实测q墙钟外推，77项低/中/高情景约1759.13/3973.16/6729.74秒（不是置信区间；并发争用/OOM/启动/身份哈希开销未知），中间情景已逼近余额，不能保证补齐。按波超时及清理准入，预算不足正常列未覆盖；本轮无新增GPU成本。
+
+原 §5 记录行 383：本轮只运行受修改影响的CPU假时钟/小文件/合成回执及必要普通CPU子进程检查；非零seal和失败整理耗时、新额度/批准身份/截止、原异常保护、低显存预警及硬归属/清场保持的结果记录于本scope cpu-final-r2日志与修订REPORT。原15项及r4证据按未变代码复用，不机械重跑历史模型/GPU验收。无GPU查询、模型/optimizer/validation/test或checkpoint解码；实际新增占卡0秒。预算和资源规则已批准，工程复审后用户一次启动，之后仍仅生成资源采用候选，不自动进入216正式训练。
+
+原 §5 记录行 390：r2导入修复经ChatGPT增量审核后用户启动：resource-plan SHA dd4adb2b99b865c700276f3eeb773723b8756fd728e9dd1318262dfdcc605b23；group-results SHA afa59ea9a7b8f342cdfc5ba1e9437ce4334f174f8c905732adc2de29b1e8b5ef；complete SHA 310b37128ed71066b0c14b02af900d8dbff7cb21d6ec590ecd16c4874bd4ceb3。封存完整性只读核验通过：54组216真实task、324条件756波1296worker、32400更新均完成，无OOM/技术失败/预算未覆盖。本次terminal-card-cost-v2为8271.264713955112秒、累计18718.58358510118秒，包含此前r1导入失败7.977536864578724秒一次；原失败、not_admitted、producer、日志和成本不改。独立资源采用记录在M7-q1-t2-resource-adoption-and-formal-preparation-r1；不将探针38280秒预算移植为正式运行截止。
