@@ -1,9 +1,6 @@
 # M7 implementation and comparison preparation
 
-This package implements the approved full-v10 spatial extension and 18-model,
-12-task comparison. It is **not admitted for execution yet**. The authoritative
-contract is `docs/AMD_EV_Thesis_Final_Implementation_Plan_v2.1.md`; actual progress
-and open decisions are in the sole M7 milestone.
+The original 18-model comparison and subsequent M7 runs retain their production commits and sealed evidence. Current governance and milestone: [/public/home/yueweiting/大论文/docs/README.md](/public/home/yueweiting/大论文/docs/README.md). The details below describe the original comparison package.
 
 `comparison-plan.json` contains every task, source identity, separated structure
 and training settings, legal-window counts, and proposed update ceilings. It is
