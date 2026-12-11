@@ -1,10 +1,12 @@
+Project governance and current thesis documents: [/public/home/yueweiting/大论文/docs/README.md](/public/home/yueweiting/大论文/docs/README.md).
+
 <p align="center">
   <img src="assets/logo.png" width="150" alt="AMD logo">
 </p>
 
 # Adaptive Multi-Scale Decomposition for Time Series Forecasting
 
-This branch contains an AMD-derived, paper-close interpretation with a
+The historical AMD reproduction documented below contains a paper-close interpretation with a
 corrected and reproducible experiment runner:
 
 ```text
