@@ -2,11 +2,23 @@
 
 ## 当前进度
 
+第四章 sourcelag-v10 的模型、科学合同、五项 v8 full 缓存及资源差异评估已获 ChatGPT 接受。22 fresh＋5 cached 的执行链已定向修复，修后代码、执行材料及本记录增量待 ChatGPT 审核。公共首提交为 `01dae118ca71473e431223796d0cc24402c22ad5`。15 个代码分支按 172 项范围完成清理，W9 清理提交 `400dd1ffd8c66f68ca69305d107c4274536ab84f` 是 W10 的开发基点；v9 生产仍定位到下述原提交。清理回执见[外置证据](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-public-docs-closure-r1/authorized-cleanup/complete.json)。
+
+新模型从 v8 full 继承 H 读取、日历、D 及目标融合。B 的源身份仿射 I 和接收端历史读取 R 是两个独立开关，详见公共合同 §11.9。12 个最终合成 CPU 用例同轮通过：此前 11 项执行中有 1 次测试替身误拦系统 checksum 导致封存失败，修正仅限 fixture；随后 11 项通过，再补代码漂移用例并同轮执行全部 12 项。将后审规定固化进计划后，最终字节的 12 项再次全部通过。共 12 个唯一用例、46 次执行，45 通过、1 次上述 fixture 失败。两条禁用通路不进图。原 v8 full 五个控制通过本地合成四步 exact 和原生产来源核验。当前没有正式 AUTH、真实 attempt 或新增 test；总账 387。基于既有证据复用与差异评估接受；本轮未重新实测。实现、资源、科学字段、逐例日志及操作草案见[送审包](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-implementation-r1/REPORT.md)。
+
+### v10 准入与封存修后送审
+
+唯一修后执行包为 [admission-repair-r1](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-admission-repair-r1/REPORT.md)，其 `run-v10-r1` 是未来唯一 attempt。启动器将核准的 config/AUTH 字节摘要传至队列；队列核对固定目录与输入、独占保存原始配置，并以同一份初始凭证贯穿启动观察、owner/runtime、44 份任务收据和封存。最后一个 worker 退出后，监督器在发布 complete 前再次本地检查代码、来源、配置、授权、进程身份与 STOP。离线接续沿用 arm 固化的身份。
+
+最终候选的 9 项定向合成检查、2 项启动交接与换授权检查、1 项旧 scope 回归全部通过。历次 12 个唯一 ID 共执行 31 次，其中 4 次用例失败；另作 1 次隔离故障定位。首轮替身访问日志缺少生产 schema 字段；次轮 owner 注入先由系统 checksum 拒绝，随后补验末次 payload 检查之后的拒绝位置。原始错误与测试版本保留。五缓存和资源评估复用，22 个 fresh 任务逐项相同，上限 1700 epochs／681400 updates。原送审包保留历史身份。尚无正式 AUTH、真实负载或新增评价，累计开发 test 仍为 387，M7 进行中。
+
+### v9 已审结果
+
 slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户仍不满意效果，M7 进行中。
 
 生产代码 88937b3f42aa205b6582a8b99a96ba33363c0eef，父提交 cc8ba82ba9070f75a64eae881f66373d0ac7fb13。原固定计划、正式授权、run-v9-r1、此次诊断位于共享 amd-execution-evidence/m7 下。v9 共 1558 epochs、654896 updates，训练 worker elapsed 76612.543397 秒；无技术失败成本。分块 full 807/352554，no_slot_key 375/152800，no_route_time 376/149542。九组依次完成训练、冻结与 test。新增 22 次；五个原 v8 full 只作缓存控制。
 
-Urban 四 H MAE/MSE 均改善且固定 18 池均第一。CHARGED 两项等权误差改善，城市存在反向和分歧。PEMS04/08 均较 v8 退步，固定池分别第六、第七。PEMS08 双开相对双关 MAE/MSE 高 0.4227%/0.4392%，同尺度交互为负；Urban 综合联合最好。远期原始差距本来较大，追回比例未系统下降。v8 在两域 P6–12 两种误差及两个划分均居九版首位。缺分层残差与隐状态观测；不指定下一结构。
+Urban 四 H MAE/MSE 均改善且固定 18 池均第一。CHARGED 两项等权误差改善，城市存在反向和分歧。PEMS04/08 均较 v8 退步，固定池分别第六、第七。PEMS08 双开相对双关 MAE/MSE 高 0.4227%/0.4392%，同尺度交互为负；Urban 综合联合最好。远期原始差距本来较大，追回比例未系统下降。v8 在两域 P6–12 两种误差及两个划分均居九版首位。v9 报告缺分层残差与隐状态观测；后续 v10 的两项机制按 ChatGPT 的固定方案验收。
 
 [本轮审计与专项诊断](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-postrun-diagnosis-r1/REPORT.md)｜[原始生产 complete](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-implementation-r1/run-v9-r1/complete.json)。
 
