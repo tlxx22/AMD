@@ -47,7 +47,7 @@ def csv_new(path,rows,fields):
         writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader();writer.writerows(rows)
 
 
-def seal(config,folder):
+def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
     validate_plan(config)  # production coverage remains exactly 216; fixtures mock admission only
     folder=Path(folder);standard=[];physical=[];positions=[];costs=[];ledger=[]
     if any((folder/p).exists() for p in ('STOP','failure.json','complete.json','complete.json.staging')):raise ValueError('failed/stopped/already sealed attempt')
@@ -58,7 +58,15 @@ def seal(config,folder):
     from .bd_spec_v7 import SCOPE as V7_SCOPE
     from .bd_spec_v8 import SCOPE as V8_SCOPE
     from .bd_spec_v9 import SCOPE as V9_SCOPE
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
+    from .bd_spec_v10 import SCOPE as V10_SCOPE
+    extra={}
+    if anchor is not None or config['scope']==V10_SCOPE:
+        import os
+        from .public_review_v10 import verify_process
+        if not runtime_pin:raise PermissionError('supervisor runtime pin required')
+        verify_process(folder,config,anchor,os.getpid(),runtime_pin=runtime_pin)
+        extra['initial_admission_sha256']=anchor
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE):
         from .grouped_execution import verify_group_seal
         verify_group_seal(config,folder)
     for task in config['tasks']:
@@ -70,7 +78,7 @@ def seal(config,folder):
         if sha(folder/name/'last.pt')!=train['last_sha256'] or train['best_sha256']!=frozen[name]['best_sha256']:raise ValueError('training checkpoint identity')
         claim=read(folder/'claims'/(name+'.json'))
         freeze=folder/'frozen-best.json'
-        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
+        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE):
             from .grouped_execution import freeze_path
             freeze=freeze_path(config,folder,name)
             if claim.get('freeze_path')!=str(freeze.relative_to(folder)):raise ValueError('claim group identity')
@@ -79,6 +87,8 @@ def seal(config,folder):
         if not (folder/'claims'/(name+'.json')).exists():raise ValueError('missing one-time test claim')
         for phase in ('train','test'):
             receipt=read(folder/'receipts'/(name+'-'+phase+'.json'))
+            if extra and receipt.get('initial_admission_sha256')!=anchor:
+                raise PermissionError('sealed worker credential mismatch')
             if receipt['task_id']!=name or receipt['phase']!=phase:raise ValueError('receipt task/phase')
             expected_result=train if phase=='train' else {k:v for k,v in result.items() if k not in ('task_id','best_sha256')}
             if receipt['result']!=expected_result:raise ValueError('receipt result differs from task result')
@@ -99,7 +109,7 @@ def seal(config,folder):
         if task['P']==12:
             positions.extend(dict(base,position=i+1,mse=row['mse'],mae=row['mae']) for i,row in enumerate(result['positions_train_standardized']))
         costs.append(dict(base,epochs=train['epochs'],updates=train['updates'],worker_elapsed_seconds=train['elapsed_seconds']))
-        ledger.append(dict(base,train_result_sha256=sha(folder/name/'train-result.json'),test_result_sha256=sha(folder/name/'test-result.json'),
+        ledger.append(dict(base,**extra,train_result_sha256=sha(folder/name/'train-result.json'),test_result_sha256=sha(folder/name/'test-result.json'),
                            best_sha256=result['best_sha256'],data_metadata_sha256=task['metadata_sha256'],producer=str(folder/name)))
     fields=['task','model','domain','H','P','seed']
     csv_new(folder/'comparison-standardized.csv',standard,fields+['scale','mse','mae'])
@@ -115,12 +125,12 @@ def seal(config,folder):
     write_new(folder/'source-ledger.json',ledger)
     # All generated tables and ledger are closed before collecting identities.
     if verify_task_set(config,folder)!=frozen:raise ValueError('frozen set changed while writing summaries')
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):verify_group_seal(config,folder)
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE):verify_group_seal(config,folder)
     for task in config['tasks']:
         name=task['id']
         if sha(folder/name/'best.pt')!=frozen[name]['best_sha256']:raise ValueError('best changed before seal')
         claim=read(folder/'claims'/(name+'.json'))
-        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE) else folder/'frozen-best.json'
+        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE) else folder/'frozen-best.json'
         if claim['task_id']!=name or claim['freeze_sha256']!=sha(freeze):raise ValueError('claim changed before seal')
         for phase in ('train','test'):
             for rel,expected in read(folder/'receipts'/(name+'-'+phase+'.json'))['files'].items():
@@ -132,7 +142,7 @@ def seal(config,folder):
     if read(folder/'source-ledger.json')!=ledger:raise ValueError('source ledger differs')
     files={str(p.relative_to(folder)):sha(p) for p in sorted(folder.rglob('*')) if p.is_file()}
     verify_payload(folder,files,with_controls=False)
-    write_new(folder/'manifest.json',dict(files=files,scope=config['scope'],
+    write_new(folder/'manifest.json',dict(**extra,files=files,scope=config['scope'],
         coverage='all payload including generated summaries; excludes manifest/checksums/complete controls'))
     files_with_manifest=dict(files,**{'manifest.json':sha(folder/'manifest.json')})
     with (folder/'checksums.sha256').open('x') as f:
@@ -146,11 +156,15 @@ def seal(config,folder):
     development={}
     from .bd_spec import SCOPE as DEVELOPMENT_SCOPE, REVISION
     from .bd_spec_v3 import SCOPE as V3_SCOPE, REVISION as V3_REVISION
-    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
+    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE):
         development=dict(model_revision=config['model_revision'],test_usage='development_feedback_not_blind',
                          prior_ch4_test_evaluations=config['previous_test_evaluations'],
                          cumulative_ch4_test_evaluations=config['previous_test_evaluations']+len(standard))
-    publish_complete(folder/'complete.json',dict(training_tasks=len(costs),formal_test_evaluations=len(standard),**development,
+    if extra:
+        if not runtime_pin:raise PermissionError('supervisor runtime pin required')
+        verify_process(folder,config,anchor,os.getpid(),runtime_pin=runtime_pin)
+        check_stop()
+    publish_complete(folder/'complete.json',dict(**extra,training_tasks=len(costs),formal_test_evaluations=len(standard),**development,
               epochs=sum(r['epochs'] for r in costs),updates=sum(r['updates'] for r in costs),
               worker_elapsed_sum_seconds=sum(r['worker_elapsed_seconds'] for r in costs),
               elapsed_sum_is_gpu_hours=False,manifest_sha256=sha(folder/'manifest.json'),checksums_sha256=checksum_sha,

@@ -16,7 +16,7 @@ from .dependencies import verify_closure,execution_seeds,execution_assets
 from .runtime_io import read,write_new
 from .runtime_io import proc_start,bounded_shutdown,PROCESS_POLL_SECONDS
 from . import lifecycle
-from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,V4_AUTH_BOUND_BLOCKERS,V5_AUTH_BOUND_BLOCKERS,V6_AUTH_BOUND_BLOCKERS,V7_AUTH_BOUND_BLOCKERS,V8_AUTH_BOUND_BLOCKERS,V9_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
+from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,V4_AUTH_BOUND_BLOCKERS,V5_AUTH_BOUND_BLOCKERS,V6_AUTH_BOUND_BLOCKERS,V7_AUTH_BOUND_BLOCKERS,V8_AUTH_BOUND_BLOCKERS,V9_AUTH_BOUND_BLOCKERS,V10_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
 
 ROOT=Path(__file__).resolve().parents[1]
 SCOPE='m7-v10-spatial-216-v1'
@@ -41,8 +41,12 @@ def verify_environment(reference):
     verify_files(environment['core_files'])
 
 
-def admission(config,auth_path,online=True):
-    c=read(config);a=read(auth_path)
+def admission(config,auth_path,online=True,*,folder=None,expected=None):
+    from .public_review_v10 import snapshot, check_paths, PACKAGE
+    c, config_sha, config_bytes = snapshot(config)
+    a, auth_sha, _ = snapshot(auth_path)
+    if expected is not None and expected != (config_sha, auth_sha):
+        raise PermissionError('launch input identity changed')
     from .bd_spec import SCOPE as DEVELOPMENT_SCOPE
     from .bd_spec_v3 import SCOPE as V3_SCOPE
     from .bd_spec_v4 import SCOPE as V4_SCOPE
@@ -51,10 +55,17 @@ def admission(config,auth_path,online=True):
     from .bd_spec_v7 import SCOPE as V7_SCOPE
     from .bd_spec_v8 import SCOPE as V8_SCOPE
     from .bd_spec_v9 import SCOPE as V9_SCOPE
-    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
-    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
+    from .bd_spec_v10 import SCOPE as V10_SCOPE
+    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
+    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
         raise PermissionError('exact development authorization required')
-    allowed_blockers=(V9_AUTH_BOUND_BLOCKERS if c['scope']==V9_SCOPE else V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
+    if c['scope']==V10_SCOPE:
+        check_paths(config,auth_path,folder or '',a)
+        if folder and Path(folder).exists():
+            raise FileExistsError('existing v10 attempt')
+    elif expected is not None or (folder is not None and Path(folder).resolve()==PACKAGE/'run-v10-r1'):
+        raise PermissionError('launch scope changed')
+    allowed_blockers=(V10_AUTH_BOUND_BLOCKERS if c['scope']==V10_SCOPE else V9_AUTH_BOUND_BLOCKERS if c['scope']==V9_SCOPE else V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
                       V2_AUTH_BOUND_BLOCKERS if c['scope']==DEVELOPMENT_SCOPE else AUTH_BOUND_BLOCKERS)
     if set(c['preparation_blockers'])-set(allowed_blockers) or not c.get('resource_frozen'):raise PermissionError('unclosed engineering/resource admission')
     # The exact post-review AUTH and clean actual commit below discharge these
@@ -65,11 +76,14 @@ def admission(config,auth_path,online=True):
         meta_path=Path(task['data_path'])/'metadata.json';meta=read(meta_path)
         if sha(meta_path)!=task['metadata_sha256']:raise PermissionError('task metadata binding')
         if (task['N'],task['C'],task['node_order'],task['features'],task['endpoints'])!=(meta['nodes'],len(meta['features']),meta['node_order'],meta['features'],meta['endpoints']):raise ValueError('task data schema')
-    if a['config_sha256']!=sha(config) or a['task_ids']!=[t['id'] for t in c['tasks']]:raise PermissionError('config/tasks binding')
-    if git('rev-parse','HEAD')!=a['commit'] or git('status','--porcelain'):raise PermissionError('clean reviewed worktree required')
+    approved_config_sha=config_sha if c['scope']==V10_SCOPE else sha(config)
+    if a['config_sha256']!=approved_config_sha or a['task_ids']!=[t['id'] for t in c['tasks']]:raise PermissionError('config/tasks binding')
+    head=git('rev-parse','HEAD')
+    if head!=a['commit'] or git('status','--porcelain'):raise PermissionError('clean reviewed worktree required')
     if online:
         tracking=git('rev-parse','@{u}')
-        remote=git('ls-remote','origin','refs/heads/'+git('branch','--show-current')).split()[0]
+        branch=git('branch','--show-current')
+        remote=git('ls-remote','origin','refs/heads/'+branch).split()[0]
         if tracking!=a['commit'] or remote!=a['commit']:raise PermissionError('tracking/actual remote mismatch')
     source_root=ROOT.parent/'amd-execution-evidence/m7/M7-v10-spatial-implementation-r1/sources'
     verify_closure(c['source_binding'],execution_seeds(ROOT,source_root,read(ROOT/'ch4/temporal_sources.json')))
@@ -82,6 +96,14 @@ def admission(config,auth_path,online=True):
     if os.environ.get('CUDA_VISIBLE_DEVICES')!=a['resource_plan']['visible_devices']:raise PermissionError('legal GPU binding')
     ordered=[i for wave in a['resource_plan']['waves'] for i in wave]
     if ordered!=a['task_ids']:raise PermissionError('predeclared order/coverage')
+    if c['scope']==V10_SCOPE:
+        from .public_review_v10 import initial_review
+        if not online:raise PermissionError('v10 initial admission requires online Git')
+        tracking_ref=git('rev-parse','--symbolic-full-name','@{u}')
+        if branch!='M7-v10-BD-v10' or tracking_ref!='refs/remotes/origin/'+branch:
+            raise PermissionError('v10 code branch or upstream mismatch')
+        code=dict(branch=branch,head=head,tracking_ref=tracking_ref,tracking=tracking,origin=remote)
+        a=dict(a,_public_receipt=initial_review(c,a,config_sha,auth_sha,code),_config_bytes=config_bytes)
     a=dict(a);a['_device_admission']=verify_gpu_allocation(c['resource_plan'])
     return c,a
 
@@ -106,8 +128,9 @@ def claim_test(folder,task_id):
     from .bd_spec_v7 import SCOPE as V7_SCOPE
     from .bd_spec_v8 import SCOPE as V8_SCOPE
     from .bd_spec_v9 import SCOPE as V9_SCOPE
+    from .bd_spec_v10 import SCOPE as V10_SCOPE
     path=folder/'frozen-best.json';extra={}
-    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
+    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE):
         from .grouped_execution import freeze_path
         path=freeze_path(c,folder,task_id);extra['freeze_path']=str(path.relative_to(folder))
     frozen=read(path)
@@ -136,8 +159,8 @@ def prepare_final_domain(task,folder):
     return destination
 
 
-def worker(folder,name,phase):
-    try:return _worker(folder,name,phase)
+def worker(folder,name,phase,anchor=None):
+    try:return _worker(folder,name,phase,anchor)
     except BaseException as error:
         try:lifecycle.record_exception(folder,name,phase,error)
         except BaseException as accounting_error:
@@ -145,11 +168,18 @@ def worker(folder,name,phase):
         raise
 
 
-def _worker(folder,name,phase):
+def _worker(folder,name,phase,anchor=None):
     folder=Path(folder);runtime=read(folder/'runtime.json');owner=read(folder/'owner.json');c=read(folder/'config.json')
     if owner['pid']!=os.getppid() or proc_start(owner['pid'])!=owner['start']:raise PermissionError('owned live parent')
     if owner['runtime_sha256']!=sha(folder/'runtime.json') or runtime['config_sha256']!=sha(folder/'config.json'):raise PermissionError('runtime changed')
-    verify_files(c['source_binding'])
+    from .bd_spec_v10 import SCOPE as V10_SCOPE
+    extra={}
+    if anchor is not None or c['scope']==V10_SCOPE:
+        from .public_review_v10 import verify_process
+        credential=verify_process(folder,c,anchor,os.getppid())
+        extra['initial_admission_sha256']=anchor
+    else:
+        verify_files(c['source_binding'])
     task=next(t for t in c['tasks'] if t['id']==name);out=folder/name
     def stop():
         if (folder/'STOP').exists():raise InterruptedError('owned STOP')
@@ -157,26 +187,50 @@ def _worker(folder,name,phase):
     if phase not in ('train','test'):raise ValueError('unknown worker phase')
     thread_identity=configure_threads(task,c['resource_plan'])
     if phase=='train':
-        out.mkdir(exist_ok=False);binding=dict(task_id=name,config_sha256=sha(folder/'config.json'),commit=runtime['commit'])
+        out.mkdir(exist_ok=False)
+        binding=(dict(task_id=name,config_sha256=credential['config_sha256'],commit=credential['commit'])
+                 if anchor else dict(task_id=name,config_sha256=sha(folder/'config.json'),commit=runtime['commit']))
         final=None
     else:
         binding=claim_test(folder,name);final=prepare_final_domain(task,folder)
     write_new(out/(phase+'-thread-identity.json'),dict(task_id=name,phase=phase,**thread_identity))
     from .worker import run
     result=run(task,out,phase,stop,binding,test_folder=final)
-    write_new(folder/'receipts'/(name+'-'+phase+'.json'),dict(phase=phase,task_id=name,result=result,
+    write_new(folder/'receipts'/(name+'-'+phase+'.json'),dict(**extra,phase=phase,task_id=name,result=result,
               files={str(p.relative_to(folder)):sha(p) for p in out.rglob('*') if p.is_file()}))
 
 
-def supervise(config,auth,folder):
-    c,a=admission(config,auth);folder=Path(folder)
+def supervise(config,auth,folder,expected=None):
+    from .bd_spec_v10 import SCOPE as V10_SCOPE
+    from .public_review_v10 import check_paths, write_credential
+    folder=Path(folder)
+    c,a=admission(config,auth,folder=folder,expected=expected)
+    anchor=None
+    if c['scope']==V10_SCOPE:
+        check_paths(config,auth,folder,a)
+        if expected is None:
+            raise PermissionError('v10 launch input hashes required')
     if not folder.resolve().is_relative_to(ROOT.parent/'amd-execution-evidence/m7'):raise PermissionError('M7 evidence scope')
     with open(a['resource_plan']['global_lock'],'a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        folder.mkdir(parents=True,exist_ok=False);write_new(folder/'config.json',c)
-        write_new(folder/'runtime.json',dict(scope=c['scope'],commit=a['commit'],config_sha256=sha(folder/'config.json'),
-                   auth_path=str(Path(auth).resolve()),auth_sha256=sha(auth),session=os.environ.get('TMUX'),environment=c['environment'],device_admission=a.get('_device_admission')))
-        write_new(folder/'owner.json',dict(pid=os.getpid(),start=proc_start(os.getpid()),runtime_sha256=sha(folder/'runtime.json')))
+        folder.mkdir(parents=True,exist_ok=False)
+        extra={}
+        from .bd_spec_v10 import SCOPE as V10_SCOPE
+        if c['scope']==V10_SCOPE:
+            receipt=a['_public_receipt']
+            with (folder/'config.json').open('xb') as stream:
+                stream.write(a['_config_bytes']);stream.flush();os.fsync(stream.fileno())
+            if ((sha(config),sha(auth))!=expected or sha(folder/'config.json')!=receipt['config_sha256']
+                    or expected!=(receipt['config_sha256'],receipt['auth_sha256'])):
+                raise PermissionError('v10 input drift before credential publication')
+            anchor=write_credential(folder,receipt)
+            extra['initial_admission_sha256']=anchor
+        else:
+            write_new(folder/'config.json',c)
+        write_new(folder/'runtime.json',dict(**extra,scope=c['scope'],commit=a['commit'],config_sha256=receipt['config_sha256'] if anchor else sha(folder/'config.json'),
+                   auth_path=str(Path(auth).resolve()),auth_sha256=receipt['auth_sha256'] if anchor else sha(auth),session=os.environ.get('TMUX'),environment=c['environment'],device_admission=a.get('_device_admission')))
+        runtime_pin=sha(folder/'runtime.json')
+        write_new(folder/'owner.json',dict(**extra,pid=os.getpid(),start=proc_start(os.getpid()),runtime_sha256=runtime_pin))
         for name in ('logs','claims','receipts'):(folder/name).mkdir()
         children=[];launched=[];failure_receipts=[];finalization_errors=[];signals=[]
         supervisor_started_at=lifecycle.stamp();supervisor_start=time.monotonic()
@@ -205,7 +259,8 @@ def supervise(config,auth,folder):
             from .bd_spec_v7 import SCOPE as V7_SCOPE
             from .bd_spec_v8 import SCOPE as V8_SCOPE
             from .bd_spec_v9 import SCOPE as V9_SCOPE
-            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE):
+            from .bd_spec_v10 import SCOPE as V10_SCOPE
+            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE):
                 from .grouped_execution import stages
                 execution=stages(c,folder,freeze_best)
             else:
@@ -225,7 +280,7 @@ def supervise(config,auth,folder):
                         check_stop()
                         log=(folder/'logs'/(name+'-'+phase+'.log')).open('x')
                         record=lifecycle.begin(folder,name,phase)
-                        try:child=subprocess.Popen([sys.executable,'-B','-m','ch4.queue','worker','--folder',str(folder),'--task',name,'--phase',phase],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=worker_environment(os.environ))
+                        try:child=subprocess.Popen([sys.executable,'-B','-m','ch4.queue','worker','--folder',str(folder),'--task',name,'--phase',phase]+(['--anchor',anchor] if anchor else []),cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=worker_environment(os.environ))
                         finally:log.close()
                         children.append(child);entry=dict(child=child,record=record);launched.append(entry);wave_entries.append(entry)
                         lifecycle.attach(folder,record,child)
@@ -242,11 +297,14 @@ def supervise(config,auth,folder):
                     if any(e.get('failure_receipt') for e in wave_entries):raise RuntimeError('technical failure; later scheduling stopped')
                     for name in wave:
                         receipt=read(folder/'receipts'/(name+'-'+phase+'.json'))
+                        if anchor and receipt.get('initial_admission_sha256')!=anchor:
+                            raise PermissionError('worker admission mismatch')
                         verify_files({str(folder/p):h for p,h in receipt['files'].items()})
                     write_new(folder/f'{phase}-wave-{wave_no}-complete.json',dict(tasks=wave))
             from .reporting import seal
             check_stop()
-            seal(c,folder)
+            if anchor:seal(c,folder,anchor=anchor,runtime_pin=runtime_pin,check_stop=check_stop)
+            else:seal(c,folder)
         except BaseException as error:
             failure_traceback=traceback.format_exc()
             cleanup_errors=[];cleanup=None
@@ -284,11 +342,11 @@ def owned_stop(folder):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('command',choices=['preflight','start','worker','stop','status'])
-    for key in ('config','auth','folder','task','phase'):p.add_argument('--'+key)
+    for key in ('config','auth','folder','task','phase','config-sha','auth-sha','anchor'):p.add_argument('--'+key)
     a=p.parse_args()
     if a.command=='preflight':admission(a.config,a.auth)
-    elif a.command=='start':supervise(a.config,a.auth,a.folder)
-    elif a.command=='worker':worker(a.folder,a.task,a.phase)
+    elif a.command=='start':supervise(a.config,a.auth,a.folder,(a.config_sha,a.auth_sha) if a.config_sha or a.auth_sha else None)
+    elif a.command=='worker':worker(a.folder,a.task,a.phase,a.anchor)
     elif a.command=='stop':owned_stop(a.folder)
     else:
         folder=Path(a.folder)
