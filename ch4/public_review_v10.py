@@ -15,14 +15,23 @@ PUBLIC_ROOT = Path(__file__).resolve().parents[2] / 'docs'
 PACKAGE = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-sourcelag-v10-admission-repair-r1'
 
 
+PACKAGE_V11 = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1'
+
+
+def package_for(scope):
+    from .bd_spec_v11 import SCOPE
+    return (PACKAGE_V11, 'run-v11-r1') if scope == SCOPE else (PACKAGE, 'run-v10-r1')
+
+
 def snapshot(path):
     raw = Path(path).read_bytes()
     return json.loads(raw), hashlib.sha256(raw).hexdigest(), raw
 
 
 def check_paths(config, auth, folder, authorization):
-    run = PACKAGE / 'run-v10-r1'
-    paths = ((config, PACKAGE / 'development-plan.json'), (auth, PACKAGE / 'AUTH.json'),
+    package, attempt = package_for(authorization.get('scope'))
+    run = package / attempt
+    paths = ((config, package / 'development-plan.json'), (auth, package / 'AUTH.json'),
              (folder, run))
     if any(Path(p) != expected or Path(p).resolve() != expected for p, expected in paths):
         raise PermissionError('v10 fixed package and sole attempt required')
@@ -85,7 +94,7 @@ def verify_local(folder, config, runtime, expected):
     receipt, digest, _ = snapshot(path)
     if not expected or digest != expected or runtime.get('initial_admission_sha256') != expected:
         raise PermissionError('changed v10 initial admission')
-    config_path = PACKAGE / 'development-plan.json'
+    config_path = package_for(config['scope'])[0] / 'development-plan.json'
     check_paths(config_path, runtime['auth_path'], folder, receipt)
     stored, config_sha, _ = snapshot(Path(folder) / 'config.json')
     if (stored != config or config_sha != receipt['config_sha256'] or
