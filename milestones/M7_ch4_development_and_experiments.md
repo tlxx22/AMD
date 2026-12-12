@@ -2,15 +2,21 @@
 
 ## 当前进度
 
-第四章 sourcelag-v10 的模型、科学合同、五项 v8 full 缓存及资源差异评估已获 ChatGPT 接受。22 fresh＋5 cached 的执行链已定向修复，修后代码、执行材料及本记录增量待 ChatGPT 审核。公共首提交为 `01dae118ca71473e431223796d0cc24402c22ad5`。15 个代码分支按 172 项范围完成清理，W9 清理提交 `400dd1ffd8c66f68ca69305d107c4274536ab84f` 是 W10 的开发基点；v9 生产仍定位到下述原提交。清理回执见[外置证据](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-public-docs-closure-r1/authorized-cleanup/complete.json)。
+第四章 sourcelag-v10 的模型、科学合同、五项 v8 full 缓存及资源差异评估已获 ChatGPT 接受。修后实现已获审并完成正式生产。以下诊断及公共文档增量待 ChatGPT 审核。公共首提交为 `01dae118ca71473e431223796d0cc24402c22ad5`。15 个代码分支按 172 项范围完成清理，W9 清理提交 `400dd1ffd8c66f68ca69305d107c4274536ab84f` 是 W10 的开发基点；v9 生产仍定位到下述原提交。清理回执见[外置证据](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-public-docs-closure-r1/authorized-cleanup/complete.json)。
 
-新模型从 v8 full 继承 H 读取、日历、D 及目标融合。B 的源身份仿射 I 和接收端历史读取 R 是两个独立开关，详见公共合同 §11.9。12 个最终合成 CPU 用例同轮通过：此前 11 项执行中有 1 次测试替身误拦系统 checksum 导致封存失败，修正仅限 fixture；随后 11 项通过，再补代码漂移用例并同轮执行全部 12 项。将后审规定固化进计划后，最终字节的 12 项再次全部通过。共 12 个唯一用例、46 次执行，45 通过、1 次上述 fixture 失败。两条禁用通路不进图。原 v8 full 五个控制通过本地合成四步 exact 和原生产来源核验。当前没有正式 AUTH、真实 attempt 或新增 test；总账 387。基于既有证据复用与差异评估接受；本轮未重新实测。实现、资源、科学字段、逐例日志及操作草案见[送审包](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-implementation-r1/REPORT.md)。
+实际代码提交 `a821a48d5988b136a72f0e504fe1606f32953863`，公共文档批准提交 `dff4fc0199b314218a504fd13ba7dbf1c26e7938`。正式 AUTH 的 SHA-256 为 `797d771260a90184563555bf2d0a7d0ebfca2bd8bc9278ea154929d4cda32082`。九组 44 波完成；12 full、5 仅 R、5 仅 I 分别为 826/361152、393/153622、375/152800 epochs/updates。合计 1594/667574，训练 worker elapsed 89190.274603 秒。22 个唯一 test 和 5 项 v8 既有引用分别记账，累计开发 test 为 409。未发现额外访问或失败任务成本。
 
-### v10 准入与封存修后送审
+相对 v9，Urban 四 H 等权 MAE/MSE 升 0.364%/0.231%，六城升 2.483%/2.180%。PEMS04 比 v9 双改善，仍略逊于 v8；PEMS08 对 v8 升 0.582%/1.252%，全部位置双指标均劣于 v8、v9。四角中 Urban 仅 R 在 validation 和 test 均最好；PEMS08 两划分均是双关最好，整体负交互仍伴随双开退步。源集合不变时静态位移在中心化历史增量内消去，实际发生频率未知。用户仍不满意，M7 继续。下一结构由 ChatGPT 结合[整轮诊断和路线证据](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-postrun-diagnosis-r1/REPORT.md)决定。
 
-唯一修后执行包为 [admission-repair-r1](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-admission-repair-r1/REPORT.md)，其 `run-v10-r1` 是未来唯一 attempt。启动器将核准的 config/AUTH 字节摘要传至队列；队列核对固定目录与输入、独占保存原始配置，并以同一份初始凭证贯穿启动观察、owner/runtime、44 份任务收据和封存。最后一个 worker 退出后，监督器在发布 complete 前再次本地检查代码、来源、配置、授权、进程身份与 STOP。离线接续沿用 arm 固化的身份。
+### v10 实现送审历史
 
-最终候选的 9 项定向合成检查、2 项启动交接与换授权检查、1 项旧 scope 回归全部通过。历次 12 个唯一 ID 共执行 31 次，其中 4 次用例失败；另作 1 次隔离故障定位。首轮替身访问日志缺少生产 schema 字段；次轮 owner 注入先由系统 checksum 拒绝，随后补验末次 payload 检查之后的拒绝位置。原始错误与测试版本保留。五缓存和资源评估复用，22 个 fresh 任务逐项相同，上限 1700 epochs／681400 updates。原送审包保留历史身份。尚无正式 AUTH、真实负载或新增评价，累计开发 test 仍为 387，M7 进行中。
+新模型从 v8 full 继承 H 读取、日历、D 及目标融合。B 的源身份仿射 I 和接收端历史读取 R 是两个独立开关，详见公共合同 §11.9。12 个最终合成 CPU 用例同轮通过：此前 11 项执行中有 1 次测试替身误拦系统 checksum 导致封存失败，修正仅限 fixture；随后 11 项通过，再补代码漂移用例并同轮执行全部 12 项。将后审规定固化进计划后，最终字节的 12 项再次全部通过。共 12 个唯一用例、46 次执行，45 通过、1 次上述 fixture 失败。两条禁用通路不进图。原 v8 full 五个控制通过本地合成四步 exact 和原生产来源核验。原实现送审时尚无正式 AUTH、真实 attempt 或新增 test，当时总账为 387。基于既有证据复用与差异评估接受；本轮未重新实测。实现、资源、科学字段、逐例日志及操作草案见[送审包](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-implementation-r1/REPORT.md)。
+
+### v10 准入与封存修后送审历史
+
+唯一修后执行包为 [admission-repair-r1](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-admission-repair-r1/REPORT.md)，其 `run-v10-r1` 是修后指定并随后使用的唯一 attempt。启动器将核准的 config/AUTH 字节摘要传至队列；队列核对固定目录与输入、独占保存原始配置，并以同一份初始凭证贯穿启动观察、owner/runtime、44 份任务收据和封存。最后一个 worker 退出后，监督器在发布 complete 前再次本地检查代码、来源、配置、授权、进程身份与 STOP。离线接续沿用 arm 固化的身份。
+
+最终候选的 9 项定向合成检查、2 项启动交接与换授权检查、1 项旧 scope 回归全部通过。历次 12 个唯一 ID 共执行 31 次，其中 4 次用例失败；另作 1 次隔离故障定位。首轮替身访问日志缺少生产 schema 字段；次轮 owner 注入先由系统 checksum 拒绝，随后补验末次 payload 检查之后的拒绝位置。原始错误与测试版本保留。五缓存和资源评估复用，22 个 fresh 任务逐项相同，上限 1700 epochs／681400 updates。原送审包保留历史身份。修后送审时尚无正式 AUTH、真实负载或新增评价，当时累计 387 次开发 test。
 
 ### v9 已审结果
 

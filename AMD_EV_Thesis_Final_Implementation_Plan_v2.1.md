@@ -5,7 +5,7 @@
 
 研究对象以城市电动汽车充电需求预测为核心。第三章研究时间建模，第四章在完整ModernTCN-U+V v10基础上研究空间信息扩展；CHARGED六城是六个独立EV数据域，PEMS04/08为交通流跨域比较。论文正式名称和效果结论不由工程身份代替。
 
-slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成实现准备，待审核；尚无真实运行或新增评价。
+slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；本次结果诊断及公共文档增量待 ChatGPT 审核。
 
 第三章当前采用入口为 [实验与数据索引](CH3_Experiments_and_Data_Index.md)。第四章进度、成本与历史 producer 见 [M7](milestones/M7_ch4_development_and_experiments.md)。M8 负责论文正文、图表与结果叙事；M9 负责终稿、复现与答辩。下文“迁移前原合同”和“迁移前原 M7”分别定位到 AMD Git 提交 `88937b3f42aa205b6582a8b99a96ba33363c0eef` 中的 `docs/AMD_EV_Thesis_Final_Implementation_Plan_v2.1.md` 和 `docs/milestones/M7_ch4_development_and_experiments.md`，仅供追溯。
 
@@ -464,7 +464,7 @@ v8公共初始化之后直接注册三个全零张量，合计2752，无新增�
 
 后审沿用§10.1。固定17参照＋full为正式18池，另报v8、纯时间v10及完整历史共同池；10个时空模型子池仅用于内部机制诊断。Urban主模型列四H与等权综合，消融正文只列等权综合；PEMS04/08列整体及全部位置，PEMS08四角分近远期和领先差距。CHARGED列六城对v8和纯时间v10的MAE/MSE、等权macro及城市贡献。四角E(A,T)记录同尺度条件差异E10−E00、E11−E01、E01−E00、E11−E10，交互I=E11−E10−E01＋E00，另列相对full的误差变化。单seed、局部消融和开发test限制保留；full最优并不能确定每个位置的交互符号。论文完整主比较一张表，跨页同号；历史版本只作内部诊断。效果由用户判断。
 
-## 11.9 sourcelag-v10 实现候选（待 ChatGPT 审核）
+## 11.9 sourcelag-v10 已执行规格与结果
 
 本节 v10 是第四章空间模型 `ch4_v10_bd_sourcelag_v10`。结构起点为 §11.7 的 v8 full。第三章纯时间 ModernTCN-UV-v10 继续作为同一基线，时间参数与 B/D 一起 fresh 联合训练。v9 保留其生产身份并参与内部主比较。各域执行同一结构。
 
@@ -476,9 +476,11 @@ v8公共初始化之后直接注册三个全零张量，合计2752，无新增�
 
 **响应与初始化。** 头拼接后按 a 屏蔽，D 沿 v8 的 gamma=calendar_gamma(S,m,c,ER,g) 和 Wo(W0 m+right((left m)⊙gamma))。仅在 block 后 clone H 并向目标切片加一次增量，原 native head、U、完整多通道 RevIN denorm 各一次。保持 G5/R4、原 stem、BN、dropout 和非目标切片注入瞬间的字节。公共初始化后依序追加全零 F_s、F_b、W_R、L_R，不消耗 RNG。I 增 2048；R 增 64(64+ds)+704；Urban、CHARGED、PEMS 的 B 注册增量分别 8128、7552、7424，D 增量零。关闭的参数保留注册、无梯度或 Adam 状态。Wo 初始为零可阻断首步上游主损失梯度；已用非零 Wo 单独验收。
 
-**计划与后审。** E11=full 12 fresh；E01=no_source_value（仅 R）、E10=no_receiver_lag（仅 I）各 5 fresh；E00 双关直接走原 v8 full，引用其 Urban 四 H 与 PEMS08 五项既有收据，新增评价与成本均为零。九组顺序为 Urban 的 full 四 H、仅 R 四 H、仅 I 四 H，再逐城 AMS、JHB、LOA、MEL、SPO、SZH 的 full，再 PEMS04 full，最后 PEMS08 的 full、仅 R、仅 I。每组全训练验证、全部 best 冻结、同序 test-once、技术核验后再转组。22 fresh 上限 1700 epochs、681400 updates；累计目前 387，全部实际完成且无额外访问后才为 409。初始采用与 v9 对应任务逐字段一致的 §13–16 科学设置、q1/T2 和原 batch。技术失败停止后续；中途指标不改变合同。
+**计划与后审。** E11=full 12 fresh；E01=no_source_value（仅 R）、E10=no_receiver_lag（仅 I）各 5 fresh；E00 双关直接走原 v8 full，引用其 Urban 四 H 与 PEMS08 五项既有收据，新增评价与成本均为零。九组顺序为 Urban 的 full 四 H、仅 R 四 H、仅 I 四 H，再逐城 AMS、JHB、LOA、MEL、SPO、SZH 的 full，再 PEMS04 full，最后 PEMS08 的 full、仅 R、仅 I。每组全训练验证、全部 best 冻结、同序 test-once、技术核验后再转组。22 fresh 上限 1700 epochs、681400 updates；实绩为 1594 epochs、667574 updates，训练 worker elapsed 合计 89190.274603 秒。九组 44 波完成；累计开发 test 从 387 增至 409。初始采用与 v9 对应任务逐字段一致的 §13–16 科学设置、q1/T2 和原 batch。技术失败停止后续；中途指标不改变合同。
 
-完成后按 §10.1 比较固定 17 参照＋当前 full、历史完整池、v8、v9 与纯时间 v10。论文主比较保持一张表，跨页同号。Urban 消融正文只列四 H 等权综合，PEMS08 列整体、P1–12 和近远段。报告 E10−E00、E11−E01、E01−E00、E11−E10、同尺度 I×R 差分 E11−E10−E01+E00、消融相对 full 百分比及双开相对双关变化。v9 T-only 仅作历史参照。PEMS04 与六城没有当版四角，单 seed 开发 test 不支持统计显著性、站点责任或时滞归因。效果由用户判断。
+本轮按 §10.1 比较固定 17 参照＋当前 full、历史完整池、v8、v9 与纯时间 v10。论文主比较保持一张表，跨页同号。Urban 消融正文只列四 H 等权综合，PEMS08 列整体、P1–12 和近远段。报告 E10−E00、E11−E01、E01−E00、E11−E10、同尺度 I×R 差分 E11−E10−E01+E00、消融相对 full 百分比及双开相对双关变化。v9 T-only 仅作历史参照。PEMS04 与六城没有当版四角，单 seed 开发 test 不支持统计显著性、站点责任或时滞归因。效果由用户判断。
+
+实际代码 producer 为 `a821a48d5988b136a72f0e504fe1606f32953863`，批准的公共文档提交为 `dff4fc0199b314218a504fd13ba7dbf1c26e7938`。PEMS04、PEMS08 在固定 18 池的 MAE/MSE 名次分别为 6/6、7/7；PEMS08 全部位置双指标均落后 v8 和 v9。仅 R 的 Urban 四 H 等权误差最低，PEMS08 则以 v8 双关最低。六城综合双指标相对 v9 退步，各城方向有别。用户仍不满意效果；本轮不作最终选型。[逐位置和跨版本诊断](../amd-execution-evidence/m7/M7-BD-sourcelag-v10-postrun-diagnosis-r1/REPORT.md)。
 
 # 12. 空间关系与baseline结构
 
@@ -540,7 +542,7 @@ OneCycleLR每成功optimizer.step后一次：max_lr=.001、pct_start=.10、cos�
 
 # 16. 启动、产物和职责
 
-仅 sourcelag-v10 新 scope 在未来 initial admission 联网核对实际代码、tracking、origin、clean 及正式授权，同时验证公共文档已审 commit 的两个 Git blob。公共后继提交如改变这两份文档，须有与固定计划、范围、后继字节对应的兼容审核，否则阻断。初始凭证绑定代码、计划、AUTH、任务序列、文档身份；runtime 绑定凭证，owner 绑定 runtime。后台校验本地代码/config/来源与凭证，不反复读取公共工作文件或联网。既有资源、STOP、锁、归属及封存要求继续适用。旧 scope 与已封存 AUTH 仍按其原 producer commit 和旧字节追溯。
+本次 sourcelag-v10 scope 在 initial admission 联网核对实际代码、tracking、origin、clean 及正式授权，同时验证公共文档已审 commit 的两个 Git blob。公共后继提交如改变这两份文档，须有与固定计划、范围、后继字节对应的兼容审核，否则阻断。初始凭证绑定代码、计划、AUTH、任务序列、文档身份；runtime 绑定凭证，owner 绑定 runtime。后台校验本地代码/config/来源与凭证，不反复读取公共工作文件或联网。既有资源、STOP、锁、归属及封存要求继续适用。旧 scope 与已封存 AUTH 仍按其原 producer commit 和旧字节追溯。
 
 此前工程审核、79路径/r4/原子发布及q1/T2接线closure均已完成；q1/T2生产commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`，外置AUTH及216任务运行身份已封存。comparison-plan的execution_authorized=false保持原设计，由真实外置AUTH承担当次执行授权，不为完成状态回填配置。现正式run complete记录216训练、216test；不修改原封存包或AUTH。原诊断及文档治理已完成；v2实现与增量文档已审核、精确closure及独立AUTH后完成12-task训练/test。v2诊断/补审已接受并完成文档closure；v3按§11.2完成实现审核、closure/实际身份/AUTH及用户启动的12-task运行；v3诊断文档现已closure；v4按§11.3完成实现审核、closure/AUTH及九组32-task运行，诊断文档已接受并closure。v5的22任务结果诊断与两文档澄清已获ChatGPT接受并closure，当时累计294开发test。globalroute-v6完成27项训练/test、1964 epochs、800661 updates，累计321开发test；其诊断与两文档已获ChatGPT接受，用户仍不满意PEMS效果。calread-v8固定方案由ChatGPT依据持续结构授权确定：完整时间编码H读取＋新增合法历史日历通路，具体公式与缓存角见§11.7。v7已完成22fresh及5cached引用，1562 epochs、666340 updates、累计343开发test；其诊断、信息/接口审查与确定性单句澄清已获ChatGPT接受，文档closure为`4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`，父为真实v7 producer `7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`。当时工作区`CH4-v10-BD-v8`/`M7-v10-BD-v8`从该实际closure建立；v7保持clean。v8生产已完成，诊断与证据边界已获ChatGPT接受。v8 当时累计365次开发test；用户仍不满意，M7未Closed。slotroute-v9 已执行，见§11.8。v6正式AUTH与唯一run-v6-r1历史身份见 M7 历史记录及原 v6 封存包，v7正式AUTH及run-v7-r1已完成绑定执行，run-v5-r1保留为历史producer。后续版本仍遵守§10/§10.1，不复用旧AUTH启动新模型。初始联网/合法设备/clean与来源门禁、tmux守护、对应批准scope的完整best冻结再test-once（后续开发按数据组执行，历史全批流程保持）、有界停止及失败计账机制保持；不自动重测test或恢复训练。B1仍仅helper与worker接口恢复证据，不冒称生产续跑已验收。
 
