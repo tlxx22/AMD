@@ -2,11 +2,21 @@
 
 ## 当前进度
 
-第四章 sourcelag-v10 的模型、科学合同、五项 v8 full 缓存及资源差异评估已获 ChatGPT 接受。修后实现已获审并完成正式生产。以下诊断及公共文档增量待 ChatGPT 审核。公共首提交为 `01dae118ca71473e431223796d0cc24402c22ad5`。15 个代码分支按 172 项范围完成清理，W9 清理提交 `400dd1ffd8c66f68ca69305d107c4274536ab84f` 是 W10 的开发基点；v9 生产仍定位到下述原提交。清理回执见[外置证据](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-public-docs-closure-r1/authorized-cleanup/complete.json)。
+pairscale-v11 已实现，待 ChatGPT 审核实现与公共文档增量。M7 继续，用户仍不满意 v10 效果，未作最终采用决定。累计 409 次开发 test。本版尚无正式 AUTH、真实 attempt 或新增评价。
+
+v10 诊断的公共文档已从 `dff4fc0199b314218a504fd13ba7dbf1c26e7938` 精确提交至 `0614ac478a62117db975e25449aa38978a962d08`，见[收口回执](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-postrun-review-closure-r1/closure-receipt.json)。该提交是公共文档基点。独立 M7-v10-BD-v11 代码从 v10 producer `a821a48d5988b136a72f0e504fe1606f32953863` 建立。科学起点为原 v8 full。
+
+按 §11.10，B 融合原共享路由和整窗直接核，D 同时输出目标隐藏响应与相对本节点的预测修正。12 full、5 no_pair、5 receiver_scaled 沿用原九组与 44 波，另引 v8 full 五项，不计算四角交互。计划上限 1700 run-epochs、681400 updates。完成 22 次新评价且无额外访问并核实后才可记 431。
+
+[实现与准备证据](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/REPORT.md)记录 16 个唯一合成 CPU 用例、22 次执行，全通过。首轮监督 9 项与模型 6 项通过，补入非零常量载荷和双末层非零绕过断言后模型 7 项通过。临时远端失联属于预期拒绝场景。检查了 473 项文本 SHA 和 92 项冻结数值身份及大小。基于既有证据复用与差异评估接受；本轮未重新实测。须待审核、双提交及正式 AUTH 后由用户最后启动。
+
+### v10 诊断与生产记录
+
+第四章 sourcelag-v10 的模型、科学合同、五项 v8 full 缓存及资源差异评估已获 ChatGPT 接受。修后实现已获审并完成正式生产。技术审计、负向结果及证据限制和两份公共文档诊断增量均已获 ChatGPT 接受。公共首提交为 `01dae118ca71473e431223796d0cc24402c22ad5`。15 个代码分支按 172 项范围完成清理，W9 清理提交 `400dd1ffd8c66f68ca69305d107c4274536ab84f` 是 W10 的开发基点；v9 生产仍定位到下述原提交。清理回执见[外置证据](../../amd-execution-evidence/m7/M7-BD-slotroute-v9-public-docs-closure-r1/authorized-cleanup/complete.json)。
 
 实际代码提交 `a821a48d5988b136a72f0e504fe1606f32953863`，公共文档批准提交 `dff4fc0199b314218a504fd13ba7dbf1c26e7938`。正式 AUTH 的 SHA-256 为 `797d771260a90184563555bf2d0a7d0ebfca2bd8bc9278ea154929d4cda32082`。九组 44 波完成；12 full、5 仅 R、5 仅 I 分别为 826/361152、393/153622、375/152800 epochs/updates。合计 1594/667574，训练 worker elapsed 89190.274603 秒。22 个唯一 test 和 5 项 v8 既有引用分别记账，累计开发 test 为 409。未发现额外访问或失败任务成本。
 
-相对 v9，Urban 四 H 等权 MAE/MSE 升 0.364%/0.231%，六城升 2.483%/2.180%。PEMS04 比 v9 双改善，仍略逊于 v8；PEMS08 对 v8 升 0.582%/1.252%，全部位置双指标均劣于 v8、v9。四角中 Urban 仅 R 在 validation 和 test 均最好；PEMS08 两划分均是双关最好，整体负交互仍伴随双开退步。源集合不变时静态位移在中心化历史增量内消去，实际发生频率未知。用户仍不满意，M7 继续。下一结构由 ChatGPT 结合[整轮诊断和路线证据](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-postrun-diagnosis-r1/REPORT.md)决定。
+相对 v9，Urban 四 H 等权 MAE/MSE 升 0.364%/0.231%，六城升 2.483%/2.180%。PEMS04 比 v9 双改善，仍略逊于 v8；PEMS08 对 v8 升 0.582%/1.252%，全部位置双指标均劣于 v8、v9。四角中 Urban 仅 R 在 validation 和 test 均最好；PEMS08 两划分均是双关最好，整体负交互仍伴随双开退步。源集合不变时静态位移在中心化历史增量内消去，实际发生频率未知。用户仍不满意，M7 继续。v11 方案由 ChatGPT 结合[整轮诊断和路线证据](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-postrun-diagnosis-r1/REPORT.md)决定。
 
 ### v10 实现送审历史
 

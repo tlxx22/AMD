@@ -5,7 +5,7 @@
 
 研究对象以城市电动汽车充电需求预测为核心。第三章研究时间建模，第四章在完整ModernTCN-U+V v10基础上研究空间信息扩展；CHARGED六城是六个独立EV数据域，PEMS04/08为交通流跨域比较。论文正式名称和效果结论不由工程身份代替。
 
-slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；本次结果诊断及公共文档增量待 ChatGPT 审核。
+slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。当前 pairscale-v11 已完成实现与合成验收，待实现和公共文档增量审核，未获正式执行许可。
 
 第三章当前采用入口为 [实验与数据索引](CH3_Experiments_and_Data_Index.md)。第四章进度、成本与历史 producer 见 [M7](milestones/M7_ch4_development_and_experiments.md)。M8 负责论文正文、图表与结果叙事；M9 负责终稿、复现与答辩。下文“迁移前原合同”和“迁移前原 M7”分别定位到 AMD Git 提交 `88937b3f42aa205b6582a8b99a96ba33363c0eef` 中的 `docs/AMD_EV_Thesis_Final_Implementation_Plan_v2.1.md` 和 `docs/milestones/M7_ch4_development_and_experiments.md`，仅供追溯。
 
@@ -23,7 +23,7 @@ TimeMixer 历史开发配置及未采用结果按迁移前原合同第 818 行�
 
 ### 1.2 第四章接口
 
-新增时空组成限 B 与 D，下一结构由 ChatGPT 结合实验结果与机制证据确定。保留原支持和来源身份于各自版本。HSTGCN/core、ASTGRN/SADR、G-STAN/SC-SimGCA、PatchSTG 已排除。v9 的逐槽源选择和路由时间交互同属历史 v9 的 B。当前 v10 在 v8 full 的 B 内分开控制与源载荷，并在接收端读历史；D 和第三章接口保持。
+新增时空组成限 B 与 D，下一结构由 ChatGPT 结合实验结果与机制证据确定。保留原支持和来源身份于各自版本。HSTGCN/core、ASTGRN/SADR、G-STAN/SC-SimGCA、PatchSTG 已排除。v9 的逐槽源选择和路由时间交互同属历史 v9 的 B。历史 v10 在 B 内分开控制与源载荷并在接收端读历史。当前 v11 回到 v8 full，B 融合共享路由和直接读源，D 保留隐藏响应并读出相对本节点的目标修正。第三章完整时间路径保持。
 
 # 3. 冻结基准、Git 与 artifact 合同
 
@@ -108,7 +108,7 @@ resume 时必须核对 variant、dataset、task_mode、target、horizon、fold�
 
 # 4. 第三章数据接口记录与第四章版本接口边界
 
-§4.1保留第三章原执行接口和历史合同，不是第四章DataLoader要求。第四章各版本已批准的输入组织与接线按§4.2、§11及§13执行；当前第四章 v10 接口见 §11.9，历史 v9 接口见 §11.8，v8已执行接口见§11.7，v7及旧版本保留各自已执行合同。
+§4.1保留第三章原执行接口和历史合同，不是第四章DataLoader要求。第四章各版本已批准的输入组织与接线按§4.2、§11及§13执行；当前第四章 v11 接口见 §11.10，历史 v10 接口见 §11.9，历史 v9 接口见 §11.8，v8已执行接口见§11.7，v7及旧版本保留各自已执行合同。
 
 ## 4.1 TemporalRegionDataset：第三章纯时间训练
 
@@ -138,13 +138,17 @@ UrbanEV `target_exogenous` 正式 runner 必须直接消费 M1 的共享数据�
 
 各版均只由M7 wrapper组织受保护模块的调用，不修改v10/v9/v3、原head/U、models/tsAMD.py，不全局monkey patch，不先完整forward再重复读出。N是区域/站点数，K=12是patch数，两者不混同。保护结构与初始化不等于冻结联合训练中的时间参数。
 
-**v10 接口**　读取 v8 full 的完整 H，以原 beta、alpha 和 C0 控制两项新增 B 计算。D 消费最终消息，同一目标融合、一次原 head/U/denorm；详见 §11.9。
+**v11 接口**　按 §11.10 从完整 block 后 H 及原历史状态、日历计算一次 B/D。D 的两项输出分别用于目标 hidden 注入和完整 denorm 后的目标修正。原 head、U、全通道 denorm 各一次。
+
+**历史 v10 接口**　读取 v8 full 的完整 H，以原 beta、alpha 和 C0 控制两项新增 B 计算。D 消费最终消息，同一目标融合、一次原 head/U/denorm；详见 §11.9。
 
 **历史 v9 接口**　slotroute-v9在v8 full的B内加入逐历史位置来源选择A和路由内中心化时间交互T。完整H读取、历史日历、D与block后target融合沿用v8 full。四角的完整时间block、head/U、denorm均按原路径调用一次。
 
 ## 4.3 定向验收边界
 
-v10 验收新增源仿射、接收历史分数的朴素前向/VJP、非零 Wo 的零参数退化、双关四步 exact 及离线接续。历史 v9 核查来源与路由时间算子的独立FP32前向/VJP、遮罩与退化、非零Wo时初值精确恢复v8、双关闭四步优化exact及九组合成监督。
+v11 核验每窗单核打包与逐槽 FP32 参考、具名 VJP、非零末层下的两种尺度、Wo 与 Wout 同时归零及 spatial_disabled、双关缓存四步 exact、九组监督及离线接续。仅 Wo 归零不能关闭预测修正。
+
+历史 v10 验收新增源仿射、接收历史分数的朴素前向/VJP、非零 Wo 的零参数退化、双关四步 exact 及离线接续。历史 v9 核查来源与路由时间算子的独立FP32前向/VJP、遮罩与退化、非零Wo时初值精确恢复v8、双关闭四步优化exact及九组合成监督。
 
 验收随已批准的版本接口适配：v1–v3检查spatial_disabled及实际执行空间但Delta_H=0的特征层路径；v4/v5检查spatial_disabled及Delta_q=0的预测端路径、最终H不回写和仅目标预测加法。检查冻结SHA/import绑定、P1/P12/P24适用形状、一次head/U/norm/denorm、target索引、各版非target保护、稀疏对dense、偏移与缺失/self、节点置换、实际梯度路径、baseline字段/输出/缺失及日历、统一协议、strict-best、OneCycle/optimizer/RNG恢复和一次test状态机。各版既有专门exact断言保持，普通浮点按适用政策，不删断言、增加skip或放宽容差。v6既有验收针对stem接口、调用次数、train/eval与BN、Wo零/disabled exact、因子化对显式alpha×beta前向/VJP、有限guard、节点身份/跨batch、梯度及三个消融；不把dense参考写成softmax(QK^T)。v7新增内容条件前向/VJP、Wc零数学退化、no_context原路径exact及短Adam/OneCycle缓存准入、22fresh＋5cached组序验收；full的新张量组织按原普通FP32政策，不替代缓存exact。v8检查三域共同初始化/RNG/注册量、双关闭非零Wo输出/公共梯度/clip/四步Adam-OneCycle exact、同读取源零日历投影exact、B/D独立日历公式与梯度、全部24/288合法槽及非法拒绝、H/stem读取和调用次数、mask/身份/批次边界与22fresh＋5cached九组监督。旧版本验收只复用适用证据，不因文档修正重跑；有限CPU检查不等于GPU容量、训练或效果复现。
 
@@ -294,7 +298,7 @@ D64、N_patch=L//patch_stride、原UrbanEV L12/P1与EPF L96/P24等是第三章�
 
 ## 10. M7 执行与诊断
 
-九域主模型共十二任务。矩阵从当版计划生成；同版消融与主模型在同一链逐组执行。本版每组完成全部 train/validation，冻结全部 best，再同序各 test 一次，技术核验后接续。v10 沿用 v9 分组：Urban12、AMS/JHB/LOA/MEL/SPO/SZH 各1、PEMS04 一项、PEMS08 三项。22 fresh 预算 1700 epochs／681400 updates；五缓存复用 v8 full，保留原身份。原 216、v2/v3 全批冻结合同只用于历史重建。中途 test 不改变计划。
+九域主模型共十二任务。矩阵从当版计划生成；同版消融与主模型在同一链逐组执行。本版每组完成全部 train/validation，冻结全部 best，再同序各 test 一次，技术核验后接续。v11 沿用 v10 分组：Urban12、AMS/JHB/LOA/MEL/SPO/SZH 各1、PEMS04 一项、PEMS08 三项。22 fresh 预算 1700 epochs／681400 updates；五缓存复用 v8 full，保留原身份。原 216、v2/v3 全批冻结合同只用于历史重建。中途 test 不改变计划。
 
 ## 10.1 每轮主模型与消融结果分析及下一步指令生成方法（现行）
 
@@ -317,7 +321,7 @@ D64、N_patch=L//patch_stride、原UrbanEV L12/P1与EPF L96/P24等是第三章�
 
 针对单点预测与多步联合预测，分别审查预测距离、输出维度、监督组织、位置相关信息、空间消息共享及最终读出方式。多步任务应分析各预测位置及近中远期的绝对误差、相对差距、对整体差额的贡献，并比较validation与冻结best的test方向。必要时利用既有validation历史检查整体最佳轮与分位置、分区间最低误差轮之间的差异，仅用于诊断，不改变正式best选择规则，不新增test，不据此事后择优。不得将预测位置差距直接认定为特定结构缺陷的因果证据。
 
-# 11. 空间实现规格：历史 v1–v9 与当前 sourcelag-v10
+# 11. 空间实现规格：历史 v1–v10 与当前 pairscale-v11
 
 ## 11.0 已封存v1公式（历史身份，不用于覆盖v2）
 
@@ -464,7 +468,7 @@ v8公共初始化之后直接注册三个全零张量，合计2752，无新增�
 
 后审沿用§10.1。固定17参照＋full为正式18池，另报v8、纯时间v10及完整历史共同池；10个时空模型子池仅用于内部机制诊断。Urban主模型列四H与等权综合，消融正文只列等权综合；PEMS04/08列整体及全部位置，PEMS08四角分近远期和领先差距。CHARGED列六城对v8和纯时间v10的MAE/MSE、等权macro及城市贡献。四角E(A,T)记录同尺度条件差异E10−E00、E11−E01、E01−E00、E11−E10，交互I=E11−E10−E01＋E00，另列相对full的误差变化。单seed、局部消融和开发test限制保留；full最优并不能确定每个位置的交互符号。论文完整主比较一张表，跨页同号；历史版本只作内部诊断。效果由用户判断。
 
-## 11.9 sourcelag-v10 已执行规格与结果
+## 11.9 sourcelag-v10 历史已执行规格与结果
 
 本节 v10 是第四章空间模型 `ch4_v10_bd_sourcelag_v10`。结构起点为 §11.7 的 v8 full。第三章纯时间 ModernTCN-UV-v10 继续作为同一基线，时间参数与 B/D 一起 fresh 联合训练。v9 保留其生产身份并参与内部主比较。各域执行同一结构。
 
@@ -478,9 +482,29 @@ v8公共初始化之后直接注册三个全零张量，合计2752，无新增�
 
 **计划与后审。** E11=full 12 fresh；E01=no_source_value（仅 R）、E10=no_receiver_lag（仅 I）各 5 fresh；E00 双关直接走原 v8 full，引用其 Urban 四 H 与 PEMS08 五项既有收据，新增评价与成本均为零。九组顺序为 Urban 的 full 四 H、仅 R 四 H、仅 I 四 H，再逐城 AMS、JHB、LOA、MEL、SPO、SZH 的 full，再 PEMS04 full，最后 PEMS08 的 full、仅 R、仅 I。每组全训练验证、全部 best 冻结、同序 test-once、技术核验后再转组。22 fresh 上限 1700 epochs、681400 updates；实绩为 1594 epochs、667574 updates，训练 worker elapsed 合计 89190.274603 秒。九组 44 波完成；累计开发 test 从 387 增至 409。初始采用与 v9 对应任务逐字段一致的 §13–16 科学设置、q1/T2 和原 batch。技术失败停止后续；中途指标不改变合同。
 
-本轮按 §10.1 比较固定 17 参照＋当前 full、历史完整池、v8、v9 与纯时间 v10。论文主比较保持一张表，跨页同号。Urban 消融正文只列四 H 等权综合，PEMS08 列整体、P1–12 和近远段。报告 E10−E00、E11−E01、E01−E00、E11−E10、同尺度 I×R 差分 E11−E10−E01+E00、消融相对 full 百分比及双开相对双关变化。v9 T-only 仅作历史参照。PEMS04 与六城没有当版四角，单 seed 开发 test 不支持统计显著性、站点责任或时滞归因。效果由用户判断。
+v10 当轮按 §10.1 比较固定 17 参照＋该版 full、历史完整池、v8、v9 与纯时间 v10。论文主比较保持一张表，跨页同号。Urban 消融正文只列四 H 等权综合，PEMS08 列整体、P1–12 和近远段。报告 E10−E00、E11−E01、E01−E00、E11−E10、同尺度 I×R 差分 E11−E10−E01+E00、消融相对 full 百分比及双开相对双关变化。v9 T-only 仅作历史参照。PEMS04 与六城没有当版四角，单 seed 开发 test 不支持统计显著性、站点责任或时滞归因。效果由用户判断。
 
 实际代码 producer 为 `a821a48d5988b136a72f0e504fe1606f32953863`，批准的公共文档提交为 `dff4fc0199b314218a504fd13ba7dbf1c26e7938`。PEMS04、PEMS08 在固定 18 池的 MAE/MSE 名次分别为 6/6、7/7；PEMS08 全部位置双指标均落后 v8 和 v9。仅 R 的 Urban 四 H 等权误差最低，PEMS08 则以 v8 双关最低。六城综合双指标相对 v9 退步，各城方向有别。用户仍不满意效果；本轮不作最终选型。[逐位置和跨版本诊断](../amd-execution-evidence/m7/M7-BD-sourcelag-v10-postrun-diagnosis-r1/REPORT.md)。
+
+## 11.10 pairscale-v11 现行规格与对照
+
+模型键 `ch4_v10_bd_pairscale_v11`。科学基点为 §11.7 的 v8 full，代码基点为 §11.9 的实际 producer。无 v9 A/T 或 v10 I/R。每项 fresh 重置模型与优化器，完整第三章 ModernTCN-U+V v10 G5/R4 时间参数与 B/D 从头联合学习。只用原 x、target_valid 掩码 a[B,12,N]、原历史日历 TOD/DOW（24 或 288 槽）及身份。零值有效，不加图、筛选、未来信号、窗外字段或辅助损失。
+
+**B 的 pair 读源。** 以完整时间编码的目标 S[B,12,N,64] 与 pre-RevIN 原状态 c 拼成 X，UrbanEV、CHARGED、PEMS 的 ds 分别为 20、11、9。u[B,N,32] 仍由整窗有序 [where(a,S,0),c,a] 的原线性层加 calendar_B(g_last) 后经 GELU 得到。按原节点顺序取 ER、ES 各 16 维。逐 k 的同一份 V=heads(WV X)[B,12,N,4,16] 保持 v8 归约顺序。原 beta 的合法源软最大、C=beta V、alpha=softmax_route(ell+Wc(X)·C/4) 和 G=alpha C 保留，空源按 v8 保护。
+
+独立无偏置 Wq、Wk 各 48→64，Q=heads(Wq[u;ER])，K=heads(Wk[u;ES])。每窗一次 F=exp(8 phi(Q) phi(K)^T)，phi(x)=x/sqrt(1+Σ_d x_d²)。四头各 16 维。固定样本和头，den_ki=Σ_j F_ij a_kj，T_ki=Σ_j F_ij where(a_kj,V_kj,0)/den_ki。零分母先替换为 1 再显式清零该消息。合法自源保留。把每源每头 12 份 [masked V,a] 打包成 [B,4,N,204]，一次乘 [B,4,N,N] 核还原逐槽分子、分母，禁止 K 套关系、边×值张量或按 P 重算。Wg 为带偏置的 (64+ds)→4，λ=sigmoid(Wg X+bg)。逐槽逐接收逐头融合 m=(1−λ)G+λT，接收无效清零，拼接成 64 维。原条件矩阵 alpha beta 每头秩至多 16，指数核可超出该界。基础分数跨槽共享，逐槽变动来自可用源及门。实际秩、利用和效果未知，无道路传播断言。
+
+**D 的 contrast 读出。** gamma=tanh(W2 GELU(W1[S;m;c;ER]+b1+calendar_D(g_k))+b2)，宽 8。delta_H=Wo(W0 m+right(left(m)⊙gamma))，无效接收清零。在 H 的 clone 上仅向 target 加一次 delta_H。原 native head、U、完整原 RevIN denorm 后得到目标 Ybase[B,P,N]。共享同一次 gamma 和无偏置 left[8,64]。Vself 是聚合前同节点四头 V 的拼接。z=where(a,(1+gamma)⊙left(m−Vself),0)。按 k 主序再按通道将 z 展成 96 维，无偏置 Wout 一次映射到 P，转置得 r[B,P,N]。EV 单点 P=1，PEMS 联合 P=12。无末槽二次遮罩，全窗无效时 r=0。该读出属于 D，wrapper 只处理轴、尺度和加法。
+
+full 与 no_pair 在训练集标准化目标尺度取 Y=Ybase+r。receiver_scaled 仅改成 Y=Ybase+sigma·r。sigma[B,1,N] 取本次原 RevIN norm 的 detached target stdev，affine=0、subtract_last=0、eps=1e−5、总体方差。无二次逆变换。固定权重与输入时两式差 (1−sigma)r，对 r 的局部导数分别为 1 与 sigma。训练后差异含适应和优化。原状态已有历史统计，差分不提供新观测。spatial_disabled 绕过两种贡献。
+
+**初始化与规模。** v8 公共构造后隔离 CPU 随机流 39034，依次构造 Wq、Wk、Wg、Wout，随后前两层依序 Xavier uniform，门权重与偏置、Wout 全零，恢复外部 RNG。实验 seed 2024。初始门 1/2，原 Wo 为零。初始预测对齐不代表训练等价。各组同注册，B 增 6144+4(65+ds)，D 增 96P，共增 6580/6544/7592。关闭项不进图。q1/T2 与 §13–16 统一设置不变，按二次矩阵、反向保存与工作区评估资源。
+
+**调度与后审。** full 原 12 项，后缀 `_no_pair`、`_receiver_scaled` 各 Urban H3/6/9/12 和 PEMS08 五项。Urban 组及 PEMS08 组按上述模型顺序执行，Urban 组内每模型按 H 升序，九组共 44 波。另有 v8_reference 五项只引用原 v8 full，绕过 pair 和新增读出，不派发、不新建 claim 或评价。当前累计 409，只有完成并核实 22 次新 test 且无额外访问后才为 431。
+
+按 §10.1 比较固定 17＋full、纯时间 v10、v8、空间 v10 及内部历史完整池。论文主比较跨页同一表号，不展示版本演进。Urban 消融正文和图仅四 H 等权，PEMS08 保留整体、全部位置及近远段。full 对 no_pair 检验新 D 下直接读源与融合的净作用，full 对 receiver_scaled 只比较显式 sigma 缩放。以 full 为分母报告 100×(消融误差/full误差−1)，正值更差。以 v8 误差为分母辅报 no_pair 和 full 的变化，分别反映原 B 下新增读出和整套改造。零分母记空。缺少 pair 开且无 contrast 的角，不算因子交互，不分离 Q/K 与门。CHARGED 和 PEMS04 无同版消融。分别检查 EV 和 PEMS 的尺度差异，不能预设波动分布、误差责任或采用门槛。
+
+来源与限制见[实现报告](../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/REPORT.md)。参考 STAEformer、FLatten 的时空表示与秩讨论、QK normalization 的范数约束、异配图的差分思路和 RevIN 假设讨论。具体核、融合和尺度对照为项目设计，未经效果验证。
 
 # 12. 空间关系与baseline结构
 
@@ -502,7 +526,7 @@ HimNet/MegaCRN/AGCRN/TESTAM保持内部学习关系，STAEformer不增加固定�
 
 TESTAM保留原生12输出槽，Urban四H独立训练选索引2/5/8/11，CHARGED选0，PEMS用全部12。主损失、全部专家误差、路由伪标签及mask同时选对应位置，无额外未来监督、不新增可学习P1头。历史TOD加L后选择H，小时周期24、五分钟周期288；不得改成加H后再选H。未监督槽不称已训练12步成果。
 
-# 13. 数据和主模型12变体（第四章 v10 的 22 fresh＋5 cached 见 §10、§11.9）
+# 13. 数据和主模型12变体（第四章 v11 的 22 fresh＋5 cached 见 §10、§11.10）
 
 UrbanEV 275区域fold6端点3475/3909/4344、L12、H3/6/9/12各P1；原train-only scaler及split-local窗口不重写。F4顺序volume,e_price,s_price,Ta,P,h,hour_sin,hour_cos,weekday_sin,weekday_cos,is_weekend，target0。只预测t+H，未来calendar对应t+H，不用案例测试周替代主比较完整test。
 
@@ -542,7 +566,7 @@ OneCycleLR每成功optimizer.step后一次：max_lr=.001、pct_start=.10、cos�
 
 # 16. 启动、产物和职责
 
-本次 sourcelag-v10 scope 在 initial admission 联网核对实际代码、tracking、origin、clean 及正式授权，同时验证公共文档已审 commit 的两个 Git blob。公共后继提交如改变这两份文档，须有与固定计划、范围、后继字节对应的兼容审核，否则阻断。初始凭证绑定代码、计划、AUTH、任务序列、文档身份；runtime 绑定凭证，owner 绑定 runtime。后台校验本地代码/config/来源与凭证，不反复读取公共工作文件或联网。既有资源、STOP、锁、归属及封存要求继续适用。旧 scope 与已封存 AUTH 仍按其原 producer commit 和旧字节追溯。
+pairscale-v11 沿用 sourcelag-v10 的准入与封存机制， 在 initial admission 联网核对实际代码、tracking、origin、clean 及正式授权，同时验证公共文档已审 commit 的两个 Git blob。公共后继提交如改变这两份文档，须有与固定计划、范围、后继字节对应的兼容审核，否则阻断。初始凭证绑定代码、计划、AUTH、任务序列、文档身份；runtime 绑定凭证，owner 绑定 runtime。后台校验本地代码/config/来源与凭证，不反复读取公共工作文件或联网。既有资源、STOP、锁、归属及封存要求继续适用。旧 scope 与已封存 AUTH 仍按其原 producer commit 和旧字节追溯。
 
 此前工程审核、79路径/r4/原子发布及q1/T2接线closure均已完成；q1/T2生产commit为`791ab775e808f3ed0c9a93136d26b37774f99fb3`，外置AUTH及216任务运行身份已封存。comparison-plan的execution_authorized=false保持原设计，由真实外置AUTH承担当次执行授权，不为完成状态回填配置。现正式run complete记录216训练、216test；不修改原封存包或AUTH。原诊断及文档治理已完成；v2实现与增量文档已审核、精确closure及独立AUTH后完成12-task训练/test。v2诊断/补审已接受并完成文档closure；v3按§11.2完成实现审核、closure/实际身份/AUTH及用户启动的12-task运行；v3诊断文档现已closure；v4按§11.3完成实现审核、closure/AUTH及九组32-task运行，诊断文档已接受并closure。v5的22任务结果诊断与两文档澄清已获ChatGPT接受并closure，当时累计294开发test。globalroute-v6完成27项训练/test、1964 epochs、800661 updates，累计321开发test；其诊断与两文档已获ChatGPT接受，用户仍不满意PEMS效果。calread-v8固定方案由ChatGPT依据持续结构授权确定：完整时间编码H读取＋新增合法历史日历通路，具体公式与缓存角见§11.7。v7已完成22fresh及5cached引用，1562 epochs、666340 updates、累计343开发test；其诊断、信息/接口审查与确定性单句澄清已获ChatGPT接受，文档closure为`4dfd6c4f9e9f575af53c079ecedc91eba934d5bb`，父为真实v7 producer `7f0df1c4cfda686fd98ed846c7f6ca14a36df7f2`。当时工作区`CH4-v10-BD-v8`/`M7-v10-BD-v8`从该实际closure建立；v7保持clean。v8生产已完成，诊断与证据边界已获ChatGPT接受。v8 当时累计365次开发test；用户仍不满意，M7未Closed。slotroute-v9 已执行，见§11.8。v6正式AUTH与唯一run-v6-r1历史身份见 M7 历史记录及原 v6 封存包，v7正式AUTH及run-v7-r1已完成绑定执行，run-v5-r1保留为历史producer。后续版本仍遵守§10/§10.1，不复用旧AUTH启动新模型。初始联网/合法设备/clean与来源门禁、tmux守护、对应批准scope的完整best冻结再test-once（后续开发按数据组执行，历史全批流程保持）、有界停止及失败计账机制保持；不自动重测test或恢复训练。B1仍仅helper与worker接口恢复证据，不冒称生产续跑已验收。
 
