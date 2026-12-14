@@ -2,13 +2,27 @@
 
 ## 当前进度
 
-pairscale-v11 已实现，待 ChatGPT 审核实现与公共文档增量。M7 继续，用户仍不满意 v10 效果，未作最终采用决定。累计 409 次开发 test。本版尚无正式 AUTH、真实 attempt 或新增评价。
+pairscale-v11 已完成生产。累计 431 次开发 test，单 seed，非独立盲测。本轮技术对账、结果诊断与公共文档增量待 ChatGPT 审核。用户认可 PEMS 明显改善，仍希望继续提升 PEMS 并解决其他数据集退化。M7 继续，未作最终采用决定。下一结构由 ChatGPT 按 §10.1 结合完整证据决定。
+
+### v11 生产与诊断
+
+[联合收口回执](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-review-closure-r1/closure-receipt.json)对应代码提交 `510b916ace3dc0bce08f869f112e688cf44f0653` 与公共文档提交 `3ba8b53e4feed13c9166be0e121b386daea6933e`。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/AUTH.json) 的 SHA-256 为 `054e10a79cbead7c9777463b4546aa74bf3a1df372abf934a1485cc6c341aa0f`。原[完成记录](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/run-v11-r1/complete.json)与[离线诊断](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-postrun-diagnosis-r1/REPORT.md)分别保存。
+
+九组 44 波依序完成。full、no_pair、receiver_scaled 分别完成 807/359098、382/153556、380/153340 epochs/updates。合计 1569 轮、665994 次更新、80563.075094 秒训练 worker elapsed。22 项新训练与 22 次唯一开发 test，未发现额外访问或技术失败成本。原 v8 full 五项仅引用，累计由 409 增至 431。准入、44 份收据与封存身份一致，二进制沿用既有证据，未重读。
+
+相对空间 v10，PEMS04/08 的 MAE、MSE 分别下降 4.270%/6.376% 和 3.833%/6.053%，固定 18 池分别从 6/6 到 3/3、7/7 到 4/3。对 v8 的两个划分全部位置均双改善。PEMS08 对 STAEformer 在 P1 双领先、P2 的 MAE 领先，后半段仍有缺口。Urban 四 H 等权误差比空间 v10 升 8.967%/3.599%，尽管各 H 的 MSE 固定池仍第一。六城 MAE 升 17.810%、MSE 降 1.122%。AMS、JHB、LOA、SPO 的 MAE 升而 MSE 降，MEL 双退、SZH 双改善。LOA 对 MAE 退化、SPO 对 MSE 改善贡献最大。
+
+以 full 为分母，no_pair 的 Urban 综合 test 升 0.972%/0.884%，PEMS08 升 1.360%/2.590%。receiver_scaled 的 Urban 降 8.331%/3.174%，略优于 v8，PEMS08 升 1.858%/2.897%。验证方向一致。当前 D 下 pair 组合有净收益，显式乘 σ 的方向跨域反转。真实修正幅度和分支责任未知，不能据此按域硬切或推断 CHARGED、PEMS04 的机制归因。
+
+### v11 实现送审时点与来源
+
+当时用户仍不满意 v10。v11 实现送审时尚无正式 AUTH、真实 attempt 或新增评价，后续批准与实绩见上。
 
 v10 诊断的公共文档已从 `dff4fc0199b314218a504fd13ba7dbf1c26e7938` 精确提交至 `0614ac478a62117db975e25449aa38978a962d08`，见[收口回执](../../amd-execution-evidence/m7/M7-BD-sourcelag-v10-postrun-review-closure-r1/closure-receipt.json)。该提交是公共文档基点。独立 M7-v10-BD-v11 代码从 v10 producer `a821a48d5988b136a72f0e504fe1606f32953863` 建立。科学起点为原 v8 full。
 
-按 §11.10，B 融合原共享路由和整窗直接核，D 同时输出目标隐藏响应与相对本节点的预测修正。12 full、5 no_pair、5 receiver_scaled 沿用原九组与 44 波，另引 v8 full 五项，不计算四角交互。计划上限 1700 run-epochs、681400 updates。完成 22 次新评价且无额外访问并核实后才可记 431。
+按 §11.10，B 融合原共享路由和整窗直接核，D 同时输出目标隐藏响应与相对本节点的预测修正。12 full、5 no_pair、5 receiver_scaled 沿用原九组与 44 波，另引 v8 full 五项，不计算四角交互。计划上限 1700 run-epochs、681400 updates。送审时累计为 409，当时约定 22 次新评价无额外访问且经核实后才记 431。
 
-[实现与准备证据](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/REPORT.md)记录 16 个唯一合成 CPU 用例、22 次执行，全通过。首轮监督 9 项与模型 6 项通过，补入非零常量载荷和双末层非零绕过断言后模型 7 项通过。临时远端失联属于预期拒绝场景。检查了 473 项文本 SHA 和 92 项冻结数值身份及大小。基于既有证据复用与差异评估接受；本轮未重新实测。须待审核、双提交及正式 AUTH 后由用户最后启动。
+[实现与准备证据](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/REPORT.md)记录 16 个唯一合成 CPU 用例、22 次执行，全通过。首轮监督 9 项与模型 6 项通过，补入非零常量载荷和双末层非零绕过断言后模型 7 项通过。临时远端失联属于预期拒绝场景。检查了 473 项文本 SHA 和 92 项冻结数值身份及大小。基于既有证据复用与差异评估接受；本轮未重新实测。当时要求审核、双提交及正式 AUTH 后由用户最后启动。
 
 ### v10 诊断与生产记录
 

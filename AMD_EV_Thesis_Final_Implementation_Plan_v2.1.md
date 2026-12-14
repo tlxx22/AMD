@@ -5,7 +5,7 @@
 
 研究对象以城市电动汽车充电需求预测为核心。第三章研究时间建模，第四章在完整ModernTCN-U+V v10基础上研究空间信息扩展；CHARGED六城是六个独立EV数据域，PEMS04/08为交通流跨域比较。论文正式名称和效果结论不由工程身份代替。
 
-slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。当前 pairscale-v11 已完成实现与合成验收，待实现和公共文档增量审核，未获正式执行许可。
+slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户当时仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。pairscale-v11 已获正式授权并完成生产，累计 431 次开发 test。技术对账、诊断与公共文档增量待 ChatGPT 审核。用户认可 PEMS 明显提升，希望继续改善 PEMS 并解决其他域退化。M7 继续，未最终采用。
 
 第三章当前采用入口为 [实验与数据索引](CH3_Experiments_and_Data_Index.md)。第四章进度、成本与历史 producer 见 [M7](milestones/M7_ch4_development_and_experiments.md)。M8 负责论文正文、图表与结果叙事；M9 负责终稿、复现与答辩。下文“迁移前原合同”和“迁移前原 M7”分别定位到 AMD Git 提交 `88937b3f42aa205b6582a8b99a96ba33363c0eef` 中的 `docs/AMD_EV_Thesis_Final_Implementation_Plan_v2.1.md` 和 `docs/milestones/M7_ch4_development_and_experiments.md`，仅供追溯。
 
@@ -500,11 +500,15 @@ full 与 no_pair 在训练集标准化目标尺度取 Y=Ybase+r。receiver_scale
 
 **初始化与规模。** v8 公共构造后隔离 CPU 随机流 39034，依次构造 Wq、Wk、Wg、Wout，随后前两层依序 Xavier uniform，门权重与偏置、Wout 全零，恢复外部 RNG。实验 seed 2024。初始门 1/2，原 Wo 为零。初始预测对齐不代表训练等价。各组同注册，B 增 6144+4(65+ds)，D 增 96P，共增 6580/6544/7592。关闭项不进图。q1/T2 与 §13–16 统一设置不变，按二次矩阵、反向保存与工作区评估资源。
 
-**调度与后审。** full 原 12 项，后缀 `_no_pair`、`_receiver_scaled` 各 Urban H3/6/9/12 和 PEMS08 五项。Urban 组及 PEMS08 组按上述模型顺序执行，Urban 组内每模型按 H 升序，九组共 44 波。另有 v8_reference 五项只引用原 v8 full，绕过 pair 和新增读出，不派发、不新建 claim 或评价。当前累计 409，只有完成并核实 22 次新 test 且无额外访问后才为 431。
+**调度与后审。** full 原 12 项，后缀 `_no_pair`、`_receiver_scaled` 各 Urban H3/6/9/12 和 PEMS08 五项。Urban 组及 PEMS08 组按上述模型顺序执行，Urban 组内每模型按 H 升序，九组共 44 波。另有 v8_reference 五项只引用原 v8 full，绕过 pair 和新增读出，不派发、不新建 claim 或评价。实绩为 22 项训练、1569 epochs、665994 updates、22 次新 test，未发现额外访问，累计开发 test 由 409 增至 431。
 
 按 §10.1 比较固定 17＋full、纯时间 v10、v8、空间 v10 及内部历史完整池。论文主比较跨页同一表号，不展示版本演进。Urban 消融正文和图仅四 H 等权，PEMS08 保留整体、全部位置及近远段。full 对 no_pair 检验新 D 下直接读源与融合的净作用，full 对 receiver_scaled 只比较显式 sigma 缩放。以 full 为分母报告 100×(消融误差/full误差−1)，正值更差。以 v8 误差为分母辅报 no_pair 和 full 的变化，分别反映原 B 下新增读出和整套改造。零分母记空。缺少 pair 开且无 contrast 的角，不算因子交互，不分离 Q/K 与门。CHARGED 和 PEMS04 无同版消融。分别检查 EV 和 PEMS 的尺度差异，不能预设波动分布、误差责任或采用门槛。
 
-来源与限制见[实现报告](../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/REPORT.md)。参考 STAEformer、FLatten 的时空表示与秩讨论、QK normalization 的范数约束、异配图的差分思路和 RevIN 假设讨论。具体核、融合和尺度对照为项目设计，未经效果验证。
+来源与限制见[实现报告](../amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1/REPORT.md)。参考 STAEformer、FLatten 的时空表示与秩讨论、QK normalization 的范数约束、异配图的差分思路和 RevIN 假设讨论。具体核、融合和尺度对照为项目设计。以下为单 seed 开发反馈，不作独立盲测或最终采用结论。
+
+**生产与结果。** 代码提交 `510b916ace3dc0bce08f869f112e688cf44f0653`，公共批准提交 `3ba8b53e4feed13c9166be0e121b386daea6933e`，正式 AUTH 的 SHA-256 为 `054e10a79cbead7c9777463b4546aa74bf3a1df372abf934a1485cc6c341aa0f`。见[本版审计与跨域诊断](../amd-execution-evidence/m7/M7-BD-pairscale-v11-postrun-diagnosis-r1/REPORT.md)。相对空间 v10，PEMS04 的 MAE/MSE 降 4.270%/6.376%，固定池名次 6/6 到 3/3。PEMS08 降 3.833%/6.053%，7/7 到 4/3。相对 v8，两域各 12 位置双指标均改善，对 STAEformer 的剩余差距多在中后段。Urban 四 H 等权相对空间 v10 升 8.967%/3.599%，CHARGED 六城等权 MAE 升 17.810%、MSE 降 1.122%。
+
+当版 full 在 Urban 综合和 PEMS08 的验证与冻结 test 均双优于 no_pair，支持当前 D 下直接读源与融合的组合收益。receiver_scaled 相对 full 的 Urban test 降 8.331%/3.174%，PEMS08 升 1.858%/2.897%，验证同向。独立训练含参数适应和选轮差异，不能从终点差值反推 σ 分布或样本责任，不外推六城及 PEMS04 的单因素因果。
 
 # 12. 空间关系与baseline结构
 
