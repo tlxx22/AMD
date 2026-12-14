@@ -2,7 +2,29 @@
 
 ## 当前进度
 
-pairscale-v11 已完成生产。累计 431 次开发 test，单 seed，非独立盲测。本轮技术对账、结果诊断与公共文档增量待 ChatGPT 审核。用户认可 PEMS 明显改善，仍希望继续提升 PEMS 并解决其他数据集退化。M7 继续，未作最终采用决定。下一结构由 ChatGPT 按 §10.1 结合完整证据决定。
+M7 继续，尚未最终采用。用户认可 PEMS 提升，希望继续改善 PEMS 并解决其他域退化。D11 诊断与 S11 取证已获 ChatGPT 接受。累计 431 次开发 test，单 seed，非独立盲测。scaleread-v12 已完成实现、合成验收和执行准备，模型与生产链增量已获 ChatGPT 接受，受限 CPU 入口修复与文档增量待复审，尚未收口或启动。
+
+### scaleread-v12 实现送审
+
+代码分支 M7-v10-BD-v12 从原 v11 producer `510b916ace3dc0bce08f869f112e688cf44f0653` 建立。公共基点为 D11 [文档收口](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-postrun-review-closure-r1/closure-receipt.json)实际提交 `18b1d1303f9e3ac70b7d7b18391fdef9283284c6`。见[实现报告](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/REPORT.md)与[操作草案](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/OPERATIONS.md)。
+
+按公共 §11.11 保留 v11 full 的 B、D 隐藏响应及原 r0，只在 D 内从同一 f 新增零初始化 A 产生 r1，读出 r0+g(σ)r1。full 取 (σ−1)/(σ+1)，unbounded 取 σ−1，constant_condition 取 1。12＋5＋5 fresh，另五项直接引用 v11 full。九组 44 波，预算 1700 epochs／681400 updates。计划 SHA-256 为 `772872d5d00344fb43f37ce5322f1f0235df423d97f28fcb9d23e8e8d47324d7`。未生成正式 AUTH、真实 attempt 或启动负载。待实现审核、双分支精确收口、实际提交绑定及用户最后启动。仅在全部完成且无额外访问后才可能累计 453。
+
+合成 CPU 18 个唯一案例、18 次执行，模型与监督各 9 项全过，无非预期失败。两批驱动 elapsed 9.424 和 71.943 秒，包含进程开销。故意注入的离线准入失败、身份漂移、技术停止等属于拒绝验收。reference 非零 Wo/W/A 下与 v11 full 四步精确等价，fresh 不承诺轨迹相同。沿用 q1/T2 并评估增量，本次未重新实测 GPU。
+
+#### 受限 CPU 入口修复待复审
+
+ChatGPT 已接受模型与保护边界、reference 四步 exact、任务与科学合同、五缓存、617 项来源、资源评估及生产执行链增量。原入口在导入前限制 ID，但缺少真实文件读取拒绝与 Python 子进程继承机制。未发现读取真实权重或数组的证据。W12 的 15 条候选字节未变，原 18 项仅复用其模型和监督功能证据，未在新入口重跑。
+
+[修复报告](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-cpu-entry-repair-r1/REPORT.md)与[定向回执](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-cpu-entry-repair-r1/cpu-repair-results.json)独立保存在 E12R。新增 3 个 ID，执行 3 次，失败、错误和跳过均 0，驱动耗时 1.325 秒。缺失、重复、未知 ID 在导入前拒绝。原 fixture 显式重设环境后，单个合成子进程仍在导入前继承保护，父子各拒绝 7 次哨兵读取，合法合成读写通过。计数和异常收尾反例另记。未新增真实训练、validation、test 或 claim。修后授权草案在 E12R，计划与未来唯一运行目录仍属原 E12，待复审后方可另行收口和绑定。
+
+### S11 冻结 validation 取证
+
+见[完成记录](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-scale-validation-r1/run-validation-r1/complete.json)、[总体](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-scale-validation-r1/run-validation-r1/summary.csv)与[配对](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-scale-validation-r1/run-validation-r1/matched.csv)。12 full＋5 receiver_scaled 各冻结 best 一遍，987 个 batch、51 组派生输出，268 项原指标精确回放。累计 16465 个窗口、29795528 个有效监督元素含跨权重及重叠窗口。worker elapsed 94.444121 秒，非 GPU 时间。无运行失败，无新增训练、test 或 claim。准备阶段历史失败及修正仍见原包。
+
+Urban 四 H 等权的 full 权重从 Y1 改 Ys，MAE/MSE 由 0.402623/0.334530 升至 0.409022/0.382663。独立 scaled 权重原 Ys 为 0.377953/0.329711，去掉 σ 后为 0.711867/1.186115。即时干预不能复现独立训练收益。PEMS04/08 的 full 即时乘 σ 后全部 12 位置双退，整体分别升 44.40%/85.04% 与 49.56%/91.07%。Y0 为共同训练后的基础输出，不替代 v8。
+
+六城即时 MAE 降约 3.603%，MSE 升约 15.388%。AMS 双好，JHB/SPO 的 MAE 好而 MSE 差，LOA/MEL/SZH 双差。MEL 的 σ≥2 组约占 1.511%，对即时整体 MSE 变化贡献约 +0.065030。最大节点占各节点变化绝对贡献之和的 99.449%，不代表占原误差的比例或 test 责任。尺度、训练适应与 best 选择需分开解释，未观测共享梯度责任。
 
 ### v11 生产与诊断
 
@@ -12,7 +34,7 @@ pairscale-v11 已完成生产。累计 431 次开发 test，单 seed，非独立
 
 相对空间 v10，PEMS04/08 的 MAE、MSE 分别下降 4.270%/6.376% 和 3.833%/6.053%，固定 18 池分别从 6/6 到 3/3、7/7 到 4/3。对 v8 的两个划分全部位置均双改善。PEMS08 对 STAEformer 在 P1 双领先、P2 的 MAE 领先，后半段仍有缺口。Urban 四 H 等权误差比空间 v10 升 8.967%/3.599%，尽管各 H 的 MSE 固定池仍第一。六城 MAE 升 17.810%、MSE 降 1.122%。AMS、JHB、LOA、SPO 的 MAE 升而 MSE 降，MEL 双退、SZH 双改善。LOA 对 MAE 退化、SPO 对 MSE 改善贡献最大。
 
-以 full 为分母，no_pair 的 Urban 综合 test 升 0.972%/0.884%，PEMS08 升 1.360%/2.590%。receiver_scaled 的 Urban 降 8.331%/3.174%，略优于 v8，PEMS08 升 1.858%/2.897%。验证方向一致。当前 D 下 pair 组合有净收益，显式乘 σ 的方向跨域反转。真实修正幅度和分支责任未知，不能据此按域硬切或推断 CHARGED、PEMS04 的机制归因。
+以 full 为分母，no_pair 的 Urban 综合 test 升 0.972%/0.884%，PEMS08 升 1.360%/2.590%。receiver_scaled 的 Urban 降 8.331%/3.174%，略优于 v8，PEMS08 升 1.858%/2.897%。验证方向一致。当前 D 下 pair 组合有净收益，显式乘 σ 的方向跨域反转。D11 当时未观测真实修正幅度和分支责任，不能据此按域硬切或推断 CHARGED、PEMS04 的机制归因。
 
 ### v11 实现送审时点与来源
 
