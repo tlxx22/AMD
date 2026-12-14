@@ -37,7 +37,13 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
-    from . import bd_spec_v11
+    from . import bd_spec_v11, bd_spec_v12
+    if name in bd_spec_v12.ALL_MODELS:
+        from .model_v12 import Chapter4ScaleReadModel
+        bd_spec_v12.validate_task(task)
+        return Chapter4ScaleReadModel(task['C'], task['P'], task['N'], domain=task['domain'],
+            state_profile=task['state_profile'], features=task['features'], target_idx=task['target_idx'],
+            seed=task['seed'], mode=bd_spec_v12.ablation(name))
     if name in bd_spec_v11.ALL_MODELS:
         from .model_v11 import Chapter4PairScaleModel
         bd_spec_v11.validate_task(task)
@@ -197,8 +203,10 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7
     from .bd_spec_v10 import ALL_MODELS as V10_MODELS, validate_task as validate_v10
-    from . import bd_spec_v11
-    if task['model'] in bd_spec_v11.ALL_MODELS:
+    from . import bd_spec_v11, bd_spec_v12
+    if task['model'] in bd_spec_v12.ALL_MODELS:
+        bd_spec_v12.validate_task(task, meta)
+    elif task['model'] in bd_spec_v11.ALL_MODELS:
         bd_spec_v11.validate_task(task, meta)
     if task['model'] in V10_MODELS:validate_v10(task,meta)
     from .bd_spec_v9 import ALL_MODELS as V9_MODELS, validate_task as validate_v9

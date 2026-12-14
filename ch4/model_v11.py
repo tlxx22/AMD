@@ -45,13 +45,17 @@ class Chapter4PairScaleModel(Chapter4CalendarReadModel):
         y[:, :, target] = y0[:, :, target] + increment
         restored = native.revin_layer(y, 'denorm')
         base = restored[:, :, target].reshape(b, n, self.output_steps).transpose(1, 2)
-        correction = contrast.transpose(1, 2)
-        if self.receiver_scaled:
-            correction = native.revin_layer.stdev[:, :, target].reshape(b, 1, n) * correction
+        correction, raw = self._target_correction(contrast, native, b, n, diagnostics)
         prediction = base + correction
         if return_diagnostics:
             diagnostics.update(H_stem=h0, H_block_input=h0, H_before_late=encoded,
                                H_after=h, delta_H=delta, spatial_valid=available,
-                               Ybase=base, contrast=contrast.transpose(1, 2))
+                               Ybase=base, contrast=raw)
             return prediction, diagnostics
         return prediction
+
+    def _target_correction(self, contrast, native, b, n, diagnostics):
+        raw = contrast.transpose(1, 2)
+        if self.receiver_scaled:
+            return native.revin_layer.stdev[:, :, self.target_idx].reshape(b, 1, n) * raw, raw
+        return raw, raw

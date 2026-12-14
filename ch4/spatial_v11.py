@@ -81,4 +81,7 @@ class PairScaleSpatialResponse(CalendarReadSpatialResponse):
         response = self.w0(message) + self.right(self.left(message) * gamma)
         hidden = self.output(response).masked_fill(~available[..., None], 0)
         z = torch.where(available[..., None], (1 + gamma) * self.left(message - own), 0.)
-        return hidden, self.contrast(z.transpose(1, 2).flatten(2))
+        return hidden, self._readout(z.transpose(1, 2).flatten(2))
+
+    def _readout(self, features):
+        return self.contrast(features)
