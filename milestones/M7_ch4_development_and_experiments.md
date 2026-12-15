@@ -2,9 +2,19 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 结果及本次文档增量待 ChatGPT 审核。用户仍不满意，希望 UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力。此为判断参考，不设前二硬门槛或竞争力阈值。未最终采用，下一方案由 ChatGPT 结合完整证据决定。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。用户仍不满意，希望 UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力。此为判断参考，不设前二硬门槛或竞争力阈值。当前 forecasttransport-v13 已实现，合成验收与执行准备完成，待 ChatGPT 审核。
 
-### scaleread-v12 生产与整轮诊断
+### forecasttransport-v13 实现与准备
+
+[D12 公共收口](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-postrun-review-closure-r1/closure.json)提交 596f017cad4d8e9128b6632aa77eb26ff57517e9 是本次文档基点。代码分支 M7-v10-BD-v13 从独立 v12 producer 69f76820608cca7d8371e6386633053326235fa7 建立。两处本版增量均未提交。见[实现报告](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/REPORT.md)和[独立计划](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/development-plan.json)。
+
+v12 的 EV 恢复有限，PEMS08 相对 v11 全位置双退。按 §11.12 重组两个空间部分。完整时间路径先产生 qT，B 用整窗关系传输同位置预测表示，D 只加相对本节点的条件中心修正。full 12、history_transport 5、linear_response 5，均从头联合训练，旧缓存不入账。九组 44 波，上限 1700 epochs/681400 updates。先组内全训练和 validation、全 best 冻结，再同序各 test 一次。保留原科学设置和 q1/T2。两个控制只分别检验 B 联合条件、D 局部响应形式。旧双路径冲突与效果改善均未经本版实证。
+
+[受限 CPU 记录](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/cpu-results.json)登记 14 个唯一 ID。入口三次合计 73.354 秒，首次无扩展名许可文本被拦截，导入中止，执行 0 项。第二次 14 项中 12 通过，原时间模型未用层的梯度判断失败 1 项，严格校验命令格式被保护层拒绝 1 项。按独立时间图核对梯度连接，并保留原命令与逐路径保护。最终同字节 14 项一次全通过，入口耗时 35.883 秒。两轮实际执行共 28 次，跳过 0。合成失败停止、漂移拒绝和离线接续与生产分账。350 项文本重核，92 项冻结来源仅核身份与大小。资源基于既有证据复用与差异评估接受；本轮未重新实测。
+
+本轮训练、真实 validation、test、claim 全为 0，累计开发 test 仍 453。正式许可、实际双提交、用户启动均未发生，只有未来实增 22 次且排除额外访问后才登记 475。后续先审实现与两文档，独立收口并绑定实际提交后才由用户启动。
+
+### scaleread-v12 生产与整轮诊断（已审历史）
 
 [双分支收口](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-closure-r1/closure.json)对应代码提交 `69f76820608cca7d8371e6386633053326235fa7` 与公共提交 `c4ba4230e731adbfed15c0e08334f017959eed78`。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/AUTH.json) SHA-256 为 `f2bef07e2d697b19515acf249523b50b13fb999839984e6050b36059e59427c7`。[唯一 run-v12-r1](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/run-v12-r1/complete.json) 的初始联网准入绑定上述生产身份；本次后审按本地身份及封存证据核验，不声称当前实时远端一致。
 
