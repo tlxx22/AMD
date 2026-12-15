@@ -2,21 +2,31 @@
 
 ## 当前进度
 
-M7 继续，尚未最终采用。用户认可 PEMS 提升，希望继续改善 PEMS 并解决其他域退化。D11 诊断与 S11 取证已获 ChatGPT 接受。累计 431 次开发 test，单 seed，非独立盲测。scaleread-v12 已完成实现、合成验收和执行准备，模型与生产链增量已获 ChatGPT 接受，受限 CPU 入口修复与文档增量待复审，尚未收口或启动。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 结果及本次文档增量待 ChatGPT 审核。用户仍不满意，希望 UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力。此为判断参考，不设前二硬门槛或竞争力阈值。未最终采用，下一方案由 ChatGPT 结合完整证据决定。
 
-### scaleread-v12 实现送审
+### scaleread-v12 生产与整轮诊断
+
+[双分支收口](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-closure-r1/closure.json)对应代码提交 `69f76820608cca7d8371e6386633053326235fa7` 与公共提交 `c4ba4230e731adbfed15c0e08334f017959eed78`。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/AUTH.json) SHA-256 为 `f2bef07e2d697b19515acf249523b50b13fb999839984e6050b36059e59427c7`。[唯一 run-v12-r1](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/run-v12-r1/complete.json) 的初始联网准入绑定上述生产身份；本次后审按本地身份及封存证据核验，不声称当前实时远端一致。
+
+[D12 审计与诊断](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-postrun-diagnosis-r1/REPORT.md)覆盖 27 个逻辑格。九组 44 波按组训练、冻结全部 best、同序 test-once、技术核验后接续。22 fresh 对应 22 个 claim 与 22 次开发 test，未见额外访问，431→453。五项原 v11 full 缓存保持原 producer，新增成本和访问均为零。full、unbounded、constant_condition 的 epochs/updates 依次为 766/328862、365/151711、345/133846，训练 worker elapsed 各 41544.116451、16220.111769、15453.831872 秒。共 1476 轮、614419 次更新、73218.060092 秒，非纯 GPU 计时。17 项正常早停、5 项到 cap，未见技术失败。实际优化事件有限且 lr/beta1 与原周期一致。509 个生产文本 payload 重核 SHA，272 个二进制仅核文件身份与 stat，复用原封存证据。
+
+固定 17＋当版 full 为 18 池，29 个完整模型共同池仅内部诊断。以下按开发 test 的 MAE/MSE、相对 v11 full 计，正值为误差上升。Urban 四 H 等权 −0.2379%/+0.3008%，H3/6/9/12 的 MAE 名次 1/1/2/4，MSE 均第一。H6 双改善，H12 双退，H3/H9 分歧。H12 MAE 比固定 17 最佳纯时间 v10 高 3.7469%，比次佳 iTransformer 高 0.2443%。六城等权 −4.4755%/−1.8297%，固定池 8/2。MEL、LOA 主导 MAE 改善，SPO、MEL 主导 MSE 改善；仅 JHB、MEL 双改善，AMS/LOA/SZH 的 MAE 好而 MSE 差，SPO 相反。
+
+PEMS04 −0.3493%/−0.2444%，固定池 3/3，P9、P10 MSE 反向。PEMS08 +1.7988%/+2.3528%，固定池 5/4，验证及开发 test 全位置双退，但两域整体仍优于 v8。PEMS08 的 constant_condition 相对当版 full 在 test 全位置双好，整体仍比 v11 高 0.3369%/0.8049%；unbounded 则全位置双差。Urban 四 H 综合的 constant_condition 比 full 双差，unbounded 的 MAE 差、MSE 好。没有六城和 PEMS04 同版控制。真实 A 利用率、分支梯度和具体样本责任未观测；不能把有界系数、冻结尺度干预或单一域胜负当作跨域因果或切换依据。
+
+### scaleread-v12 实现送审历史
 
 代码分支 M7-v10-BD-v12 从原 v11 producer `510b916ace3dc0bce08f869f112e688cf44f0653` 建立。公共基点为 D11 [文档收口](../../amd-execution-evidence/m7/M7-BD-pairscale-v11-postrun-review-closure-r1/closure-receipt.json)实际提交 `18b1d1303f9e3ac70b7d7b18391fdef9283284c6`。见[实现报告](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/REPORT.md)与[操作草案](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/OPERATIONS.md)。
 
-按公共 §11.11 保留 v11 full 的 B、D 隐藏响应及原 r0，只在 D 内从同一 f 新增零初始化 A 产生 r1，读出 r0+g(σ)r1。full 取 (σ−1)/(σ+1)，unbounded 取 σ−1，constant_condition 取 1。12＋5＋5 fresh，另五项直接引用 v11 full。九组 44 波，预算 1700 epochs／681400 updates。计划 SHA-256 为 `772872d5d00344fb43f37ce5322f1f0235df423d97f28fcb9d23e8e8d47324d7`。未生成正式 AUTH、真实 attempt 或启动负载。待实现审核、双分支精确收口、实际提交绑定及用户最后启动。仅在全部完成且无额外访问后才可能累计 453。
+按公共 §11.11 保留 v11 full 的 B、D 隐藏响应及原 r0，只在 D 内从同一 f 新增零初始化 A 产生 r1，读出 r0+g(σ)r1。full 取 (σ−1)/(σ+1)，unbounded 取 σ−1，constant_condition 取 1。12＋5＋5 fresh，另五项直接引用 v11 full。九组 44 波，预算 1700 epochs／681400 updates。计划 SHA-256 为 `772872d5d00344fb43f37ce5322f1f0235df423d97f28fcb9d23e8e8d47324d7`。该送审时点未生成正式 AUTH、真实 attempt 或启动负载。彼时待实现审核、双分支精确收口、实际提交绑定及用户最后启动。仅在全部完成且无额外访问后才可能累计 453。
 
 合成 CPU 18 个唯一案例、18 次执行，模型与监督各 9 项全过，无非预期失败。两批驱动 elapsed 9.424 和 71.943 秒，包含进程开销。故意注入的离线准入失败、身份漂移、技术停止等属于拒绝验收。reference 非零 Wo/W/A 下与 v11 full 四步精确等价，fresh 不承诺轨迹相同。沿用 q1/T2 并评估增量，本次未重新实测 GPU。
 
-#### 受限 CPU 入口修复待复审
+#### 受限 CPU 入口修复送审历史
 
 ChatGPT 已接受模型与保护边界、reference 四步 exact、任务与科学合同、五缓存、617 项来源、资源评估及生产执行链增量。原入口在导入前限制 ID，但缺少真实文件读取拒绝与 Python 子进程继承机制。未发现读取真实权重或数组的证据。W12 的 15 条候选字节未变，原 18 项仅复用其模型和监督功能证据，未在新入口重跑。
 
-[修复报告](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-cpu-entry-repair-r1/REPORT.md)与[定向回执](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-cpu-entry-repair-r1/cpu-repair-results.json)独立保存在 E12R。新增 3 个 ID，执行 3 次，失败、错误和跳过均 0，驱动耗时 1.325 秒。缺失、重复、未知 ID 在导入前拒绝。原 fixture 显式重设环境后，单个合成子进程仍在导入前继承保护，父子各拒绝 7 次哨兵读取，合法合成读写通过。计数和异常收尾反例另记。未新增真实训练、validation、test 或 claim。修后授权草案在 E12R，计划与未来唯一运行目录仍属原 E12，待复审后方可另行收口和绑定。
+[修复报告](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-cpu-entry-repair-r1/REPORT.md)与[定向回执](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-cpu-entry-repair-r1/cpu-repair-results.json)独立保存在 E12R。新增 3 个 ID，执行 3 次，失败、错误和跳过均 0，驱动耗时 1.325 秒。缺失、重复、未知 ID 在导入前拒绝。原 fixture 显式重设环境后，单个合成子进程仍在导入前继承保护，父子各拒绝 7 次哨兵读取，合法合成读写通过。计数和异常收尾反例另记。未新增真实训练、validation、test 或 claim。当时修后授权草案在 E12R，计划与预定唯一运行目录仍属原 E12，待复审后方可另行收口和绑定。
 
 ### S11 冻结 validation 取证
 

@@ -5,7 +5,7 @@
 
 研究对象以城市电动汽车充电需求预测为核心。第三章研究时间建模，第四章在完整ModernTCN-U+V v10基础上研究空间信息扩展；CHARGED六城是六个独立EV数据域，PEMS04/08为交通流跨域比较。论文正式名称和效果结论不由工程身份代替。
 
-slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户当时仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。pairscale-v11 已获正式授权并完成生产，累计 431 次开发 test。D11 技术对账和诊断、S11 冻结 validation 取证已获 ChatGPT 接受。scaleread-v12 已实现并完成合成验收，待实现审核，尚未正式授权或启动。用户认可 PEMS 明显提升，希望继续改善 PEMS 并解决其他域退化。M7 继续，未最终采用。
+slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户当时仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。pairscale-v11 已获正式授权并完成生产，累计 431 次开发 test。D11 技术对账和诊断、S11 冻结 validation 取证已获 ChatGPT 接受。scaleread-v12 实现与受限 CPU 入口修复已获审核，正式授权后生产完成。D12 技术核账确认累计 453 次开发 test，结果及文档增量待 ChatGPT 审核。用户仍不满意，希望 UrbanEV 尽量保持最优或次优，CHARGED 和 PEMS 具有竞争力。此为判断参考，不设硬性门槛。M7 继续，未最终采用，未进入 M8。
 
 第三章当前采用入口为 [实验与数据索引](CH3_Experiments_and_Data_Index.md)。第四章进度、成本与历史 producer 见 [M7](milestones/M7_ch4_development_and_experiments.md)。M8 负责论文正文、图表与结果叙事；M9 负责终稿、复现与答辩。下文“迁移前原合同”和“迁移前原 M7”分别定位到 AMD Git 提交 `88937b3f42aa205b6582a8b99a96ba33363c0eef` 中的 `docs/AMD_EV_Thesis_Final_Implementation_Plan_v2.1.md` 和 `docs/milestones/M7_ch4_development_and_experiments.md`，仅供追溯。
 
@@ -528,7 +528,9 @@ full 与 no_pair 在训练集标准化目标尺度取 Y=Ybase+r。receiver_scale
 - 后缀 `_constant_condition` 取 g=1，仍执行两次投影且 A 可训练。数学上等价于 (W+A)f，检验新增可变条件相对冗余线性参数化的作用，原尺度信息仍在。Adam 和 clip 对重参数化不保证相同轨迹。
 - 后缀 `_v11_reference` 直接走原 v11 full，绕过 A，不以零乘法模拟。仅引用原 Urban 四 H 与 PEMS08 五个 producer 结果，不新增训练、评价、claim 或成本。
 
-**规模与执行。** B 增参 0。EV 单点 P=1 增 96，PEMS 联合 P=12 增 1152。三种 fresh 同注册，A 初值零保证初始输出相容，首步可有梯度并参与 clip5。full 12 项上限 900 epochs／370400 updates。两个 fresh 消融各 Urban H3/6/9/12 与 PEMS08，分别 400／155500。按 §10 九组 44 波，Urban 组内 full、unbounded、constant_condition 各依 H 升序，PEMS08 同模式顺序。沿用 §13–16 和 §21 原合同，q1/T2 不变。当前累计 431，只有实际新增 22 次开发 test 且审计无额外访问后才可记 453。详见[独立计划](../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/development-plan.json)。
+**规模与执行。** B 增参 0。EV 单点 P=1 增 96，PEMS 联合 P=12 增 1152。三种 fresh 同注册，A 初值零保证初始输出相容，首步可有梯度并参与 clip5。full 12 项上限 900 epochs／370400 updates。两个 fresh 消融各 Urban H3/6/9/12 与 PEMS08，分别 400／155500。按 §10 九组 44 波，Urban 组内 full、unbounded、constant_condition 各依 H 升序，PEMS08 同模式顺序。沿用 §13–16 和 §21 原合同，q1/T2 不变。启动前累计 431 次开发 test。九组 22 项训练及 22 次组内冻结后的 test 均已完成，未见额外访问，累计 453 次。五项 v11 full 引用无新增训练、评价、claim 或成本。详见[独立计划](../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/development-plan.json)。
+
+**生产与后审。** 实际代码提交 `69f76820608cca7d8371e6386633053326235fa7`，公共提交 `c4ba4230e731adbfed15c0e08334f017959eed78`。[正式 AUTH](../amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1/AUTH.json) 对应唯一 run-v12-r1。实际 1476 epochs、614419 updates，训练 worker elapsed 合计 73218.060092 秒，未见技术失败。[D12 诊断](../amd-execution-evidence/m7/M7-BD-scaleread-v12-postrun-diagnosis-r1/REPORT.md)中，相对 v11 full 的标准化 MAE/MSE 变化依次为 Urban 四 H 等权 −0.2379%/+0.3008%，六城等权 −4.4755%/−1.8297%，PEMS04 −0.3493%/−0.2444%，PEMS08 +1.7988%/+2.3528%。Urban H12 的 MAE 退至固定池第四，MSE 仍第一。PEMS08 相对 v11 逐位置双退，constant_condition 优于当版 full 仍未超过 v11 整体 test。分项和证据边界见唯一 M7，技术完成不代表最终采用。
 
 **解释边界。** 源于 S11 的项目假设，未认定尺度是退化根因。分别以 full 对 unbounded、constant_condition 和原 v11 full，按 §10.1 报 100×(对照误差/full误差−1)，不算因子交互。v11 scaled 与 pair 消融仅作原身份的历史证据。CHARGED 与 PEMS04 无同版消融，不作单因素归因。固定 17＋当前 full 全部主比较用同号一张表，历史共同池只供内部研究。Urban 消融正文及图只用四 H 等权，分 H 原值留审计。PEMS08 报整体和全部位置。最终消融按实际采用结构安排，无自动效果线。
 
