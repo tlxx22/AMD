@@ -37,7 +37,13 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
-    from . import bd_spec_v11, bd_spec_v12
+    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13
+    if name in bd_spec_v13.ALL_MODELS:
+        from .model_v13 import Chapter4ForecastTransportModel
+        bd_spec_v13.validate_task(task)
+        return Chapter4ForecastTransportModel(task['C'], task['P'], task['N'], domain=task['domain'],
+            state_profile=task['state_profile'], features=task['features'], target_idx=task['target_idx'],
+            seed=task['seed'], mode=bd_spec_v13.ablation(name) or 'full')
     if name in bd_spec_v12.ALL_MODELS:
         from .model_v12 import Chapter4ScaleReadModel
         bd_spec_v12.validate_task(task)
@@ -133,7 +139,8 @@ def make_model(task,arrays):
 
 def predict(model,batch,task,arrays,device,step):
     from .model_v8 import Chapter4CalendarReadModel
-    if isinstance(model,Chapter4CalendarReadModel):
+    from .model_v13 import Chapter4ForecastTransportModel
+    if isinstance(model, (Chapter4CalendarReadModel, Chapter4ForecastTransportModel)):
         return model(batch['x'],available=batch['available'],history_calendar=batch['history_calendar']),None
     from .model_v6 import Chapter4GlobalRouteModel
     if isinstance(model,Chapter4GlobalRouteModel):
@@ -203,8 +210,10 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7
     from .bd_spec_v10 import ALL_MODELS as V10_MODELS, validate_task as validate_v10
-    from . import bd_spec_v11, bd_spec_v12
-    if task['model'] in bd_spec_v12.ALL_MODELS:
+    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13
+    if task['model'] in bd_spec_v13.ALL_MODELS:
+        bd_spec_v13.validate_task(task, meta)
+    elif task['model'] in bd_spec_v12.ALL_MODELS:
         bd_spec_v12.validate_task(task, meta)
     elif task['model'] in bd_spec_v11.ALL_MODELS:
         bd_spec_v11.validate_task(task, meta)
