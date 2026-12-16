@@ -15,12 +15,16 @@ PUBLIC_ROOT = Path(__file__).resolve().parents[2] / 'docs'
 PACKAGE = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-sourcelag-v10-admission-repair-r1'
 
 
+PACKAGE_V14 = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1'
 PACKAGE_V13 = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1'
 PACKAGE_V12 = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-scaleread-v12-implementation-r1'
 PACKAGE_V11 = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-pairscale-v11-implementation-r1'
 
 
 def package_for(scope):
+    from .bd_spec_v14 import SCOPE as V14_SCOPE
+    if scope == V14_SCOPE:
+        return PACKAGE_V14, 'run-v14-r1'
     from .bd_spec_v13 import SCOPE as V13_SCOPE
     if scope == V13_SCOPE:
         return PACKAGE_V13, 'run-v13-r1'
