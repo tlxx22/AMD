@@ -2,9 +2,21 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 结果与两文档增量待 ChatGPT 审核，v13 未最终采用。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。当前候选为 hiddenpair-v14，待 ChatGPT 实现审核。
 
-### forecasttransport-v13 生产完成与 D13 本地核账
+### hiddenpair-v14 实现与准备（I14 待审）
+
+[D13 公共收口](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-review-closure-r1/closure.json)为 9a3a1d4a22a0e0a54c710c6b45dfcc4211626717，作为 I14 文档基点。D13 的技术核账、数值分析及图表映射链已获接受，保留送审时点事实。v13 未显式参数化或输出道路边时滞，现有标量不足以识别所学时滞，完整历史状态和节点身份仍可能隐含滞后规律。
+
+代码分支 M7-v10-BD-v14 从 v13 producer d2d8f4404a96ba33c021f8076504b950034a429c 建立。按 §11.13 复用 v11 B 和原条件隐藏响应，仅一次目标隐藏注入，U 消费已修改目标状态，绕过 contrast 图并保留注册。检验能否恢复早期 Urban 长距离 MAE 优势并保留 PEMS 收益。S11 是损失风险的反证，不能预推重训差值。
+
+[唯一任务账](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/task-ledger.json)列 E10 full 12 fresh，E00 原 v8 full、E11 原 v11 full、E01 原 v11 no_pair 各五项引用。只在 Urban 四 H 和 PEMS08 有四格，原 producer、科学字段和 best 链见[缓存准入](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/cache-admission.json)。九组 24 波，900 epochs / 370400 updates。缓存零新增训练、验证、test、claim 和成本。
+
+[受限 CPU 验收](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/cpu-results.json)一轮 11 个唯一 ID，执行 11 次，全部通过，失败、错误和跳过均为 0。入口耗时 27.102169 秒，含父进程与 35 个受保护合成 Python 子进程。覆盖四组合公共语义、FP32 具名前向与 VJP、三个控制各四步 exact、完整调度及故障阻断。复用既有保护器、v12 方法提取等价链和 v11 生产资源证据。准备脚本初次查找超出 E01 映射范围，按五项范围修正后重核，未改变训练合同或验收断言。579 项来源中 487 项文本核 SHA，92 项数值引用只核冻结身份与 stat。另对缓存 120 条二进制引用核原封存与大小。q1/T2 资源基于既有证据复用与差异评估接受；本轮未重新实测。
+
+[实现报告](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/REPORT.md)所列代码差异 SHA-256 为 22e49e2d3451d994a331fdfdf2cb35291269800684fc8325511c3cdffbcb9ff1，计划为 a6799dcf10896a8e3ef8f0df0f3e0db0c2ab78e337f44ac690c570edbeea716f。两份公共候选摘要在外置清单核定。未提交 I14 代码或文档，只有 AUTH 草案。未建真实 attempt，新增真实训练、validation、test、claim 均为 0。待 ChatGPT 实现审核，后续精确收口与正式授权完成后由用户最后启动。
+
+### forecasttransport-v13 生产完成与 D13 核账（已接受）
 
 I13 实现、受限 CPU 验收及执行准备已获 ChatGPT 接受。[C13 双提交](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-closure-r1/closure.json)为代码 d2d8f4404a96ba33c021f8076504b950034a429c、公共文档 4ea6732c04db85cae1bb15a0eb056f70bbd0a35a。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/AUTH.json) SHA-256 为 66eb97163fa7f188c9bf5362e64a1a41a1212d83402d0ff40897e8ffcb6a11d2，唯一生产目录为 [run-v13-r1](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/run-v13-r1/complete.json)。 固定计划 SHA-256 为 c6d3d631f00b64d5bb5742d8668c9b1cac0b7679fed3523346bf6494d19ea677，初始准入 SHA-256 为 df5eec2993cdde1e07eebe6bfb631d6d60f32d8422aee704676d59fbec8593b6。原送审记录和计划准备位保留原时点。
 
@@ -16,7 +28,7 @@ I13 实现、受限 CPU 验收及执行准备已获 ChatGPT 接受。[C13 双提
 
 [位置分析](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/POSITION.md)中 PEMS04 对 v12 full 为 +1.1094% / +1.0107%，PEMS08 为 +0.3012% / +0.3809%。后者验证双好，test 的 P4–6 双好、P7–9 MAE 升而 MSE 降，其余位置双退。两域对 v11 full 均为全位置双退，对纯时间 v10 仍保留整体双指标收益。
 
-[同版控制](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/ABLATION.md)相对 v13 full 的 Urban 四 H 等权 test 变化为 history_transport +0.0411% / −0.7712%、linear_response +1.1455% / +0.8763%。PEMS08 两控制验证和 test 全位置双退。六城和 PEMS04 未做同版控制。[共同瓶颈](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/CAUSE-MATRIX.md)区分联合训练的 qT 与独立时间基准。缺少 qT 单独误差、消息与分支梯度，不能断定机制或按域择优。D13 仅离线统计，新增训练、真实验证、test、claim 均为 0。等待 ChatGPT 审核后判断后续方向。
+[同版控制](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/ABLATION.md)相对 v13 full 的 Urban 四 H 等权 test 变化为 history_transport +0.0411% / −0.7712%、linear_response +1.1455% / +0.8763%。PEMS08 两控制验证和 test 全位置双退。六城和 PEMS04 未做同版控制。[共同瓶颈](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/CAUSE-MATRIX.md)区分联合训练的 qT 与独立时间基准。缺少 qT 单独误差、消息与分支梯度，不能断定机制或按域择优。D13 仅离线统计，新增训练、真实验证、test、claim 均为 0。D13 送审时等待审核，后续决定见 §11.13。
 
 ### forecasttransport-v13 实现与准备（I13 送审时点）
 
