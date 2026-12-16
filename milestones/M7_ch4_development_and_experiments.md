@@ -2,17 +2,31 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。用户仍不满意，希望 UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力。此为判断参考，不设前二硬门槛或竞争力阈值。当前 forecasttransport-v13 已实现，合成验收与执行准备完成，待 ChatGPT 审核。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 结果与两文档增量待 ChatGPT 审核，v13 未最终采用。
 
-### forecasttransport-v13 实现与准备
+### forecasttransport-v13 生产完成与 D13 本地核账
 
-[D12 公共收口](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-postrun-review-closure-r1/closure.json)提交 596f017cad4d8e9128b6632aa77eb26ff57517e9 是本次文档基点。代码分支 M7-v10-BD-v13 从独立 v12 producer 69f76820608cca7d8371e6386633053326235fa7 建立。两处本版增量均未提交。见[实现报告](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/REPORT.md)和[独立计划](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/development-plan.json)。
+I13 实现、受限 CPU 验收及执行准备已获 ChatGPT 接受。[C13 双提交](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-closure-r1/closure.json)为代码 d2d8f4404a96ba33c021f8076504b950034a429c、公共文档 4ea6732c04db85cae1bb15a0eb056f70bbd0a35a。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/AUTH.json) SHA-256 为 66eb97163fa7f188c9bf5362e64a1a41a1212d83402d0ff40897e8ffcb6a11d2，唯一生产目录为 [run-v13-r1](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/run-v13-r1/complete.json)。 固定计划 SHA-256 为 c6d3d631f00b64d5bb5742d8668c9b1cac0b7679fed3523346bf6494d19ea677，初始准入 SHA-256 为 df5eec2993cdde1e07eebe6bfb631d6d60f32d8422aee704676d59fbec8593b6。原送审记录和计划准备位保留原时点。
+
+[整轮审计](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/REPORT.md)核回九组 44 波，22 项全 fresh，无缓存格。每组完成全训练和 validation、冻结整组 best，随后同序各 test 一次并技术核验。44 份收据、22 个 claim 和 1264 对 test 前后批次记录闭合，训练未访问 test。未见额外访问、残留运行或技术失败，453＋22＝475。重核封存的 509 项文本及控制文件，272 项二进制沿用生产校验与当前 stat，本轮未读权重或数组。
+
+[训练与成本](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/TRAINING.md)按 epochs / updates / 训练 worker 秒计，full 795 / 342655 / 41304.868364，history_transport 369 / 139810 / 16325.295579，linear_response 383 / 153664 / 16756.901966。共 1547 / 636129 / 74387.065909，含验证和保存等开销。14 项耐心早停，8 项达 cap。636129 次更新按原完整 OneCycle 周期核回，裁剪前全模型范数超过 5 共 888 次。各项末 10 轮均无新增最佳。H12、PEMS04、PEMS08 full 验证双指标最低轮分别为 18、173、157，均与正式选轮相同。
+
+[主比较](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/RESULTS.md)按标准化 MAE / MSE 记 v13 full 相对 v12 full 的 test 变化。Urban 四 H 等权 +1.3380% / +1.1376%，固定 18 池逐 H 名次为 1/1/3/5 与 1/1/2/1。H3 验证双差、test 双好，其余三个 H 两划分双退。H12 MAE 高于纯时间 v10 约 5.1574%。六城等权 +0.4484% / −4.9357%，相对 v11 full 则为 −4.0472% / −6.6751%。MEL、SPO 对 v12 的宏 MSE 下降贡献最大，AMS 相对升幅大而绝对贡献小。
+
+[位置分析](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/POSITION.md)中 PEMS04 对 v12 full 为 +1.1094% / +1.0107%，PEMS08 为 +0.3012% / +0.3809%。后者验证双好，test 的 P4–6 双好、P7–9 MAE 升而 MSE 降，其余位置双退。两域对 v11 full 均为全位置双退，对纯时间 v10 仍保留整体双指标收益。
+
+[同版控制](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/ABLATION.md)相对 v13 full 的 Urban 四 H 等权 test 变化为 history_transport +0.0411% / −0.7712%、linear_response +1.1455% / +0.8763%。PEMS08 两控制验证和 test 全位置双退。六城和 PEMS04 未做同版控制。[共同瓶颈](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/CAUSE-MATRIX.md)区分联合训练的 qT 与独立时间基准。缺少 qT 单独误差、消息与分支梯度，不能断定机制或按域择优。D13 仅离线统计，新增训练、真实验证、test、claim 均为 0。等待 ChatGPT 审核后判断后续方向。
+
+### forecasttransport-v13 实现与准备（I13 送审时点）
+
+[D12 公共收口](../../amd-execution-evidence/m7/M7-BD-scaleread-v12-postrun-review-closure-r1/closure.json)提交 596f017cad4d8e9128b6632aa77eb26ff57517e9 是 I13 文档基点。代码分支 M7-v10-BD-v13 从独立 v12 producer 69f76820608cca7d8371e6386633053326235fa7 建立。当时两处增量均未提交。见[实现报告](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/REPORT.md)和[独立计划](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/development-plan.json)。
 
 v12 的 EV 恢复有限，PEMS08 相对 v11 全位置双退。按 §11.12 重组两个空间部分。完整时间路径先产生 qT，B 用整窗关系传输同位置预测表示，D 只加相对本节点的条件中心修正。full 12、history_transport 5、linear_response 5，均从头联合训练，旧缓存不入账。九组 44 波，上限 1700 epochs/681400 updates。先组内全训练和 validation、全 best 冻结，再同序各 test 一次。保留原科学设置和 q1/T2。两个控制只分别检验 B 联合条件、D 局部响应形式。旧双路径冲突与效果改善均未经本版实证。
 
 [受限 CPU 记录](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/cpu-results.json)登记 14 个唯一 ID。入口三次合计 73.354 秒，首次无扩展名许可文本被拦截，导入中止，执行 0 项。第二次 14 项中 12 通过，原时间模型未用层的梯度判断失败 1 项，严格校验命令格式被保护层拒绝 1 项。按独立时间图核对梯度连接，并保留原命令与逐路径保护。最终同字节 14 项一次全通过，入口耗时 35.883 秒。两轮实际执行共 28 次，跳过 0。合成失败停止、漂移拒绝和离线接续与生产分账。350 项文本重核，92 项冻结来源仅核身份与大小。资源基于既有证据复用与差异评估接受；本轮未重新实测。
 
-本轮训练、真实 validation、test、claim 全为 0，累计开发 test 仍 453。正式许可、实际双提交、用户启动均未发生，只有未来实增 22 次且排除额外访问后才登记 475。后续先审实现与两文档，独立收口并绑定实际提交后才由用户启动。
+I13 准备阶段的训练、真实 validation、test、claim 全为 0，当时累计开发 test 仍 453。正式许可、实际双提交、用户启动均未发生，只有未来实增 22 次且排除额外访问后才登记 475。当时约定先审实现与两文档，独立收口并绑定实际提交后才由用户启动。
 
 ### scaleread-v12 生产与整轮诊断（已审历史）
 

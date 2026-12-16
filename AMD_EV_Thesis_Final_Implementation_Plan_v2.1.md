@@ -5,7 +5,7 @@
 
 研究对象以城市电动汽车充电需求预测为核心。第三章研究时间建模，第四章在完整ModernTCN-U+V v10基础上研究空间信息扩展；CHARGED六城是六个独立EV数据域，PEMS04/08为交通流跨域比较。论文正式名称和效果结论不由工程身份代替。
 
-slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户当时仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。pairscale-v11 已获正式授权并完成生产，累计 431 次开发 test。D11 技术对账和诊断、S11 冻结 validation 取证已获 ChatGPT 接受。scaleread-v12 实现与受限 CPU 入口修复已获审核，正式授权后生产完成。D12 技术核账确认累计 453 次开发 test，D12 的技术、结果、解释边界及文档增量已获 ChatGPT 接受。当前 forecasttransport-v13 的实现与执行准备待审，见 §11.12。用户仍不满意，希望 UrbanEV 尽量保持最优或次优，CHARGED 和 PEMS 具有竞争力。此为判断参考，不设硬性门槛。M7 继续，未最终采用，未进入 M8。
+slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户当时仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。pairscale-v11 已获正式授权并完成生产，累计 431 次开发 test。D11 技术对账和诊断、S11 冻结 validation 取证已获 ChatGPT 接受。scaleread-v12 实现与受限 CPU 入口修复已获审核，正式授权后生产完成。D12 技术核账确认累计 453 次开发 test，D12 的技术、结果、解释边界及文档增量已获 ChatGPT 接受。forecasttransport-v13 工程审核和生产已完成。D13 本地核账确认累计 475 次开发 test，结果和文档增量待 ChatGPT 审核，见 §11.12。用户认为本轮已有好转，各数据集仍需提升，希望 UrbanEV 尽量保持最优或次优，CHARGED 和 PEMS 具有竞争力。此为判断参考，不设硬性门槛。M7 继续，未最终采用，未进入 M8。
 
 第三章当前采用入口为 [实验与数据索引](CH3_Experiments_and_Data_Index.md)。第四章进度、成本与历史 producer 见 [M7](milestones/M7_ch4_development_and_experiments.md)。M8 负责论文正文、图表与结果叙事；M9 负责终稿、复现与答辩。下文“迁移前原合同”和“迁移前原 M7”分别定位到 AMD Git 提交 `88937b3f42aa205b6582a8b99a96ba33363c0eef` 中的 `docs/AMD_EV_Thesis_Final_Implementation_Plan_v2.1.md` 和 `docs/milestones/M7_ch4_development_and_experiments.md`，仅供追溯。
 
@@ -306,7 +306,7 @@ D64、N_patch=L//patch_stride、原UrbanEV L12/P1与EPF L96/P24等是第三章�
 
 ## 10. M7 执行与诊断
 
-九域主模型共十二任务。矩阵从当版计划生成；同版消融与主模型在同一链逐组执行。本版每组完成全部 train/validation，冻结全部 best，再同序各 test 一次，技术核验后接续。v13 沿用九组顺序，Urban12、AMS/JHB/LOA/MEL/SPO/SZH 各1、PEMS04 一项、PEMS08 三项。22 fresh 预算 1700 epochs／681400 updates；v13 无缓存格，历史 v12 的五个 v11 full 引用只留原账。原 216、v2/v3 全批冻结合同只用于历史重建。中途 test 不改变计划。
+九域主模型共十二任务。矩阵从当版计划生成；同版消融与主模型在同一链逐组执行。本版每组完成全部 train/validation，冻结全部 best，再同序各 test 一次，技术核验后接续。v13 沿用九组顺序，Urban12、AMS/JHB/LOA/MEL/SPO/SZH 各1、PEMS04 一项、PEMS08 三项。22 fresh 预算 1700 epochs／681400 updates，实绩 1547 epochs／636129 updates。v13 无缓存格，历史 v12 的五个 v11 full 引用只留原账。原 216、v2/v3 全批冻结合同只用于历史重建。中途 test 不改变计划。
 
 ## 10.1 每轮主模型与消融结果分析及下一步指令生成方法（现行）
 
@@ -558,9 +558,13 @@ ell、collector、pair_Q、pair_K、route_key 分别是独立无偏置 48→64�
 
 **矩阵与解释。** 主键 ch4_v10_bd_forecasttransport_v13。full 12 项上限 900 epochs/370400 updates。两个控制各限 Urban 四 H 和 PEMS08，各 400/155500。后缀 _history_transport 仅在 B 将源 q 与接收 q/u 置零，D 保留真实条件。相关列梯度为零，整块仍在图中。该对照不能拆分载荷和选源贡献。_linear_response 保持 B，D 严格按 δ=w_o(M(m−Vself)) 执行，绕过的 D_condition 1632 个注册参数无梯度和 Adam 状态。全网仍有非线性。没有二因素交互或历史缓存角。
 
-九组 44 波，Urban 依次 full、history_transport、linear_response 各 H3/6/9/12，接 AMS、JHB、LOA、MEL、SPO、SZH、PEMS04 各 full，再 PEMS08 同序三项。每组采用 §10 的冻结及 test-once 顺序。沿用 §13–16 的统一科学设置和 q1/T2，22 项全 fresh，不用历史权重。累计 453，未来实增 22 且排除额外访问后才可登记 475。[资源差异](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/resource-assessment.json)基于既有证据复用与差异评估接受；本轮未重新实测。当前仅实现待审，无正式 AUTH 或生产运行。
+九组 44 波，Urban 依次 full、history_transport、linear_response 各 H3/6/9/12，接 AMS、JHB、LOA、MEL、SPO、SZH、PEMS04 各 full，再 PEMS08 同序三项。每组采用 §10 的冻结及 test-once 顺序。沿用 §13–16 的统一科学设置和 q1/T2，22 项全 fresh，不用历史权重。I13 送审时累计 453，尚无正式授权或运行。[资源差异](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/resource-assessment.json)基于既有证据复用与差异评估接受；本轮未重新实测。
 
-**后审。** 按 §10.1 先核身份、访问、训练和成本。固定 17＋当版 full，一张主表跨页同号。v1–v12 的共同瓶颈分析只供内部，保留负向结果。Urban 主比较逐 H，消融正文及图只报四 H 等权。六城分别与等权报告。PEMS 两域主比较均含全位置，PEMS08 控制看整体、各位置及近中远段，区分绝对差额、纯时间基座差距和追回比例。消融按 100×(对照/full−1)，分母零留空。六城与 PEMS04 无局部控制。单 seed、开发 test、冻结点与训练适应限制照实保留。不得由两个配对对照外推确定成因、自动效果线或最终选型。
+**生产与本地核账。** I13 实现、受限 CPU 验收及执行准备已获 ChatGPT 接受。[C13 双提交](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-closure-r1/closure.json)为代码 d2d8f4404a96ba33c021f8076504b950034a429c、公共文档 4ea6732c04db85cae1bb15a0eb056f70bbd0a35a。[正式 AUTH](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/AUTH.json) SHA-256 为 66eb97163fa7f188c9bf5362e64a1a41a1212d83402d0ff40897e8ffcb6a11d2，唯一生产目录为 [run-v13-r1](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/run-v13-r1/complete.json)。 [D13](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-diagnosis-r1/REPORT.md) 从计划、冻结点、访问及收据核回 22 train、22 个唯一 claim 和 22 次完整开发 test，未见额外访问或技术失败，累计 453→475。训练 worker 共 74387.065909 秒，含验证等开销，未单测 GPU 时间。
+
+**当前结果。** 以下为 v13 full 的标准化 test 误差相对 v12 full 的变化，按 MAE / MSE 排列。Urban 四 H 等权 +1.3380% / +1.1376%，仅 H3 双好。六城等权 +0.4484% / −4.9357%，MEL 和 SPO 对 MSE 下降贡献最大。PEMS04 +1.1094% / +1.0107%，PEMS08 +0.3012% / +0.3809%。两域相对纯时间 v10 仍有双指标收益。PEMS08 两项同版控制对 full 在验证和 test 均逐位双差，未证明插点或单个组件具有独立收益。未记录 qT 单独误差或分支梯度。D13 新证据与公共增量待审，未作最终采用决定。
+
+**后审。** 按 §10.1 先核身份、访问、训练和成本。固定 17＋当版 full，一张主表跨页同号。v1–v13 的共同瓶颈分析只供内部，保留负向结果。Urban 主比较逐 H，消融正文及图只报四 H 等权。六城分别与等权报告。PEMS 两域主比较均含全位置，PEMS08 控制看整体、各位置及近中远段，区分绝对差额、纯时间基座差距和追回比例。消融按 100×(对照/full−1)，分母零留空。六城与 PEMS04 无局部控制。单 seed、开发 test、冻结点与训练适应限制照实保留。不得由两个配对对照外推确定成因、自动效果线或最终选型。
 
 **来源和反例。** 沿用项目已登记的路由与直接读源思路，参考 Perceiver IO 的输出条件查询和 SOFTS 的本地与聚合信息融合。DUET、TimeFilter 和 EV ST-Attention 的取舍见[实现报告](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/REPORT.md)。未移植训练设置或外部成绩。整窗摘要仍压缩信息，源预测误差可能扩散，P1 没有位置变化，联合训练的 qT 也未必保持独立时间基准精度。
 
