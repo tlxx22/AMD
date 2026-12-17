@@ -2,9 +2,17 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 本地核账确认累计 487 次开发 test，结果和本次两份公共文档增量待 ChatGPT 审核。用户认为 CHARGED 表现仍一般，v14 未最终采用。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。§11.14 messagegate-v15 是当前开发候选，I15 实现和执行准备待 ChatGPT 审核，尚无正式授权或生产运行。用户认为 CHARGED 表现仍一般，v14 未最终采用。
 
-### hiddenpair-v14 完成生产与 D14 后审（待 ChatGPT 审核）
+### messagegate-v15 实现送审
+
+[D14 公共收口](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-review-closure-r1/closure.json)在 0046b4c68f11b8cacf2d60d99d58be4200922d95 上仅提交已审两文件，实际提交 918c6d6bf855fb9bfcc4254cc37d1002e238002a。D14 当时未查实时远端，收口另核 W14 与公共三端一致、0/0、clean。D14 已审图表覆盖 9 组输入、筛选、脚本及 552 条序列的 2550 个值，未作逐像素审查。分析工具时间精度修复与成本保留。710 对 test 事件闭合，累计 487。
+
+I15 代码基点 271732a39da3cde54111b37b555edb68221f2449，文档基点为上述收口。依公共 §11.14 保留 v14 完整 B 及隐藏注入接口，借鉴 Gated Attention 的位置与粒度，用融合后条件消息门替换旧 D。无 contrast，按 39038 私有初始化，三模式仅门计算不同。full 12 项，static_gate、headwise 各 Urban 四 H 和 PEMS08 共五项。22 fresh、零缓存、九组 44 波，原序预算 1700 epochs、681400 updates。validation 随原前向聚合每头历史可用位置矩，训练与 test 不采集。后审保持 §10.1，包括六城逐项和净变化贡献、两 PEMS 逐位置以及四 H 等权消融。
+
+[候选与日志](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-implementation-r1/REPORT.md)登记 13 项、执行 13 次、通过 13，失败、错误、跳过各 0。入口 37.021129 秒，unittest 34.681 秒。父进程和 71 个 Python 子进程保护成立。合成技术失败、来源漂移和凭证损坏均按预期阻断。357 项文本核摘要，92 项数值来源沿用冻结身份并核 stat。q1/T2 基于既有证据复用与差异评估接受；本轮未重新实测。当前代码与公共候选未收口，草案双提交为空、审核和执行位为 false。真实训练、validation、test、claim 各新增 0，不预记 509，不启动。等待 ChatGPT 实现审核。
+
+### hiddenpair-v14 完成生产与 D14 后审（审核已接受）
 
 I14 最终实现、11 项 CPU 验收、三组缓存及资源评估已获接受。[C14](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-closure-r1/closure.json) 代码提交 271732a39da3cde54111b37b555edb68221f2449，公共文档提交 0046b4c68f11b8cacf2d60d99d58be4200922d95。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/AUTH.json) SHA-256 为 51471779d1048d715d2c900045071b9836c553482b9a22829cc66efd9894f9d1，[初始联网准入](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/run-v14-r1/initial-admission.json) SHA-256 为 36b6158cfcbb377b03f0dc306aa22a2a9b92d984ad3f3af7739f97cfecb5a000。
 
@@ -14,7 +22,7 @@ I14 最终实现、11 项 CPU 验收、三组缓存及资源评估已获接受�
 
 [主比较](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/RESULTS.md)按 MAE / MSE 排列。Urban 四 H 等权 0.399378 / 0.361180，固定 18 池各 H 双第一，H12 仍比 v8 高 0.1810% / 0.6253%。[六城](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/CHARGED.md)等权 0.0515885 / 0.0910270，固定第 1 / 3。MAE 仅比 PatchTST 低 0.1493%，MSE 比 D2STGNN 高约 10%。相对 v13，六城 MAE 降 13.9411%，MSE 升 9.1272%。MEL、SPO 各贡献约 +0.003742、+0.003091 宏 MSE 差额。JHB、AMS 两项仍高于纯时间。LOA 固定双第二、SZH 双第一。单 seed 汇总不能归责到节点或梯度。
 
-[位置分析](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/POSITION.md)显示相对 v13，PEMS04 整体 +0.1182% / +0.4053%，近端双好、远端双差。PEMS08 整体 +0.8081% / +2.1558%，P1 双好，其余双差。两域仍胜纯时间。[四格](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/ABLATION.md)在 Urban 四 H 等权及 PEMS08 整体 test 上均支持两种 contrast 状态下的 pair 净收益。contrast 在两种 pair 状态均提高 Urban 误差、降低 PEMS08 误差。Urban 无 contrast 时 pair 的验证 MSE 略升。配置差额不能替代冻结干预，不外推到 CHARGED 或 PEMS04。完整历史比较仅内部研究。D14 与公共候选等待 ChatGPT 审核，未确定下一结构，未收口本次增量。
+[位置分析](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/POSITION.md)显示相对 v13，PEMS04 整体 +0.1182% / +0.4053%，近端双好、远端双差。PEMS08 整体 +0.8081% / +2.1558%，P1 双好，其余双差。两域仍胜纯时间。[四格](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/ABLATION.md)在 Urban 四 H 等权及 PEMS08 整体 test 上均支持两种 contrast 状态下的 pair 净收益。contrast 在两种 pair 状态均提高 Urban 误差、降低 PEMS08 误差。Urban 无 contrast 时 pair 的验证 MSE 略升。配置差额不能替代冻结干预，不外推到 CHARGED 或 PEMS04。完整历史比较仅内部研究。以上为 D14 原送审时点事实，后续审核与收口见本页当前进度。
 
 ### hiddenpair-v14 实现与准备（I14 送审时点）
 
