@@ -2,9 +2,21 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。当前候选为 hiddenpair-v14，待 ChatGPT 实现审核。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 本地核账确认累计 487 次开发 test，结果和本次两份公共文档增量待 ChatGPT 审核。用户认为 CHARGED 表现仍一般，v14 未最终采用。
 
-### hiddenpair-v14 实现与准备（I14 待审）
+### hiddenpair-v14 完成生产与 D14 后审（待 ChatGPT 审核）
+
+I14 最终实现、11 项 CPU 验收、三组缓存及资源评估已获接受。[C14](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-closure-r1/closure.json) 代码提交 271732a39da3cde54111b37b555edb68221f2449，公共文档提交 0046b4c68f11b8cacf2d60d99d58be4200922d95。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/AUTH.json) SHA-256 为 51471779d1048d715d2c900045071b9836c553482b9a22829cc66efd9894f9d1，[初始联网准入](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/run-v14-r1/initial-admission.json) SHA-256 为 36b6158cfcbb377b03f0dc306aa22a2a9b92d984ad3f3af7739f97cfecb5a000。
+
+[唯一生产目录](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/run-v14-r1/complete.json)按原序完成 12 fresh、九组 24 波。另 15 cached 的生产身份及原成本保留，零新增。839 epochs、363700 updates，8 项 cap、4 项 patience，训练 worker 合计 47486.832382 秒，12 次测试的监督生命周期合计 110.439235 秒。未单测 GPU 时间。所有成功更新的 lr 与 beta1 和原周期一致，全局裁剪前范数超过 5 有 367 次。H3、H6、SZH 最后十轮仍刷新 best，不据此追加训练。
+
+[D14 技术核账](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/REPORT.md)核对 12 个冻结点、24 份成功收据、12 个唯一 claim 与 710 对测试批记录，12 次新 test 闭合，未见额外访问或生产失败，累计 475→487。生产 300 份文本 payload 重核，192 个二进制沿用封存 SHA 并核当前 stat。计划 487 文本与 92 冻结数值身份、缓存另 120 个二进制引用分列。离线工具初次将整秒文件时间与进程小数秒直接比较而失败，改为同时间来源核序并结合冻结摘要及访问链复验通过，保留失败原件。按启动凭证和当前本地 Git 离线核对，本轮未确认实时 origin。D14 新训练、validation、test、claim 均为 0。
+
+[主比较](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/RESULTS.md)按 MAE / MSE 排列。Urban 四 H 等权 0.399378 / 0.361180，固定 18 池各 H 双第一，H12 仍比 v8 高 0.1810% / 0.6253%。[六城](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/CHARGED.md)等权 0.0515885 / 0.0910270，固定第 1 / 3。MAE 仅比 PatchTST 低 0.1493%，MSE 比 D2STGNN 高约 10%。相对 v13，六城 MAE 降 13.9411%，MSE 升 9.1272%。MEL、SPO 各贡献约 +0.003742、+0.003091 宏 MSE 差额。JHB、AMS 两项仍高于纯时间。LOA 固定双第二、SZH 双第一。单 seed 汇总不能归责到节点或梯度。
+
+[位置分析](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/POSITION.md)显示相对 v13，PEMS04 整体 +0.1182% / +0.4053%，近端双好、远端双差。PEMS08 整体 +0.8081% / +2.1558%，P1 双好，其余双差。两域仍胜纯时间。[四格](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/ABLATION.md)在 Urban 四 H 等权及 PEMS08 整体 test 上均支持两种 contrast 状态下的 pair 净收益。contrast 在两种 pair 状态均提高 Urban 误差、降低 PEMS08 误差。Urban 无 contrast 时 pair 的验证 MSE 略升。配置差额不能替代冻结干预，不外推到 CHARGED 或 PEMS04。完整历史比较仅内部研究。D14 与公共候选等待 ChatGPT 审核，未确定下一结构，未收口本次增量。
+
+### hiddenpair-v14 实现与准备（I14 送审时点）
 
 [D13 公共收口](../../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-postrun-review-closure-r1/closure.json)为 9a3a1d4a22a0e0a54c710c6b45dfcc4211626717，作为 I14 文档基点。D13 的技术核账、数值分析及图表映射链已获接受，保留送审时点事实。v13 未显式参数化或输出道路边时滞，现有标量不足以识别所学时滞，完整历史状态和节点身份仍可能隐含滞后规律。
 

@@ -5,7 +5,7 @@
 
 研究对象以城市电动汽车充电需求预测为核心。第三章研究时间建模，第四章在完整ModernTCN-U+V v10基础上研究空间信息扩展；CHARGED六城是六个独立EV数据域，PEMS04/08为交通流跨域比较。论文正式名称和效果结论不由工程身份代替。
 
-slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户当时仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。pairscale-v11 已获正式授权并完成生产，累计 431 次开发 test。D11 技术对账和诊断、S11 冻结 validation 取证已获 ChatGPT 接受。scaleread-v12 实现与受限 CPU 入口修复已获审核，正式授权后生产完成。D12 技术核账确认累计 453 次开发 test，D12 的技术、结果、解释边界及文档增量已获 ChatGPT 接受。forecasttransport-v13 工程审核和生产已完成。D13 本地核账确认累计 475 次开发 test，D13 技术、数值、分析和图表映射及文档增量已获 ChatGPT 接受。当前开发候选为 §11.13 hiddenpair-v14，待实现审核，尚未授权执行。用户认为 v13已有好转，各数据集仍需提升，希望 UrbanEV 尽量保持最优或次优，CHARGED 和 PEMS 具有竞争力。此为判断参考，不设硬性门槛。M7 继续，未最终采用，未进入 M8。
+slotroute-v9 已完成生产。22 项 fresh 训练与开发 test、5 项历史缓存，累计 387 次开发 test。v9 技术审计和诊断已获 ChatGPT 接受。公共文档以 thesis-docs 的实际提交与推送记录为准。用户当时仍不满意效果，M7 进行中。第四章 sourcelag-v10 按 §11.9 完成 22 项训练和 22 次开发 test，累计 409 次；该版技术审计、负向结果和证据边界已获 ChatGPT 接受。pairscale-v11 已获正式授权并完成生产，累计 431 次开发 test。D11 技术对账和诊断、S11 冻结 validation 取证已获 ChatGPT 接受。scaleread-v12 实现与受限 CPU 入口修复已获审核，正式授权后生产完成。D12 技术核账确认累计 453 次开发 test，D12 的技术、结果、解释边界及文档增量已获 ChatGPT 接受。forecasttransport-v13 工程审核和生产已完成。D13 本地核账确认累计 475 次开发 test，D13 技术、数值、分析和图表映射及文档增量已获 ChatGPT 接受。§11.13 hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 本地核账确认累计 487 次开发 test，结果和本次两份公共文档增量待 ChatGPT 审核。用户认为 CHARGED 表现仍一般，v14 未最终采用。用户认为 v13已有好转，各数据集仍需提升，希望 UrbanEV 尽量保持最优或次优，CHARGED 和 PEMS 具有竞争力。此为判断参考，不设硬性门槛。M7 继续，未最终采用，未进入 M8。
 
 第三章当前采用入口为 [实验与数据索引](CH3_Experiments_and_Data_Index.md)。第四章进度、成本与历史 producer 见 [M7](milestones/M7_ch4_development_and_experiments.md)。M8 负责论文正文、图表与结果叙事；M9 负责终稿、复现与答辩。下文“迁移前原合同”和“迁移前原 M7”分别定位到 AMD Git 提交 `88937b3f42aa205b6582a8b99a96ba33363c0eef` 中的 `docs/AMD_EV_Thesis_Final_Implementation_Plan_v2.1.md` 和 `docs/milestones/M7_ch4_development_and_experiments.md`，仅供追溯。
 
@@ -310,7 +310,7 @@ D64、N_patch=L//patch_stride、原UrbanEV L12/P1与EPF L96/P24等是第三章�
 
 ## 10. M7 执行与诊断
 
-九域主模型共十二任务。v14 仅派发 12 个 full。Urban 四 H 后依次执行 AMS、JHB、LOA、MEL、SPO、SZH、PEMS04、PEMS08，共九组 24 波。三组各五项控制仅引用原生产结果。每组完成全部 train/validation，冻结全部 best，再同序各 test 一次，技术核验后接续。v13 沿用九组顺序，Urban12、AMS/JHB/LOA/MEL/SPO/SZH 各1、PEMS04 一项、PEMS08 三项。22 fresh 预算 1700 epochs／681400 updates，实绩 1547 epochs／636129 updates。v13 无缓存格，历史 v12 的五个 v11 full 引用只留原账。原 216、v2/v3 全批冻结合同只用于历史重建。中途 test 不改变计划。
+九域主模型共十二任务。v14 已完成 12 个 full，实绩 839 epochs、363700 updates。Urban 四 H 后依次执行 AMS、JHB、LOA、MEL、SPO、SZH、PEMS04、PEMS08，共九组 24 波。三组各五项控制仅引用原生产结果。每组完成全部 train/validation，冻结全部 best，再同序各 test 一次，技术核验后接续。v13 沿用九组顺序，Urban12、AMS/JHB/LOA/MEL/SPO/SZH 各1、PEMS04 一项、PEMS08 三项。22 fresh 预算 1700 epochs／681400 updates，实绩 1547 epochs／636129 updates。v13 无缓存格，历史 v12 的五个 v11 full 引用只留原账。原 216、v2/v3 全批冻结合同只用于历史重建。中途 test 不改变计划。
 
 ## 10.1 每轮主模型与消融结果分析及下一步指令生成方法（现行）
 
@@ -572,7 +572,7 @@ ell、collector、pair_Q、pair_K、route_key 分别是独立无偏置 48→64�
 
 **来源和反例。** 沿用项目已登记的路由与直接读源思路，参考 Perceiver IO 的输出条件查询和 SOFTS 的本地与聚合信息融合。DUET、TimeFilter 和 EV ST-Attention 的取舍见[实现报告](../amd-execution-evidence/m7/M7-BD-forecasttransport-v13-implementation-r1/REPORT.md)。未移植训练设置或外部成绩。整窗摘要仍压缩信息，源预测误差可能扩散，P1 没有位置变化，联合训练的 qT 也未必保持独立时间基准精度。
 
-## 11.13 hiddenpair-v14 当前开发规格与对照
+## 11.13 hiddenpair-v14 已执行规格、对照与 D14 送审
 
 **问题与反证。** v1–v10 在 Urban H9/H12 的 MAE 均优于独立纯时间 v10，v11–v13 失去这项优势。v11 的同版比较支持当时 D 下的直接读源与融合，v13 的两个控制也支持该版组合在 PEMS08 的净作用。相邻版本同时改变多个因素，无法把 EV 退步单独归给 contrast。本版检验保留 pair、只让 D 修正隐藏状态能否恢复 EV 的 MAE 优势并保留 PEMS 收益。S11 表明冻结的 PEMS full 权重依赖原未缩放 contrast，移除后重训存在损失风险。JHB 的长期 MAE 差距和六城指标分歧也可能延续。
 
@@ -593,7 +593,13 @@ D 沿原模块计算 gamma=calendar_gamma(S,message,c,receiver,g)，response=w0(
 
 **准入与预算。** 仅 Urban 四个独立 H3/6/9/12（P=1）和 PEMS08（P=12）各有三个缓存控制。E00 原 producer 893bbdaf108e93f00a9ac28a8ca4792e7325eacd，E11/E01 原 producer 510b916ace3dc0bce08f869f112e688cf44f0653。保留原任务、科学字段、冻结 best、claim、收据和标量。v11 两个方法经 v12 提取，按已审等价链和本版具名四步 exact 准入。共同算子普通 FP32 比较与缓存 exact 分列。任一不符停报，禁止自动改为 fresh。CHARGED 六城（P=1）与 PEMS04（P=12）只有 full。
 
-[计划](../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/development-plan.json)仅含 §10 的 12 项，另有 15 项零新增成本引用，合计 27 格。原 seed 2024、数据、batch/eval batch、FP32、损失、clip、Adam/OneCycle 完整周期、patience/cap、严格 validation MSE 选 best 与 test-once 不变。上限 900 run-epochs、370400 updates，技术失败另记成本。单 GPU q1、每 worker T2。当前累计 475 次开发 test，仅在 12 次新增访问全部完成并排除额外访问后可记 487。实现审核、两处精确收口、实际双提交绑定和正式 AUTH 仍待完成。用户最后一次启动，初始联网准入及现场资源检查不可省略。
+[计划](../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/development-plan.json)仅含 §10 的 12 项，另有 15 项零新增成本引用，合计 27 格。原 seed 2024、数据、batch/eval batch、FP32、损失、clip、Adam/OneCycle 完整周期、patience/cap、严格 validation MSE 选 best 与 test-once 不变。上限 900 run-epochs、370400 updates，技术失败另记成本。单 GPU q1、每 worker T2。I14 送审时累计 475 次，后续实现、受限 CPU、缓存和资源证据均获 ChatGPT 接受。
+
+**执行与核账。** [C14](../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-closure-r1/closure.json) 代码提交 271732a39da3cde54111b37b555edb68221f2449，公共文档提交 0046b4c68f11b8cacf2d60d99d58be4200922d95。[正式 AUTH](../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/AUTH.json) SHA-256 为 51471779d1048d715d2c900045071b9836c553482b9a22829cc66efd9894f9d1，[初始联网准入](../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/run-v14-r1/initial-admission.json) SHA-256 为 36b6158cfcbb377b03f0dc306aa22a2a9b92d984ad3f3af7739f97cfecb5a000。
+
+[生产封存](../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-implementation-r1/run-v14-r1/complete.json)与 [D14 离线核账](../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-diagnosis-r1/REPORT.md)对应九组 24 波、12 个冻结 best、12 个 claim 和 24 份收据。12 次 test 访问闭合，未见额外访问或生产技术失败，累计 475＋12＝487。15 项历史引用零新增。训练 worker 合计 47486.832382 秒，未单测 GPU 时间。
+
+**D14 观察。** 按标准化开发 test 的 MAE / MSE 排列。固定 18 池中 Urban 四 H 均为 1 / 1，宏相对 v13 full 降 9.3995% / 4.6912%。六城等权第 1 / 3，MAE 降 13.9411%，MSE 升 9.1272%，增量主要来自 MEL、SPO。AMS 和 JHB 双项仍高于独立纯时间 v10。PEMS04 第 3 / 3，PEMS08 第 5 / 7，两者整体均高于 v13、低于纯时间。四格 test 的 Urban 等权与 PEMS08 整体均显示 pair 在两条件下降低双误差，contrast 在 Urban 增误差、在 PEMS08 降误差。该结果限于各自联合训练和选轮的单 seed 配置。六城和 PEMS04 不作四格归因。D14 仍待 ChatGPT 审核，M7 继续。
 
 **比较。** 按 §10.1 以 100×(E_control/E10−1) 报误差变化，正值更差，零分母留空。Urban 消融正文与图只报四 H 等权，逐 H 原值仅供内部核验。PEMS08 报整体及全部位置。仅五个共同任务可另做内部分析，同任务同指标的原始误差上，pair 效应为 E10−E00、E11−E01，contrast 效应为 E01−E00、E11−E10，交互差为 E11−E10−E01+E00。相对百分比另列，不跨分母相减。各格分别训练，保留生产年代、best 选择及单 seed 限制，无法据此分摊梯度或外推其他域。
 
