@@ -2,9 +2,19 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 与本次公共文档增量待 ChatGPT 审核，v15 未最终采用。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 及公共文档增量已获 ChatGPT 接受，v15 未最终采用。当前候选为 §11.15 nullread-v16，I16 实现及受限 CPU 验收完成，待 ChatGPT 审核，尚未正式授权或运行。
 
-### messagegate-v15 生产完成与 D15 整轮后审（待 ChatGPT 审核）
+### nullread-v16 读出实现（I16 待 ChatGPT 审核）
+
+ChatGPT 已接受 D15 技术核账、结果、控制反例、门统计、共同瓶颈、图表数值映射及公共文档增量。图表核验不等同于逐像素审核。[收口回执](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-postrun-review-closure-r1/closure.json)记录从 30cb3235d8dbdd115eec049453b4091d999e22ff 精确提交并推送两份已审文档至 7eef8f3fde760f82565e942beda4c785381f592b。D15 当时离线，收口时 W15、Wd 已分别联网核对。1055 次裁剪前全模型范数超过 5。D15 两次工具失败及修复保留，离线 68.58066990971565 秒含失败 11.223492324352264 秒。门趋近 0.5 只说明门未将消息通路置零，未观测实际 m、O 输出及其预测贡献的非零大小，也不表示两端饱和。
+
+W16 的代码基点为 W15 producer 75d61d65d3f45e7b66aa4ee9b92a6b762c141656，文档开发基点为上述 D15 收口提交。按公共 §11.15 复用 v11 完整 B 和 v14 隐藏接口，原有符号 contrast 投影按目标内容、预测位置与历史槽调制，提供零消息选项。不继续 v15 消息门，不增加第三模块，§10.1 保持 8299 字节。full 12、no_null 5、仅 PEMS08 的 shared_horizon 1 共 18 fresh，另有 v11/v14 full 各五个历史引用。九组 36 波、1500 epochs / 659700 updates。无额外科学字段漂移。
+
+[实现包](../../amd-execution-evidence/m7/M7-BD-nullread-v16-implementation-r1/REPORT.md)的受限 CPU 两轮各执行 12 个唯一 ID。首轮 32.223208 秒，计数未区分原时间闲置参数、梯度对照未处理 None，1 failure、1 error。修正用例后最终独立一轮 39.458837 秒，12 项通过，0 failure/error/skip。两轮入口合计 71.682045 秒。每轮父进程和 55 个 Python 子进程有保护记录。另存外置补丁匹配、历史聚合 CSV 与 I14 exact 字段适配。无生产故障。两 reference 四步 exact 后十格准入通过。计划 523 项来源含 431 文本和 92 冻结身份，缓存另核 80 项二进制 stat。q1/T2 资源基于既有证据复用与差异评估接受，本轮未重新实测。
+
+验证仅同次按位置汇总历史读取和输出修正，不新增遍历、测试派生输出或选轮条件。代码和文档候选未提交，正式双提交尚空。无正式 AUTH、attempt、GPU 查询或负载。新增真实训练、validation、test、claim 均为 0，累计仍 509。未来真实 18 次且访问闭合后才可记 527。待 ChatGPT 实现审核，授权后仍由用户最后启动。
+
+### messagegate-v15 生产完成与 D15 原送审记录（当时待 ChatGPT 审核）
 
 I15 已获 ChatGPT 审核接受。[C15](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-closure-r1/closure.json) 的实际代码提交为 75d61d65d3f45e7b66aa4ee9b92a6b762c141656，公共文档提交为 30cb3235d8dbdd115eec049453b4091d999e22ff。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-implementation-r1/AUTH.json) SHA-256 为 23015a42439886624be1f54cda8bf28526837d7a9edf37c9758b6861b85db3ac，[初始联网凭证](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-implementation-r1/run-v15-r1/initial-admission.json) SHA-256 为 621b94ca2f4dfd7499d9fd707af2b8db5865b82416598301c297852ee8cf1513。送审时未授权的记录保留为历史。
 
