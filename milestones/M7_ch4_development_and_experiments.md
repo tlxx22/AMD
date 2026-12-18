@@ -2,15 +2,27 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。§11.14 messagegate-v15 是当前开发候选，I15 实现和执行准备待 ChatGPT 审核，尚无正式授权或生产运行。用户认为 CHARGED 表现仍一般，v14 未最终采用。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 与本次公共文档增量待 ChatGPT 审核，v15 未最终采用。
 
-### messagegate-v15 实现送审
+### messagegate-v15 生产完成与 D15 整轮后审（待 ChatGPT 审核）
+
+I15 已获 ChatGPT 审核接受。[C15](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-closure-r1/closure.json) 的实际代码提交为 75d61d65d3f45e7b66aa4ee9b92a6b762c141656，公共文档提交为 30cb3235d8dbdd115eec049453b4091d999e22ff。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-implementation-r1/AUTH.json) SHA-256 为 23015a42439886624be1f54cda8bf28526837d7a9edf37c9758b6861b85db3ac，[初始联网凭证](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-implementation-r1/run-v15-r1/initial-admission.json) SHA-256 为 621b94ca2f4dfd7499d9fd707af2b8db5865b82416598301c297852ee8cf1513。送审时未授权的记录保留为历史。
+
+[D15 本地核账](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-postrun-diagnosis-r1/REPORT.md)确认 1607 epochs、668563 updates，训练 worker 耗时 81437.59984565992 秒（含验证），test 生命周期合计 166.323373 秒。未独立测量 GPU 时间。新增 test 22 次，487＋22＝509。生产文本 509 项重核，272 项二进制沿用原封存摘要并核文件身份与大小。离线后审依据原凭证和本地提交，未重新确认实时 origin。
+
+九组 44 波中 full、static_gate、headwise 分别完成 826/391/390 epochs、359620/154528/154415 updates。22 个冻结 best、22 个 claim、44 份收据、1264 对 test 事件闭合。13 cap、9 patience，生产失败 0。绘图标签和历史标量行数公式的离线工具错误已修复，原件与成本留在 D15。后审没有新增真实评价。
+
+Urban 四 H 固定池均双第一，等权双指标较 v14 略退。六城宏 MAE/MSE 排 1/3，MSE 相对 v14 改善但 AMS、JHB 仍双输独立时间。PEMS04/08 排 4/5、7/7，依然优于纯时间，较 v14 两划分各位置均双退。固定门和逐头门各有局部优势。部分头趋近常量，不能据此归因。详细位置、控制和门轨迹见 D15。单 seed 开发反馈，不据此自动采用、补训或启动下一版。
+
+用户允许后续方案按证据选用第三模块，未指定用途或组织方式。数量条款已同步至公共 §1.2 和 §10.1 第 9 项，后者同时落实 ChatGPT 形成方案后补充相近工作结构与机制对照的要求。v15 的 B、D 及实际预算不变。
+
+#### I15 原送审记录（以下为当时状态）
 
 [D14 公共收口](../../amd-execution-evidence/m7/M7-BD-hiddenpair-v14-postrun-review-closure-r1/closure.json)在 0046b4c68f11b8cacf2d60d99d58be4200922d95 上仅提交已审两文件，实际提交 918c6d6bf855fb9bfcc4254cc37d1002e238002a。D14 当时未查实时远端，收口另核 W14 与公共三端一致、0/0、clean。D14 已审图表覆盖 9 组输入、筛选、脚本及 552 条序列的 2550 个值，未作逐像素审查。分析工具时间精度修复与成本保留。710 对 test 事件闭合，累计 487。
 
 I15 代码基点 271732a39da3cde54111b37b555edb68221f2449，文档基点为上述收口。依公共 §11.14 保留 v14 完整 B 及隐藏注入接口，借鉴 Gated Attention 的位置与粒度，用融合后条件消息门替换旧 D。无 contrast，按 39038 私有初始化，三模式仅门计算不同。full 12 项，static_gate、headwise 各 Urban 四 H 和 PEMS08 共五项。22 fresh、零缓存、九组 44 波，原序预算 1700 epochs、681400 updates。validation 随原前向聚合每头历史可用位置矩，训练与 test 不采集。后审保持 §10.1，包括六城逐项和净变化贡献、两 PEMS 逐位置以及四 H 等权消融。
 
-[候选与日志](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-implementation-r1/REPORT.md)登记 13 项、执行 13 次、通过 13，失败、错误、跳过各 0。入口 37.021129 秒，unittest 34.681 秒。父进程和 71 个 Python 子进程保护成立。合成技术失败、来源漂移和凭证损坏均按预期阻断。357 项文本核摘要，92 项数值来源沿用冻结身份并核 stat。q1/T2 基于既有证据复用与差异评估接受；本轮未重新实测。当前代码与公共候选未收口，草案双提交为空、审核和执行位为 false。真实训练、validation、test、claim 各新增 0，不预记 509，不启动。等待 ChatGPT 实现审核。
+[候选与日志](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-implementation-r1/REPORT.md)登记 13 项、执行 13 次、通过 13，失败、错误、跳过各 0。入口 37.021129 秒，unittest 34.681 秒。父进程和 71 个 Python 子进程保护成立。合成技术失败、来源漂移和凭证损坏均按预期阻断。357 项文本核摘要，92 项数值来源沿用冻结身份并核 stat。q1/T2 基于既有证据复用与差异评估接受；本轮未重新实测。当时的代码与公共候选未收口，草案双提交为空、审核和执行位为 false。真实训练、validation、test、claim 各新增 0，不预记 509，不启动。等待 ChatGPT 实现审核。
 
 ### hiddenpair-v14 完成生产与 D14 后审（审核已接受）
 
