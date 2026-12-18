@@ -1,4 +1,5 @@
 """Complete-scope MSE/MAE tables. No winner/case selection."""
+from .bd_spec_v16 import SCOPE as V16_SCOPE
 from .bd_spec_v15 import SCOPE as V15_SCOPE
 from .bd_spec_v14 import SCOPE as V14_SCOPE
 from .bd_spec_v13 import SCOPE as V13_SCOPE
@@ -65,13 +66,13 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
     from .bd_spec_v9 import SCOPE as V9_SCOPE
     from .bd_spec_v10 import SCOPE as V10_SCOPE
     extra={}
-    if anchor is not None or config['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if anchor is not None or config['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         import os
         from .public_review_v10 import verify_process
         if not runtime_pin:raise PermissionError('supervisor runtime pin required')
         verify_process(folder,config,anchor,os.getpid(),runtime_pin=runtime_pin)
         extra['initial_admission_sha256']=anchor
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         from .grouped_execution import verify_group_seal
         verify_group_seal(config,folder)
     for task in config['tasks']:
@@ -83,7 +84,7 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
         if sha(folder/name/'last.pt')!=train['last_sha256'] or train['best_sha256']!=frozen[name]['best_sha256']:raise ValueError('training checkpoint identity')
         claim=read(folder/'claims'/(name+'.json'))
         freeze=folder/'frozen-best.json'
-        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
             from .grouped_execution import freeze_path
             freeze=freeze_path(config,folder,name)
             if claim.get('freeze_path')!=str(freeze.relative_to(folder)):raise ValueError('claim group identity')
@@ -123,11 +124,20 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
     csv_new(folder/'actual-training-costs.csv',costs,fields+['epochs','updates','worker_elapsed_seconds'])
     averages=[]
     for model in config['models']:
+        if config['scope'] == V16_SCOPE and model == config['model_revision']+'_shared_horizon':
+            continue
         rows=[r for r in standard if r['model']==model and r['domain']=='UrbanEV']
         if {r['H'] for r in rows}!={3,6,9,12}:raise ValueError('Urban four-H coverage')
         averages.append(dict(model=model,scale='train-standardized four-H equal weight',mse=sum(r['mse'] for r in rows)/4,mae=sum(r['mae'] for r in rows)/4))
     csv_new(folder/'urban-four-H-standardized.csv',averages,['model','scale','mse','mae'])
     write_new(folder/'source-ledger.json',ledger)
+    if config['scope'] == V16_SCOPE:
+        from .bd_spec_v16 import cached_rows
+        controls = cached_rows(config)
+        combined = dict(fresh=ledger, cached_controls=controls, **extra)
+        write_new(folder/'logical-results.json', combined)
+        if read(folder/'logical-results.json') != combined:
+            raise ValueError('v16 logical summary changed')
     if config['scope'] == V14_SCOPE:
         from .bd_spec_v14 import cached_rows
         controls = cached_rows(config)
@@ -137,12 +147,12 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
             raise ValueError('v14 logical summary changed')
     # All generated tables and ledger are closed before collecting identities.
     if verify_task_set(config,folder)!=frozen:raise ValueError('frozen set changed while writing summaries')
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):verify_group_seal(config,folder)
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):verify_group_seal(config,folder)
     for task in config['tasks']:
         name=task['id']
         if sha(folder/name/'best.pt')!=frozen[name]['best_sha256']:raise ValueError('best changed before seal')
         claim=read(folder/'claims'/(name+'.json'))
-        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE) else folder/'frozen-best.json'
+        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE) else folder/'frozen-best.json'
         if claim['task_id']!=name or claim['freeze_sha256']!=sha(freeze):raise ValueError('claim changed before seal')
         for phase in ('train','test'):
             for rel,expected in read(folder/'receipts'/(name+'-'+phase+'.json'))['files'].items():
@@ -168,7 +178,7 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
     development={}
     from .bd_spec import SCOPE as DEVELOPMENT_SCOPE, REVISION
     from .bd_spec_v3 import SCOPE as V3_SCOPE, REVISION as V3_REVISION
-    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         development=dict(model_revision=config['model_revision'],test_usage='development_feedback_not_blind',
                          prior_ch4_test_evaluations=config['previous_test_evaluations'],
                          cumulative_ch4_test_evaluations=config['previous_test_evaluations']+len(standard))

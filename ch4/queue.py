@@ -1,4 +1,5 @@
 """Fixed train-all -> freeze-all -> test-once -> seal queue. No AUTH creation."""
+from .bd_spec_v16 import SCOPE as V16_SCOPE
 from .bd_spec_v15 import SCOPE as V15_SCOPE
 from .bd_spec_v14 import SCOPE as V14_SCOPE
 from .bd_spec_v13 import SCOPE as V13_SCOPE
@@ -21,7 +22,7 @@ from .dependencies import verify_closure,execution_seeds,execution_assets
 from .runtime_io import read,write_new
 from .runtime_io import proc_start,bounded_shutdown,PROCESS_POLL_SECONDS
 from . import lifecycle
-from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,V4_AUTH_BOUND_BLOCKERS,V5_AUTH_BOUND_BLOCKERS,V6_AUTH_BOUND_BLOCKERS,V7_AUTH_BOUND_BLOCKERS,V8_AUTH_BOUND_BLOCKERS,V9_AUTH_BOUND_BLOCKERS,V10_AUTH_BOUND_BLOCKERS,V11_AUTH_BOUND_BLOCKERS,V12_AUTH_BOUND_BLOCKERS,V13_AUTH_BOUND_BLOCKERS,V14_AUTH_BOUND_BLOCKERS,V15_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
+from .resources import (AUTH_BOUND_BLOCKERS,V2_AUTH_BOUND_BLOCKERS,V3_AUTH_BOUND_BLOCKERS,V4_AUTH_BOUND_BLOCKERS,V5_AUTH_BOUND_BLOCKERS,V6_AUTH_BOUND_BLOCKERS,V7_AUTH_BOUND_BLOCKERS,V8_AUTH_BOUND_BLOCKERS,V9_AUTH_BOUND_BLOCKERS,V10_AUTH_BOUND_BLOCKERS,V11_AUTH_BOUND_BLOCKERS,V12_AUTH_BOUND_BLOCKERS,V13_AUTH_BOUND_BLOCKERS,V14_AUTH_BOUND_BLOCKERS,V15_AUTH_BOUND_BLOCKERS,V16_AUTH_BOUND_BLOCKERS,worker_environment,configure_threads,verify_gpu_allocation)
 
 ROOT=Path(__file__).resolve().parents[1]
 SCOPE='m7-v10-spatial-216-v1'
@@ -47,7 +48,7 @@ def verify_environment(reference):
 
 
 def admission(config,auth_path,online=True,*,folder=None,expected=None):
-    from .public_review_v10 import snapshot, check_paths, PACKAGE, PACKAGE_V11, PACKAGE_V12, PACKAGE_V13, PACKAGE_V14, PACKAGE_V15
+    from .public_review_v10 import snapshot, check_paths, PACKAGE, PACKAGE_V11, PACKAGE_V12, PACKAGE_V13, PACKAGE_V14, PACKAGE_V15, PACKAGE_V16
     c, config_sha, config_bytes = snapshot(config)
     a, auth_sha, _ = snapshot(auth_path)
     if expected is not None and expected != (config_sha, auth_sha):
@@ -61,16 +62,16 @@ def admission(config,auth_path,online=True,*,folder=None,expected=None):
     from .bd_spec_v8 import SCOPE as V8_SCOPE
     from .bd_spec_v9 import SCOPE as V9_SCOPE
     from .bd_spec_v10 import SCOPE as V10_SCOPE
-    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
-    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
+    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
+    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
         raise PermissionError('exact development authorization required')
-    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         check_paths(config,auth_path,folder or '',a)
         if folder and Path(folder).exists():
             raise FileExistsError('existing v10 attempt')
-    elif expected is not None or (folder is not None and Path(folder).resolve() in (PACKAGE/'run-v10-r1', PACKAGE_V11/'run-v11-r1', PACKAGE_V12/'run-v12-r1', PACKAGE_V13/'run-v13-r1', PACKAGE_V14/'run-v14-r1', PACKAGE_V15/'run-v15-r1')):
+    elif expected is not None or (folder is not None and Path(folder).resolve() in (PACKAGE/'run-v10-r1', PACKAGE_V11/'run-v11-r1', PACKAGE_V12/'run-v12-r1', PACKAGE_V13/'run-v13-r1', PACKAGE_V14/'run-v14-r1', PACKAGE_V15/'run-v15-r1', PACKAGE_V16/'run-v16-r1')):
         raise PermissionError('launch scope changed')
-    allowed_blockers=(V15_AUTH_BOUND_BLOCKERS if c['scope']==V15_SCOPE else V14_AUTH_BOUND_BLOCKERS if c['scope']==V14_SCOPE else V13_AUTH_BOUND_BLOCKERS if c['scope']==V13_SCOPE else V12_AUTH_BOUND_BLOCKERS if c['scope']==V12_SCOPE else V11_AUTH_BOUND_BLOCKERS if c["scope"] == V11_SCOPE else V10_AUTH_BOUND_BLOCKERS if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE) else V9_AUTH_BOUND_BLOCKERS if c['scope']==V9_SCOPE else V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
+    allowed_blockers=(V16_AUTH_BOUND_BLOCKERS if c['scope']==V16_SCOPE else V15_AUTH_BOUND_BLOCKERS if c['scope']==V15_SCOPE else V14_AUTH_BOUND_BLOCKERS if c['scope']==V14_SCOPE else V13_AUTH_BOUND_BLOCKERS if c['scope']==V13_SCOPE else V12_AUTH_BOUND_BLOCKERS if c['scope']==V12_SCOPE else V11_AUTH_BOUND_BLOCKERS if c["scope"] == V11_SCOPE else V10_AUTH_BOUND_BLOCKERS if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE) else V9_AUTH_BOUND_BLOCKERS if c['scope']==V9_SCOPE else V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
                       V2_AUTH_BOUND_BLOCKERS if c['scope']==DEVELOPMENT_SCOPE else AUTH_BOUND_BLOCKERS)
     if set(c['preparation_blockers'])-set(allowed_blockers) or not c.get('resource_frozen'):raise PermissionError('unclosed engineering/resource admission')
     # The exact post-review AUTH and clean actual commit below discharge these
@@ -81,7 +82,7 @@ def admission(config,auth_path,online=True,*,folder=None,expected=None):
         meta_path=Path(task['data_path'])/'metadata.json';meta=read(meta_path)
         if sha(meta_path)!=task['metadata_sha256']:raise PermissionError('task metadata binding')
         if (task['N'],task['C'],task['node_order'],task['features'],task['endpoints'])!=(meta['nodes'],len(meta['features']),meta['node_order'],meta['features'],meta['endpoints']):raise ValueError('task data schema')
-    approved_config_sha=config_sha if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE) else sha(config)
+    approved_config_sha=config_sha if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE) else sha(config)
     if a['config_sha256']!=approved_config_sha or a['task_ids']!=[t['id'] for t in c['tasks']]:raise PermissionError('config/tasks binding')
     head=git('rev-parse','HEAD')
     if head!=a['commit'] or git('status','--porcelain'):raise PermissionError('clean reviewed worktree required')
@@ -101,11 +102,11 @@ def admission(config,auth_path,online=True,*,folder=None,expected=None):
     if os.environ.get('CUDA_VISIBLE_DEVICES')!=a['resource_plan']['visible_devices']:raise PermissionError('legal GPU binding')
     ordered=[i for wave in a['resource_plan']['waves'] for i in wave]
     if ordered!=a['task_ids']:raise PermissionError('predeclared order/coverage')
-    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         from .public_review_v10 import initial_review
         if not online:raise PermissionError('v10 initial admission requires online Git')
         tracking_ref=git('rev-parse','--symbolic-full-name','@{u}')
-        required_branch = 'M7-v10-BD-v15' if c['scope'] == V15_SCOPE else 'M7-v10-BD-v14' if c['scope'] == V14_SCOPE else 'M7-v10-BD-v13' if c['scope'] == V13_SCOPE else 'M7-v10-BD-v12' if c['scope'] == V12_SCOPE else 'M7-v10-BD-v11' if c['scope'] == V11_SCOPE else 'M7-v10-BD-v10'
+        required_branch = 'M7-v10-BD-v16' if c['scope'] == V16_SCOPE else 'M7-v10-BD-v15' if c['scope'] == V15_SCOPE else 'M7-v10-BD-v14' if c['scope'] == V14_SCOPE else 'M7-v10-BD-v13' if c['scope'] == V13_SCOPE else 'M7-v10-BD-v12' if c['scope'] == V12_SCOPE else 'M7-v10-BD-v11' if c['scope'] == V11_SCOPE else 'M7-v10-BD-v10'
         if branch!=required_branch or tracking_ref!='refs/remotes/origin/'+branch:
             raise PermissionError('v10 code branch or upstream mismatch')
         code=dict(branch=branch,head=head,tracking_ref=tracking_ref,tracking=tracking,origin=remote)
@@ -136,7 +137,7 @@ def claim_test(folder,task_id):
     from .bd_spec_v9 import SCOPE as V9_SCOPE
     from .bd_spec_v10 import SCOPE as V10_SCOPE
     path=folder/'frozen-best.json';extra={}
-    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         from .grouped_execution import freeze_path
         path=freeze_path(c,folder,task_id);extra['freeze_path']=str(path.relative_to(folder))
     frozen=read(path)
@@ -180,7 +181,7 @@ def _worker(folder,name,phase,anchor=None):
     if owner['runtime_sha256']!=sha(folder/'runtime.json') or runtime['config_sha256']!=sha(folder/'config.json'):raise PermissionError('runtime changed')
     from .bd_spec_v10 import SCOPE as V10_SCOPE
     extra={}
-    if anchor is not None or c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if anchor is not None or c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         from .public_review_v10 import verify_process
         credential=verify_process(folder,c,anchor,os.getppid())
         extra['initial_admission_sha256']=anchor
@@ -212,7 +213,7 @@ def supervise(config,auth,folder,expected=None):
     folder=Path(folder)
     c,a=admission(config,auth,folder=folder,expected=expected)
     anchor=None
-    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
         check_paths(config,auth,folder,a)
         if expected is None:
             raise PermissionError('v10 launch input hashes required')
@@ -222,7 +223,7 @@ def supervise(config,auth,folder,expected=None):
         folder.mkdir(parents=True,exist_ok=False)
         extra={}
         from .bd_spec_v10 import SCOPE as V10_SCOPE
-        if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+        if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
             receipt=a['_public_receipt']
             with (folder/'config.json').open('xb') as stream:
                 stream.write(a['_config_bytes']);stream.flush();os.fsync(stream.fileno())
@@ -266,7 +267,7 @@ def supervise(config,auth,folder,expected=None):
             from .bd_spec_v8 import SCOPE as V8_SCOPE
             from .bd_spec_v9 import SCOPE as V9_SCOPE
             from .bd_spec_v10 import SCOPE as V10_SCOPE
-            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE):
+            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE):
                 from .grouped_execution import stages
                 execution=stages(c,folder,freeze_best)
             else:
