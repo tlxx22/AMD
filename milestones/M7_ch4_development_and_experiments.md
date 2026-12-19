@@ -2,9 +2,30 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 及公共文档增量已获 ChatGPT 接受，v15 未最终采用。当前候选为 §11.15 nullread-v16，I16 实现及受限 CPU 验收完成，待 ChatGPT 审核，尚未正式授权或运行。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 及公共文档增量已获 ChatGPT 接受，v15 未最终采用。§11.15 nullread-v16 已通过 I16 审核，完成 C16 双提交、正式授权和生产。D16 本地技术核账通过，累计 527 次开发 test。用户认为 UrbanEV 和 CHARGED 退化严重。D16 及公共增量待 ChatGPT 审核，v16 未最终采用。
 
-### nullread-v16 读出实现（I16 待 ChatGPT 审核）
+### nullread-v16 生产完成与 D16 诊断（待 ChatGPT 审核）
+
+I16 实现与受限验收已获 ChatGPT 接受。[C16 收口](../../amd-execution-evidence/m7/M7-BD-nullread-v16-closure-r1/closure.json)绑定代码 `80248f109870475434b171e54d0d79d11ce2e943` 与公共文档 `ad064398894d383de2703166c9ca84f5c8339d53`。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-nullread-v16-implementation-r1/AUTH.json) SHA-256 为 `f3341a990531f6210289eed39b0bfa869246dd7e896f39cc883224f9c4fc033e`，[初始联网准入](../../amd-execution-evidence/m7/M7-BD-nullread-v16-implementation-r1/run-v16-r1/initial-admission.json) SHA-256 为 `8cb0dd4a6c66a913ddba8448582718762750af34fcbcd1173109e8299178b064`。准备计划保留原授权位和历史来源。
+
+[D16 本地核账](../../amd-execution-evidence/m7/M7-BD-nullread-v16-postrun-diagnosis-r1/REPORT.md)通过。18 fresh 与 10 缓存共 28 格，九组 36 波，18 个冻结 best、18 个 claim、36 份成功收据。1210 对 test 事件覆盖 20043 个窗口访问、37074212 个有效监督元素，含重叠和跨模式重复。无额外访问，509＋18＝527。9 项达 cap，9 项正常早停，生产技术失败 0。426 个封存文本重核，240 个数值文件复用生产摘要并核 stat。当前后审未重新确认实时 origin。
+
+|模式|epochs|updates|训练 worker 秒|
+|---|---:|---:|---:|
+|full|822|360173|48381.802916497|
+|no_null|385|153880|17952.696038998|
+|shared_horizon|198|132462|8537.469383792|
+|合计|1405|646515|74871.968339287|
+
+训练 worker 时间含验证，训练和 test 生命周期分别为 74942.176416 秒和 150.795560 秒，可见跨度 75099.094477 秒，计时重叠，GPU 时间未独立测量。OneCycle 沿原计划，1320 次裁剪前全模型范数超过 5。缓存与 D16 新增训练、validation、test、claim 均为 0。
+
+**完整模型**　以下按 MAE / MSE。Urban 四 H 相对 v15 的 test 均双退，等权 +11.0463% / +5.3300%，固定 18 池第 2 / 1。H9 的 MAE 增幅最大，四项 MAE 均落后独立时间。CHARGED 六城 MAE 全退，等权 +18.6738% / −2.4669%，第 9 / 2。LOA 对 MAE 净增量贡献最大，验证双优于 v15 而 test MAE 增 49.75%。AMS 仍双输时间，JHB 的 MSE 已优于时间，SPO 的 MSE 改善抵消 MEL 的部分代价，SZH 仍双第一。PEMS04 和 PEMS08 分别为 −3.3789% / −5.4865% 和 −3.6925% / −5.3676%，第 3 / 3 与 4 / 3。相对 v14、v15 两域验证和 test 全位置双改善。对 v11，PEMS04 近段赢、远段输，PEMS08 验证整体双优但 test 整体双退，末三位置 MAE 更低。
+
+**读出与控制**　1405 轮共 10150 条位置观测通过计数、正式指标和 effective 误差分解核对。同权重验证中，Urban 四项正式点的读出均降双误差，AMS 均升，JHB、MEL、SPO 升 MAE 降 MSE。PEMS08 正式点平均 gain 约 1.004，effective RMS 约 0.268，接近中性的均值仍可伴随较大修正。test 无 Ybase，不据此归因共同训练或分支梯度。独立训练 no_null 的 Urban 等权 test 仅改善 0.0352% / 0.1837%，PEMS08 整体略好但末端反向。shared_horizon 在 PEMS08 的 test 全点双退，验证保留局部反例。单 seed 开发反馈，结果待 ChatGPT 审核，用户判断效果，不自动采用或进入下一版本。
+
+本轮已在公共 §10.1 第 9 项落实 C16 留待实质更新的论文访问受限协作要求，其他方法论保持。
+
+#### I16 原送审记录（以下为当时状态）
 
 ChatGPT 已接受 D15 技术核账、结果、控制反例、门统计、共同瓶颈、图表数值映射及公共文档增量。图表核验不等同于逐像素审核。[收口回执](../../amd-execution-evidence/m7/M7-BD-messagegate-v15-postrun-review-closure-r1/closure.json)记录从 30cb3235d8dbdd115eec049453b4091d999e22ff 精确提交并推送两份已审文档至 7eef8f3fde760f82565e942beda4c785381f592b。D15 当时离线，收口时 W15、Wd 已分别联网核对。1055 次裁剪前全模型范数超过 5。D15 两次工具失败及修复保留，离线 68.58066990971565 秒含失败 11.223492324352264 秒。门趋近 0.5 只说明门未将消息通路置零，未观测实际 m、O 输出及其预测贡献的非零大小，也不表示两端饱和。
 
