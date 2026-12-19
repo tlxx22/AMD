@@ -2,9 +2,23 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 及公共文档增量已获 ChatGPT 接受，v15 未最终采用。§11.15 nullread-v16 已通过 I16 审核，完成 C16 双提交、正式授权和生产。D16 本地技术核账通过，累计 527 次开发 test。用户认为 UrbanEV 和 CHARGED 退化严重。D16 及公共增量待 ChatGPT 审核，v16 未最终采用。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 及公共文档增量已获 ChatGPT 接受，v15 未最终采用。§11.15 nullread-v16 已通过 I16 审核，完成 C16 双提交、正式授权和生产。D16 本地技术核账通过，累计 527 次开发 test。用户认为 UrbanEV 和 CHARGED 退化严重。D16 及公共增量已获 ChatGPT 接受并精确收口，v16 未最终采用。ChatGPT 已接受 §11.16 innerpair-v17 实现、受限 CPU 合成验收、缓存准入、执行准备及首次送审的公共文档增量。按用户要求细化的 §10.1 第 9 项及相关文档引用待定向复审。尚无正式 AUTH 或真实负载。
 
-### nullread-v16 生产完成与 D16 诊断（待 ChatGPT 审核）
+### innerpair-v17 实现已获接受，方法论与引用增量待复审
+
+[D16 收口](../../amd-execution-evidence/m7/M7-BD-nullread-v16-postrun-review-closure-r1/closure.json)将公共提交 `ad064398894d383de2703166c9ca84f5c8339d53` 推进至 `db04c15eba449180785fa0a517481371f6405a66`，只提交原两份已审字节。D16 审核接受。Urban 四项在所有完成轮的同权重验证中都因读出降低双误差，跨版仍退化，无法推断直接关闭即可恢复。D16 的 final-verification.json 中 method=33 源于局部变量在方法论断言后被模型池循环复用。以 method-check.json、method.diff 及逆向字节核验为据，原包未改。
+
+以 W16 `80248f109870475434b171e54d0d79d11ce2e943` 为工程父提交，按公共 §11.16 实施。v14 B/D 读取 FFN1 后目标 h，分别在 V 前、V 后 FFN2 前、块后注入。保持 H0，沿统一预测路径输出。历史 v14 从完整块后读取，区别于 late_injection。原 validation 同前向按历史槽统计隐藏量级和内积，不能据此判预测贡献或梯度冲突。
+
+12 full、5 post_filter、5 late_injection 和五个缓存，共 27 格。九组 44 波，1700 epochs、681400 updates 上限。累计开发 test 仍 527，未来 22 次新访问全部完成并核账后方可记 549。按原合同独立训练及选轮，CHARGED 和 PEMS04 只做 full。
+
+[I17 实现与受限 CPU 验收](../../amd-execution-evidence/m7/M7-BD-innerpair-v17-implementation-r1/REPORT.md)首轮 14 个登记 ID 各执行一次，失败、错误、跳过均 0。入口 41.408603 秒含 unittest 38.171 秒，40 份受测输入与快照一致，71 个 Python 子进程继承保护。三种插点完成非零前向、具名 VJP 和合成优化核验。EV、PEMS 各四步 v14 reference exact 通过。原 v14 producer `271732a39da3cde54111b37b555edb68221f2449` 的五项引用已核，不新增派发、评价、claim 或成本。资源结论为“基于既有证据复用与差异评估接受；本轮未重新实测。”未测 v17 GPU 峰值、速度或恢复。首次送审时仅有实现候选和 AUTH 草案。ChatGPT 已接受 I17 工程与原公共文档增量。本次仅更新方法论、审核状态及相关引用，修后字节待复审。无正式授权、生产 attempt 或新评价，效果未验证，M7 继续。
+
+**改造程度**　I17 直接复用 v14 的 B/D 核心机制，重组读取点、注入点和响应后续经过的时间算子，属于接口与架构组织重组，新增可训练参数为 0。预期价值是让空间响应参与后续时间特征处理，实际收益与代价待正式实验检验。块内时空交错已有先例。
+
+**方法论增量**　E17M-r1 按用户要求仅替换公共 §10.1 第 9 项正文。后续由 ChatGPT 在构思阶段广泛筛读多领域文献和关键代码，比较模块机制、架构组织与融合路径，形成方案后再补查直接来源以外的相近工作。汇报时区分复用与改造程度、预期优势与已验证收益，说明代价及实际阅读范围。本次未新增检索，I17 原四篇相近工作对照范围保持。原验收和缓存证据继续有效。[E17M-r1 文档与引用增量](../../amd-execution-evidence/m7/M7-BD-innerpair-v17-methodology-update-r1/REPORT.md)已获 ChatGPT 定向复审接受。本轮将方案设计当轮的回复要求独立列入公共 §10.2。仅当 ChatGPT 提出新的空间模块或架构方案时，在常规回复之外分别增设“相对来源论文的改造说明”和“相近工作对照”两个部分。日常审核和 Codex 回执不套用这一结构。[E17M-r2 新增字节及引用](../../amd-execution-evidence/m7/M7-BD-innerpair-v17-methodology-update-r2/REPORT.md)待 ChatGPT 定向复审，原计划和生产目录不变。
+
+### nullread-v16 生产完成与 D16 诊断（已获 ChatGPT 接受）
 
 I16 实现与受限验收已获 ChatGPT 接受。[C16 收口](../../amd-execution-evidence/m7/M7-BD-nullread-v16-closure-r1/closure.json)绑定代码 `80248f109870475434b171e54d0d79d11ce2e943` 与公共文档 `ad064398894d383de2703166c9ca84f5c8339d53`。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-nullread-v16-implementation-r1/AUTH.json) SHA-256 为 `f3341a990531f6210289eed39b0bfa869246dd7e896f39cc883224f9c4fc033e`，[初始联网准入](../../amd-execution-evidence/m7/M7-BD-nullread-v16-implementation-r1/run-v16-r1/initial-admission.json) SHA-256 为 `8cb0dd4a6c66a913ddba8448582718762750af34fcbcd1173109e8299178b064`。准备计划保留原授权位和历史来源。
 
@@ -21,7 +35,7 @@ I16 实现与受限验收已获 ChatGPT 接受。[C16 收口](../../amd-executio
 
 **完整模型**　以下按 MAE / MSE。Urban 四 H 相对 v15 的 test 均双退，等权 +11.0463% / +5.3300%，固定 18 池第 2 / 1。H9 的 MAE 增幅最大，四项 MAE 均落后独立时间。CHARGED 六城 MAE 全退，等权 +18.6738% / −2.4669%，第 9 / 2。LOA 对 MAE 净增量贡献最大，验证双优于 v15 而 test MAE 增 49.75%。AMS 仍双输时间，JHB 的 MSE 已优于时间，SPO 的 MSE 改善抵消 MEL 的部分代价，SZH 仍双第一。PEMS04 和 PEMS08 分别为 −3.3789% / −5.4865% 和 −3.6925% / −5.3676%，第 3 / 3 与 4 / 3。相对 v14、v15 两域验证和 test 全位置双改善。对 v11，PEMS04 近段赢、远段输，PEMS08 验证整体双优但 test 整体双退，末三位置 MAE 更低。
 
-**读出与控制**　1405 轮共 10150 条位置观测通过计数、正式指标和 effective 误差分解核对。同权重验证中，Urban 四项正式点的读出均降双误差，AMS 均升，JHB、MEL、SPO 升 MAE 降 MSE。PEMS08 正式点平均 gain 约 1.004，effective RMS 约 0.268，接近中性的均值仍可伴随较大修正。test 无 Ybase，不据此归因共同训练或分支梯度。独立训练 no_null 的 Urban 等权 test 仅改善 0.0352% / 0.1837%，PEMS08 整体略好但末端反向。shared_horizon 在 PEMS08 的 test 全点双退，验证保留局部反例。单 seed 开发反馈，结果待 ChatGPT 审核，用户判断效果，不自动采用或进入下一版本。
+**读出与控制**　1405 轮共 10150 条位置观测通过计数、正式指标和 effective 误差分解核对。同权重验证中，Urban 四项正式点的读出均降双误差，AMS 均升，JHB、MEL、SPO 升 MAE 降 MSE。PEMS08 正式点平均 gain 约 1.004，effective RMS 约 0.268，接近中性的均值仍可伴随较大修正。test 无 Ybase，不据此归因共同训练或分支梯度。独立训练 no_null 的 Urban 等权 test 仅改善 0.0352% / 0.1837%，PEMS08 整体略好但末端反向。shared_horizon 在 PEMS08 的 test 全点双退，验证保留局部反例。单 seed 开发反馈。D16 送审时等待 ChatGPT 审核，用户判断效果，审核接受不等于最终采用。
 
 本轮已在公共 §10.1 第 9 项落实 C16 留待实质更新的论文访问受限协作要求，其他方法论保持。
 
