@@ -37,7 +37,13 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
-    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16
+    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17
+    if name in bd_spec_v17.ALL_MODELS:
+        from .model_v17 import Chapter4InnerPairModel
+        bd_spec_v17.validate_task(task)
+        return Chapter4InnerPairModel(task['C'], task['P'], task['N'], domain=task['domain'],
+            state_profile=task['state_profile'], features=task['features'], target_idx=task['target_idx'],
+            seed=task['seed'], mode=bd_spec_v17.ablation(name) or 'full')
     if name in bd_spec_v16.ALL_MODELS:
         from .model_v16 import Chapter4NullReadModel
         bd_spec_v16.validate_task(task)
@@ -235,8 +241,10 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7
     from .bd_spec_v10 import ALL_MODELS as V10_MODELS, validate_task as validate_v10
-    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16
-    if task['model'] in bd_spec_v16.ALL_MODELS:
+    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17
+    if task['model'] in bd_spec_v17.ALL_MODELS:
+        bd_spec_v17.validate_task(task, meta)
+    elif task['model'] in bd_spec_v16.ALL_MODELS:
         bd_spec_v16.validate_task(task, meta)
     elif task['model'] in bd_spec_v15.ALL_MODELS:
         bd_spec_v15.validate_task(task, meta)
@@ -300,7 +308,11 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
             valid_count+=count
             for k in loss_sums:loss_sums[k]+=parts[k]*count
             lr_trace.append(lr);beta_trace.append(beta)
-        if task['model'] in bd_spec_v16.ALL_MODELS:
+        if task['model'] in bd_spec_v17.ALL_MODELS:
+            from .model_v17 import observed_validation
+            metrics = observed_validation(evaluate, model, validation, task, arrays, device,
+                                          access, stop, epoch, binding)
+        elif task['model'] in bd_spec_v16.ALL_MODELS:
             from .model_v16 import observed_validation
             metrics = observed_validation(evaluate, model, validation, task, arrays, device,
                                           access, stop, epoch, binding)
