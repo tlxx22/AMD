@@ -8,6 +8,7 @@ from .imports import sha
 
 AUTH_BOUND_BLOCKERS=['q1/T2 wiring engineering review pending', 'exact Git closure and actual AUTH pending']
 V2_AUTH_BOUND_BLOCKERS=['BD histstate v2 implementation review pending', 'exact Git closure and actual AUTH pending']
+V18_AUTH_BOUND_BLOCKERS=['BD routedcenter v18 implementation review pending', 'exact Git closure and actual AUTH pending']
 V17_AUTH_BOUND_BLOCKERS=['BD innerpair v17 implementation review pending', 'exact Git closure and actual AUTH pending']
 V16_AUTH_BOUND_BLOCKERS=['BD nullread v16 implementation review pending', 'exact Git closure and actual AUTH pending']
 V15_AUTH_BOUND_BLOCKERS=['BD messagegate v15 implementation review pending', 'exact Git closure and actual AUTH pending']
