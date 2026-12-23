@@ -2,11 +2,11 @@
 
 ## 当前进度
 
-M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 及公共文档增量已获 ChatGPT 接受，v15 未最终采用。§11.15 nullread-v16 已通过 I16 审核，完成 C16 双提交、正式授权和生产。D16 本地技术核账通过，累计 527 次开发 test。用户认为 UrbanEV 和 CHARGED 退化严重。D16 及公共增量已获 ChatGPT 接受并精确收口，v16 未最终采用。ChatGPT 已接受 §11.16 innerpair-v17 实现、受限 CPU 合成验收、缓存准入、执行准备及首次送审的公共文档增量。E17M-r1、r2 均已获 ChatGPT 复审接受。C17 已完成双提交收口与正式授权，v17 已完成生产。D17 核账确认累计 549 次开发 test。ChatGPT 已接受 D17、D17R，公共文档已收口。ChatGPT 已接受 routedcenter-v18 工程实现、整模块删除接口、最终受限 CPU 验收和资源差异评估。ChatGPT 已接受 E18M 方法论与引用增量。C18 双提交、正式授权及 v18 生产已完成。ChatGPT 已接受 D18 技术核账、独立复算和公共候选，文档收口完成。累计开发 test 571 次。basisview-v19 工程及 E19M-r1 已获 ChatGPT 接受，本轮作者立场增量与引用待定向复审，尚未收口、正式授权或生产。M7 继续，v18 未最终采用，未进入 M8。
+M7 继续，未 Closed，未进入 M8。D11 诊断、S11 冻结取证、v12 实现和受限 CPU 入口修复均已获 ChatGPT 接受。scaleread-v12 已完成生产与技术核账，累计 453 次开发 test。单 seed，非独立盲测。D12 技术、结果、边界及两份文档已获 ChatGPT 接受，v12 未最终采用。forecasttransport-v13 已获工程审核、完成生产，D13 本地技术核账确认累计 475 次开发 test。用户认为已有好转，各数据集仍需提升。UrbanEV 尽量保持最优或次优、CHARGED 与 PEMS 具有竞争力是判断参考，不设硬门槛。D13 及两文档增量已获 ChatGPT 接受，v13 未最终采用。hiddenpair-v14 的 I14 工程审核、双提交收口、正式授权及生产均已完成。D14 的技术、标量、分析、图表映射及公共文档增量已获 ChatGPT 接受，累计 487 次开发 test。用户认为 v14 的 CHARGED 表现仍一般，v14 未最终采用。§11.14 messagegate-v15 的 I15 工程审核、C15 双提交收口、正式授权与生产已完成。D15 本地技术核账通过，累计 509 次开发 test。用户认为 PEMS 效果仍不好。D15 及公共文档增量已获 ChatGPT 接受，v15 未最终采用。§11.15 nullread-v16 已通过 I16 审核，完成 C16 双提交、正式授权和生产。D16 本地技术核账通过，累计 527 次开发 test。用户认为 UrbanEV 和 CHARGED 退化严重。D16 及公共增量已获 ChatGPT 接受并精确收口，v16 未最终采用。ChatGPT 已接受 §11.16 innerpair-v17 实现、受限 CPU 合成验收、缓存准入、执行准备及首次送审的公共文档增量。E17M-r1、r2 均已获 ChatGPT 复审接受。C17 已完成双提交收口与正式授权，v17 已完成生产。D17 核账确认累计 549 次开发 test。ChatGPT 已接受 D17、D17R，公共文档已收口。ChatGPT 已接受 routedcenter-v18 工程实现、整模块删除接口、最终受限 CPU 验收和资源差异评估。ChatGPT 已接受 E18M 方法论与引用增量。C18 双提交、正式授权及 v18 生产已完成。ChatGPT 已接受 D18 技术核账、独立复算和公共候选，文档收口完成。累计开发 test 571 次。ChatGPT 已接受 I19 工程。E19M-r1、r2 均已获 ChatGPT 接受。C19 已完成双提交及正式授权，basisview-v19 已完成生产。D19 核实新增 22 次开发 test，累计 593 次，研究证据和公共候选待 ChatGPT 审核。用户认为各域效果仍需改善。M7 继续，v18、v19 均未最终采用，未进入 M8。
 
-### basisview-v19 工程及 E19M-r1 已审，作者立场增量待定向复审
+### basisview-v19 生产完成，D19 待审
 
-ChatGPT 已接受 I19 实现、整模块删除接口、entry-02 最终受限 CPU 验收、执行计划、资源差异评估及首次送审的公共候选。ChatGPT 已接受 E19M-r1，方案设计当轮新增独立的“论文式相关工作介绍与本版模块引出”。相近工作按核心解决思路比较，实质重合时须列明重合与剩余差异，重新考虑实际改造并说明依据。用户进一步明确，论文式介绍采用论文作者的论证立场，突出有依据的来源局限、实际改造、设计优势和创新贡献。本轮新增字节及引用待定向复审。累计开发 test 571 次，v19 效果未知，M7 继续。
+ChatGPT 已接受 I19 实现、整模块删除接口、entry-02 最终受限 CPU 验收、执行计划、资源差异评估及首次送审的公共候选。ChatGPT 已接受 E19M-r1，方案设计当轮新增独立的“论文式相关工作介绍与本版模块引出”。相近工作按核心解决思路比较，实质重合时须列明重合与剩余差异，重新考虑实际改造并说明依据。用户进一步明确，论文式介绍采用论文作者的论证立场，突出有依据的来源局限、实际改造、设计优势和创新贡献。E19M-r2 的上述增量和引用已获 ChatGPT 定向复审接受，当时累计开发 test 571 次。
 
 ChatGPT 已接受 D18 技术核账、独立指标复算和公共候选。[D18 公共收口](../../amd-execution-evidence/m7/M7-BD-routedcenter-v18-postrun-review-closure-r1/closure.json)仅提交已审两文档，thesis-docs 从 b5ace499c455dd1b3477ac5a5f0b53b48efb60f3 到 f566d5668de2c658844693884268e246dbb62ea7，正常推送。收口时该分支与 W18 的 HEAD、tracking、实时 origin 分别一致，均 0/0、clean。W18 仍为 288950ea30839c3270ac5455a319559241ab5321。D18 的 TRAINING.md 开头统写 patience 20，按原计划和 22 份 resolved 核实为 EV 20、PEMS 40，实际执行正确。保留封存原文。
 
@@ -14,7 +14,11 @@ v18 的 Urban 四 H 宏与 PEMS08 整体 test 中，两项整模块删除均优�
 
 [合成验收](../../amd-execution-evidence/m7/M7-BD-basisview-v19-implementation-r1/cpu-results.json)两轮各执行 18 项。entry-01 用时 44.672948 秒，I19-04/05 在无效位置的输入求导起点不一致，出现 8 个子测试失败。统一在净化前比较输入梯度并加强边界断言，生产公式和容差不变。entry-02 用时 42.652352 秒，最终同一组 47 项输入与快照核对，18/18 通过，无失败、错误或跳过。两轮共 36 次，入口累计 87.325300 秒，保留两轮证据。资源基于既有证据复用与差异评估接受；本轮未重新实测。
 
-计划 12 full、5 no_B、5 no_D，九组 44 波，上限 1700 epochs、681400 updates。当前新增真实训练、validation、test、claim 和 GPU 查询均为 0，累计开发 test 571 次。只有真实新增 22 次 test 且访问审计通过才可记 593。代码与公共增量未提交，草案未授权，无真实 attempt。M7 继续，效果未知，未最终采用，未进入 M8。
+计划 12 full、5 no_B、5 no_D，九组 44 波，上限 1700 epochs、681400 updates。I19 实现送审时仅有未授权草案，未执行真实负载。
+
+[C19 收口](../../amd-execution-evidence/m7/M7-BD-basisview-v19-review-closure-r1/closure.json)绑定代码 9f786ad4e90439e93f3f402a7ae0333ed0cb769a 与公共文档 f51f68921d7701b8d22c28ea7b641fc407883de5。[正式 AUTH](../../amd-execution-evidence/m7/M7-BD-basisview-v19-implementation-r1/AUTH.json)与初始准入、实际提交及原计划匹配。22 项 fresh、零缓存，九组 44 波完成，4 项按 cap、18 项按 patience 结束。累计 1283 epochs、510156 updates，训练 worker elapsed 62668.428362 秒，含验证等开销。训练／测试生命周期合计分别为 62756.254666／162.145073 秒，首末 worker 跨度 62925.221681 秒，未独立测量 GPU 时间。22 个 best、22 个 claim、44 份成功收据及 1264 对 test 批次事件闭合，登记范围内未见生产技术失败或额外访问，累计开发评价 571＋22＝593，development_feedback_not_blind。
+
+[D19 研究证据](../../amd-execution-evidence/m7/M7-BD-basisview-v19-postrun-diagnosis-r1/REPORT.md)待 ChatGPT 审核。按标准化 MAE/MSE，Urban 四 H 等权、CHARGED 六城等权、PEMS04、PEMS08 的固定 18 池 test 名次依次为 1/2、7/3、7/6、8/8。相对 v18，Urban 与 PEMS08 双退，PEMS04 双改善，六城 MAE 降而 MSE 升。删除 B 或 D 后 Urban 宏与 PEMS08 整体 test 双指标均升高，但 H9、H12 删除 D 后 validation 和 test 均双改善。独立重训差额仅反映配置净效应。模式熵、分支幅值和节点误差集中仅作 validation 描述，不能外推 test 节点成因。生产数值文件复用封存摘要和 stat，未重读内容。离线审计无新增评价。M7 继续，v19 未最终采用，未进入 M8。
 
 ### routedcenter-v18 生产完成，D18 已审
 
