@@ -37,7 +37,13 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
-    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17, bd_spec_v18, bd_spec_v19
+    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17, bd_spec_v18, bd_spec_v19, bd_spec_three
+    if name in bd_spec_three.ALL_MODELS:
+        from .model_three import ThreePaths
+        bd_spec_three.validate_task(task)
+        return ThreePaths(task['C'], task['P'], task['N'], domain=task['domain'],
+            state_profile=task['state_profile'], features=task['features'], target_idx=task['target_idx'],
+            seed=task['seed'], route=bd_spec_three.IDENTITY[name][0], mode=bd_spec_three.IDENTITY[name][1])
     if name in bd_spec_v19.ALL_MODELS:
         from .model_v19 import Chapter4BasisViewModel
         bd_spec_v19.validate_task(task)
@@ -255,8 +261,10 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v6 import MODELS as V6_MODELS, validate_task as validate_v6
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS, validate_task as validate_v7
     from .bd_spec_v10 import ALL_MODELS as V10_MODELS, validate_task as validate_v10
-    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17, bd_spec_v18, bd_spec_v19
-    if task['model'] in bd_spec_v19.ALL_MODELS:
+    from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17, bd_spec_v18, bd_spec_v19, bd_spec_three
+    if task['model'] in bd_spec_three.ALL_MODELS:
+        bd_spec_three.validate_task(task, meta)
+    elif task['model'] in bd_spec_v19.ALL_MODELS:
         bd_spec_v19.validate_task(task, meta)
     elif task['model'] in bd_spec_v18.ALL_MODELS:
         bd_spec_v18.validate_task(task, meta)
@@ -326,7 +334,11 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
             valid_count+=count
             for k in loss_sums:loss_sums[k]+=parts[k]*count
             lr_trace.append(lr);beta_trace.append(beta)
-        if task['model'] in bd_spec_v19.ALL_MODELS:
+        if task['model'] in bd_spec_three.ALL_MODELS:
+            from .model_three import observed_validation
+            metrics = observed_validation(evaluate, model, validation, task, arrays, device,
+                                          access, stop, epoch, binding)
+        elif task['model'] in bd_spec_v19.ALL_MODELS:
             from .model_v19 import observed_validation
             metrics = observed_validation(evaluate, model, validation, task, arrays, device,
                                           access, stop, epoch, binding)
@@ -350,7 +362,10 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
             metrics=evaluate(model,validation,task,arrays,device,access,stop,'validation')
         state['epoch']=epoch
         improved,early=update_best(state,metrics['formal_train_standardized']['mse'],epoch,cfg['patience'])
-        if task['model'] in bd_spec_v19.ALL_MODELS:
+        if task['model'] in bd_spec_three.ALL_MODELS:
+            from .model_three import keep_best_nodes
+            keep_best_nodes(metrics, improved)
+        elif task['model'] in bd_spec_v19.ALL_MODELS:
             from .model_v19 import keep_best_nodes
             keep_best_nodes(metrics, improved)
         elif task['model'] in bd_spec_v18.ALL_MODELS:

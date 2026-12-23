@@ -1,4 +1,5 @@
 """Approved dataset-level protocol, including the latest 20/40 patience amendment."""
+from .bd_spec_three import SCOPE as BATCH_SCOPE
 from .bd_spec_v19 import SCOPE as V19_SCOPE
 from .bd_spec_v18 import SCOPE as V18_SCOPE
 from .bd_spec_v17 import SCOPE as V17_SCOPE
@@ -75,6 +76,7 @@ def resolved_optimization(name,domain):
     from .bd_spec_v7 import ALL_MODELS as V7_MODELS
     from .bd_spec_v8 import ALL_MODELS as V8_MODELS
     from .bd_spec_v9 import ALL_MODELS as V9_MODELS
+    from .bd_spec_three import ALL_MODELS as BATCH_MODELS
     from .bd_spec_v19 import ALL_MODELS as V19_MODELS
     from .bd_spec_v18 import ALL_MODELS as V18_MODELS
     from .bd_spec_v17 import ALL_MODELS as V17_MODELS
@@ -86,7 +88,7 @@ def resolved_optimization(name,domain):
     from .bd_spec_v11 import ALL_MODELS as V11_MODELS
     from .bd_spec_v10 import ALL_MODELS as V10_MODELS
     from .bd_spec_v6 import MODELS as V6_MODELS
-    if name not in (*MODELS,'ch4_v10_bd_histstate_v2','ch4_v10_bd_msgcond_v3',*V4_MODELS,*V5_MODELS,*V6_MODELS,*V7_MODELS,*V8_MODELS,*V9_MODELS,*V10_MODELS,*V11_MODELS,*V12_MODELS,*V13_MODELS,*V14_MODELS,*V15_MODELS,*V16_MODELS,*V17_MODELS,*V18_MODELS,*V19_MODELS):raise ValueError('model excluded from current scope')
+    if name not in (*MODELS,'ch4_v10_bd_histstate_v2','ch4_v10_bd_msgcond_v3',*V4_MODELS,*V5_MODELS,*V6_MODELS,*V7_MODELS,*V8_MODELS,*V9_MODELS,*V10_MODELS,*V11_MODELS,*V12_MODELS,*V13_MODELS,*V14_MODELS,*V15_MODELS,*V16_MODELS,*V17_MODELS,*V18_MODELS,*V19_MODELS,*BATCH_MODELS):raise ValueError('model excluded from current scope')
     cfg=dataset_protocol(domain);cfg['cap']=cfg['max_epochs']
     cfg['auxiliary']=({'native_moe':1.} if name=='AMD' else
                       {'worst_avoidance':.5,'best_choice':.5,'is_quantile':False,
@@ -127,8 +129,12 @@ def validate_plan(plan):
     v7=plan.get('scope')==V7_SCOPE
     v6=plan.get('scope')==V6_SCOPE
     v5=plan.get('scope')==V5_SCOPE
-    grouped=plan.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE)
-    if v19:
+    grouped=plan.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE)
+    batch=plan.get('scope')==BATCH_SCOPE
+    if batch:
+        from .bd_spec_three import validate_fixed_plan as validate_batch
+        validate_batch(plan)
+    elif v19:
         from .bd_spec_v19 import validate_fixed_plan as validate_v19_plan
         validate_v19_plan(plan)
     elif v18:
@@ -196,8 +202,8 @@ def validate_plan(plan):
         windows=task['endpoints'][0]-12-task['H']-task['P']+2
         steps=math.ceil(windows/actual['batch'])
         if (task['train_origins'],task['steps_per_epoch'],task['max_updates'])!=(windows,steps,steps*actual['max_epochs']):raise ValueError('window/update budget')
-    if sum(t['training']['max_epochs'] for t in tasks)!=(1500 if v16 else 900 if v14 else 1700 if v19 or v18 or v17 or v15 or v13 or v12 or v11 or v10 or v9 or v8 or v7 else 2100 if v6 else 1700 if v5 else 2500 if grouped else 900 if development else 16200):raise ValueError('epoch budget')
+    if sum(t['training']['max_epochs'] for t in tasks)!=(5100 if batch else 1500 if v16 else 900 if v14 else 1700 if v19 or v18 or v17 or v15 or v13 or v12 or v11 or v10 or v9 or v8 or v7 else 2100 if v6 else 1700 if v5 else 2500 if grouped else 900 if development else 16200):raise ValueError('epoch budget')
     if development and sum(t['max_updates'] for t in tasks)!=370400:raise ValueError('v2 update budget')
-    if grouped and sum(t['max_updates'] for t in tasks)!=(659700 if v16 else 370400 if v14 else 681400 if v19 or v18 or v17 or v15 or v13 or v12 or v11 or v10 or v9 or v8 or v7 else 836900 if v6 else 681400 if v5 else 992400):raise ValueError('fixed grouped update budget')
+    if grouped and sum(t['max_updates'] for t in tasks)!=(2044200 if batch else 659700 if v16 else 370400 if v14 else 681400 if v19 or v18 or v17 or v15 or v13 or v12 or v11 or v10 or v9 or v8 or v7 else 836900 if v6 else 681400 if v5 else 992400):raise ValueError('fixed grouped update budget')
     validate_resource_admission(plan)
     return True
