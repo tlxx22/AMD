@@ -1,4 +1,5 @@
 """Fixed train-all -> freeze-all -> test-once -> seal queue. No AUTH creation."""
+from . import charged_dual as dual
 from .bd_spec_three import SCOPE as BATCH_SCOPE
 from .bd_spec_v19 import SCOPE as V19_SCOPE
 from .bd_spec_v18 import SCOPE as V18_SCOPE
@@ -66,27 +67,33 @@ def admission(config,auth_path,online=True,*,folder=None,expected=None):
     from .bd_spec_v8 import SCOPE as V8_SCOPE
     from .bd_spec_v9 import SCOPE as V9_SCOPE
     from .bd_spec_v10 import SCOPE as V10_SCOPE
-    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
-    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
+    if c.get('scope') not in (SCOPE,DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE) or a.get('scope')!=c['scope'] or a.get('review_approved') is not True or not a.get('commit'):raise PermissionError('post-review actual AUTH required')
+    if c['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE) and (a.get('formal_training_authorized') is not True or a.get('model_revision')!=c.get('model_revision') or a.get('test_usage')!='development_feedback_not_blind'):
         raise PermissionError('exact development authorization required')
-    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE):
+    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
         check_paths(config,auth_path,folder or '',a)
         if folder and Path(folder).exists():
             raise FileExistsError('existing v10 attempt')
     elif expected is not None or (folder is not None and Path(folder).resolve() in (PACKAGE/'run-v10-r1', PACKAGE_V11/'run-v11-r1', PACKAGE_V12/'run-v12-r1', PACKAGE_V13/'run-v13-r1', PACKAGE_V14/'run-v14-r1', PACKAGE_V15/'run-v15-r1', PACKAGE_V16/'run-v16-r1', PACKAGE_V17/'run-v17-r1', PACKAGE_V18/'run-v18-r1', PACKAGE_V19/'run-v19-r1', PACKAGE_BATCH/'run-v20-v22-r1')):
         raise PermissionError('launch scope changed')
-    allowed_blockers=(BATCH_AUTH_BOUND_BLOCKERS if c['scope']==BATCH_SCOPE else V19_AUTH_BOUND_BLOCKERS if c['scope']==V19_SCOPE else V18_AUTH_BOUND_BLOCKERS if c['scope']==V18_SCOPE else V17_AUTH_BOUND_BLOCKERS if c['scope']==V17_SCOPE else V16_AUTH_BOUND_BLOCKERS if c['scope']==V16_SCOPE else V15_AUTH_BOUND_BLOCKERS if c['scope']==V15_SCOPE else V14_AUTH_BOUND_BLOCKERS if c['scope']==V14_SCOPE else V13_AUTH_BOUND_BLOCKERS if c['scope']==V13_SCOPE else V12_AUTH_BOUND_BLOCKERS if c['scope']==V12_SCOPE else V11_AUTH_BOUND_BLOCKERS if c["scope"] == V11_SCOPE else V10_AUTH_BOUND_BLOCKERS if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE) else V9_AUTH_BOUND_BLOCKERS if c['scope']==V9_SCOPE else V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
+    allowed_blockers=(["review and exact closure pending"] if c["scope"]==dual.SCOPE else BATCH_AUTH_BOUND_BLOCKERS if c['scope']==BATCH_SCOPE else V19_AUTH_BOUND_BLOCKERS if c['scope']==V19_SCOPE else V18_AUTH_BOUND_BLOCKERS if c['scope']==V18_SCOPE else V17_AUTH_BOUND_BLOCKERS if c['scope']==V17_SCOPE else V16_AUTH_BOUND_BLOCKERS if c['scope']==V16_SCOPE else V15_AUTH_BOUND_BLOCKERS if c['scope']==V15_SCOPE else V14_AUTH_BOUND_BLOCKERS if c['scope']==V14_SCOPE else V13_AUTH_BOUND_BLOCKERS if c['scope']==V13_SCOPE else V12_AUTH_BOUND_BLOCKERS if c['scope']==V12_SCOPE else V11_AUTH_BOUND_BLOCKERS if c["scope"] == V11_SCOPE else V10_AUTH_BOUND_BLOCKERS if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE) else V9_AUTH_BOUND_BLOCKERS if c['scope']==V9_SCOPE else V8_AUTH_BOUND_BLOCKERS if c['scope']==V8_SCOPE else V7_AUTH_BOUND_BLOCKERS if c['scope']==V7_SCOPE else V6_AUTH_BOUND_BLOCKERS if c['scope']==V6_SCOPE else V5_AUTH_BOUND_BLOCKERS if c['scope']==V5_SCOPE else V4_AUTH_BOUND_BLOCKERS if c['scope']==V4_SCOPE else V3_AUTH_BOUND_BLOCKERS if c['scope']==V3_SCOPE else
                       V2_AUTH_BOUND_BLOCKERS if c['scope']==DEVELOPMENT_SCOPE else AUTH_BOUND_BLOCKERS)
     if set(c['preparation_blockers'])-set(allowed_blockers) or not c.get('resource_frozen'):raise PermissionError('unclosed engineering/resource admission')
     # The exact post-review AUTH and clean actual commit below discharge these
     # governance blockers without editing committed config to refill a commit.
     if c['scope']==SCOPE and (len(c['tasks'])!=216 or {t['model'] for t in c['tasks']}!=set(MODELS)):raise ValueError('exact scope')
     validate_plan(c)
+    if c['scope']==dual.SCOPE:
+        if a.get('preparation')!=c['preparation'] or not a.get('closure_reference'):
+            raise PermissionError('dual authorization boundary')
+        if sha(a['closure_reference']['path'])!=a['closure_reference']['sha256']:
+            raise PermissionError('closure drift')
+        dual.verify_assets(c)
     for task in c['tasks']:
         meta_path=Path(task['data_path'])/'metadata.json';meta=read(meta_path)
         if sha(meta_path)!=task['metadata_sha256']:raise PermissionError('task metadata binding')
         if (task['N'],task['C'],task['node_order'],task['features'],task['endpoints'])!=(meta['nodes'],len(meta['features']),meta['node_order'],meta['features'],meta['endpoints']):raise ValueError('task data schema')
-    approved_config_sha=config_sha if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE) else sha(config)
+    approved_config_sha=config_sha if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE) else sha(config)
     if a['config_sha256']!=approved_config_sha or a['task_ids']!=[t['id'] for t in c['tasks']]:raise PermissionError('config/tasks binding')
     head=git('rev-parse','HEAD')
     if head!=a['commit'] or git('status','--porcelain'):raise PermissionError('clean reviewed worktree required')
@@ -106,11 +113,11 @@ def admission(config,auth_path,online=True,*,folder=None,expected=None):
     if os.environ.get('CUDA_VISIBLE_DEVICES')!=a['resource_plan']['visible_devices']:raise PermissionError('legal GPU binding')
     ordered=[i for wave in a['resource_plan']['waves'] for i in wave]
     if ordered!=a['task_ids']:raise PermissionError('predeclared order/coverage')
-    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE):
+    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
         from .public_review_v10 import initial_review
         if not online:raise PermissionError('v10 initial admission requires online Git')
         tracking_ref=git('rev-parse','--symbolic-full-name','@{u}')
-        required_branch = 'M7-v10-BD-v20-v22' if c['scope']==BATCH_SCOPE else 'M7-v10-BD-v19' if c['scope'] == V19_SCOPE else 'M7-v10-BD-v18' if c['scope'] == V18_SCOPE else 'M7-v10-BD-v17' if c['scope'] == V17_SCOPE else 'M7-v10-BD-v16' if c['scope'] == V16_SCOPE else 'M7-v10-BD-v15' if c['scope'] == V15_SCOPE else 'M7-v10-BD-v14' if c['scope'] == V14_SCOPE else 'M7-v10-BD-v13' if c['scope'] == V13_SCOPE else 'M7-v10-BD-v12' if c['scope'] == V12_SCOPE else 'M7-v10-BD-v11' if c['scope'] == V11_SCOPE else 'M7-v10-BD-v10'
+        required_branch = 'M7-charged-dual-protocol' if c['scope']==dual.SCOPE else 'M7-v10-BD-v20-v22' if c['scope']==BATCH_SCOPE else 'M7-v10-BD-v19' if c['scope'] == V19_SCOPE else 'M7-v10-BD-v18' if c['scope'] == V18_SCOPE else 'M7-v10-BD-v17' if c['scope'] == V17_SCOPE else 'M7-v10-BD-v16' if c['scope'] == V16_SCOPE else 'M7-v10-BD-v15' if c['scope'] == V15_SCOPE else 'M7-v10-BD-v14' if c['scope'] == V14_SCOPE else 'M7-v10-BD-v13' if c['scope'] == V13_SCOPE else 'M7-v10-BD-v12' if c['scope'] == V12_SCOPE else 'M7-v10-BD-v11' if c['scope'] == V11_SCOPE else 'M7-v10-BD-v10'
         if branch!=required_branch or tracking_ref!='refs/remotes/origin/'+branch:
             raise PermissionError('v10 code branch or upstream mismatch')
         code=dict(branch=branch,head=head,tracking_ref=tracking_ref,tracking=tracking,origin=remote)
@@ -141,9 +148,11 @@ def claim_test(folder,task_id):
     from .bd_spec_v9 import SCOPE as V9_SCOPE
     from .bd_spec_v10 import SCOPE as V10_SCOPE
     path=folder/'frozen-best.json';extra={}
-    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE):
+    if c.get('scope') in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
         from .grouped_execution import freeze_path
         path=freeze_path(c,folder,task_id);extra['freeze_path']=str(path.relative_to(folder))
+    if c.get('scope')==dual.SCOPE:
+        extra.update(dataset_variant=dual.VARIANT,mode='full',preparation_sha256=c['preparation']['sha256'])
     frozen=read(path)
     if frozen['config_sha256']!=sha(folder/'config.json'):raise PermissionError('frozen config changed')
     row=next(r for r in frozen['tasks'] if r['task_id']==task_id)
@@ -153,8 +162,10 @@ def claim_test(folder,task_id):
 
 
 def prepare_final_domain(task,folder):
-    from .prepare_data import urban,charged,pems,EVIDENCE
     destination=Path(folder)/'test-data'/task['domain']
+    if task.get('dataset_variant')==dual.VARIANT:
+        return dual.evaluation_data(task,Path(folder))
+    from .prepare_data import urban,charged,pems,EVIDENCE
     if destination.exists():
         if not (destination/'complete.json').exists():raise RuntimeError('incomplete test data preparation; preserve and review')
         verify_files(read(destination/'complete.json')['files']);return destination
@@ -185,7 +196,7 @@ def _worker(folder,name,phase,anchor=None):
     if owner['runtime_sha256']!=sha(folder/'runtime.json') or runtime['config_sha256']!=sha(folder/'config.json'):raise PermissionError('runtime changed')
     from .bd_spec_v10 import SCOPE as V10_SCOPE
     extra={}
-    if anchor is not None or c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE):
+    if anchor is not None or c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
         from .public_review_v10 import verify_process
         credential=verify_process(folder,c,anchor,os.getppid())
         extra['initial_admission_sha256']=anchor
@@ -196,11 +207,17 @@ def _worker(folder,name,phase,anchor=None):
         if (folder/'STOP').exists():raise InterruptedError('owned STOP')
     stop()
     if phase not in ('train','test'):raise ValueError('unknown worker phase')
+    if c['scope']==dual.SCOPE:
+        pin=credential['preparation']['sha256']
+        task=dual.resolve(task,c,pin)
+        extra.update(preparation_sha256=pin,dataset_variant=dual.VARIANT,mode='full')
     thread_identity=configure_threads(task,c['resource_plan'])
     if phase=='train':
         out.mkdir(exist_ok=False)
         binding=(dict(task_id=name,config_sha256=credential['config_sha256'],commit=credential['commit'])
                  if anchor else dict(task_id=name,config_sha256=sha(folder/'config.json'),commit=runtime['commit']))
+        if c['scope']==dual.SCOPE:
+            binding.update(preparation_sha256=pin,dataset_variant=dual.VARIANT,mode='full')
         final=None
     else:
         binding=claim_test(folder,name);final=prepare_final_domain(task,folder)
@@ -217,7 +234,7 @@ def supervise(config,auth,folder,expected=None):
     folder=Path(folder)
     c,a=admission(config,auth,folder=folder,expected=expected)
     anchor=None
-    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE):
+    if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
         check_paths(config,auth,folder,a)
         if expected is None:
             raise PermissionError('v10 launch input hashes required')
@@ -227,13 +244,15 @@ def supervise(config,auth,folder,expected=None):
         folder.mkdir(parents=True,exist_ok=False)
         extra={}
         from .bd_spec_v10 import SCOPE as V10_SCOPE
-        if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE):
+        if c['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
             receipt=a['_public_receipt']
             with (folder/'config.json').open('xb') as stream:
                 stream.write(a['_config_bytes']);stream.flush();os.fsync(stream.fileno())
             if ((sha(config),sha(auth))!=expected or sha(folder/'config.json')!=receipt['config_sha256']
                     or expected!=(receipt['config_sha256'],receipt['auth_sha256'])):
                 raise PermissionError('v10 input drift before credential publication')
+            if c['scope']==dual.SCOPE:
+                receipt['preparation']=c['preparation']
             anchor=write_credential(folder,receipt)
             extra['initial_admission_sha256']=anchor
         else:
@@ -271,7 +290,7 @@ def supervise(config,auth,folder,expected=None):
             from .bd_spec_v8 import SCOPE as V8_SCOPE
             from .bd_spec_v9 import SCOPE as V9_SCOPE
             from .bd_spec_v10 import SCOPE as V10_SCOPE
-            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE):
+            if c['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
                 from .grouped_execution import stages
                 execution=stages(c,folder,freeze_best)
             else:
@@ -280,6 +299,12 @@ def supervise(config,auth,folder,expected=None):
                     freeze_best(c,folder)
                     yield 'test',[[t['id']] for t in c['tasks']]
                 execution=batch_stages()
+            child_env=worker_environment(os.environ)
+            if c['scope']==dual.SCOPE:
+                from .public_review_v10 import verify_process
+                verify_process(folder,c,anchor,os.getpid(),runtime_pin=runtime_pin)
+                dual.verify_assets(c)
+                check_stop()
             counters={'train':0,'test':0}
             for phase,waves in execution:
                 for wave in waves:
@@ -291,7 +316,7 @@ def supervise(config,auth,folder,expected=None):
                         check_stop()
                         log=(folder/'logs'/(name+'-'+phase+'.log')).open('x')
                         record=lifecycle.begin(folder,name,phase)
-                        try:child=subprocess.Popen([sys.executable,'-B','-m','ch4.queue','worker','--folder',str(folder),'--task',name,'--phase',phase]+(['--anchor',anchor] if anchor else []),cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=worker_environment(os.environ))
+                        try:child=subprocess.Popen([sys.executable,'-B','-m','ch4.queue','worker','--folder',str(folder),'--task',name,'--phase',phase]+(['--anchor',anchor] if anchor else []),cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=child_env)
                         finally:log.close()
                         children.append(child);entry=dict(child=child,record=record);launched.append(entry);wave_entries.append(entry)
                         lifecycle.attach(folder,record,child)
@@ -314,6 +339,8 @@ def supervise(config,auth,folder,expected=None):
                     write_new(folder/f'{phase}-wave-{wave_no}-complete.json',dict(tasks=wave))
             from .reporting import seal
             check_stop()
+            if c['scope']==dual.SCOPE:
+                dual.verify_assets(c)
             if anchor:seal(c,folder,anchor=anchor,runtime_pin=runtime_pin,check_stop=check_stop)
             else:seal(c,folder)
         except BaseException as error:
@@ -343,6 +370,15 @@ def supervise(config,auth,folder,expected=None):
             raise
         finally:
             for number,handler in previous_handlers.items():signal.signal(number,handler)
+
+
+        if c.get('publish_results'):
+            try:
+                from .test_results import publish
+                publish(folder,Path(c['history']['path']),c['history']['sha256'])
+            except Exception:
+                print('生产成功、结果汇总未完成。仅重试发布。',file=sys.stderr)
+                raise
 
 
 def owned_stop(folder):

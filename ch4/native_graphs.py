@@ -85,7 +85,7 @@ def source_hops(adjacency):
     return np.minimum(hop,511)
 
 
-def train_dtw(raw_target,valid,steps_per_day):
+def train_dtw(raw_target,valid,steps_per_day,*,stop=None):
     from fastdtw import fastdtw
     raw=np.asarray(raw_target,dtype=np.float64)
     if not np.asarray(valid).all():raise ValueError('native DTW/pattern source has no missing-target rule; explicit review required')
@@ -94,6 +94,7 @@ def train_dtw(raw_target,valid,steps_per_day):
     profile=raw[:days*steps_per_day].reshape(days,steps_per_day,-1).mean(0)
     n=raw.shape[1];dtw=np.zeros((n,n))
     for i in range(n):
+        if stop is not None:stop()
         for j in range(i,n):
             distance,_=fastdtw(profile[:,i,None],profile[:,j,None],radius=6)
             dtw[i,j]=dtw[j,i]=distance

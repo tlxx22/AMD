@@ -37,19 +37,32 @@ def reuse_dtw(reference,record,nodes):
     return spec['dtw']
 
 
-def prepare(domain,destination,*,fixed_reference,candidate_reference,dtw_reference=None,threads=2):
+def prepare(domain,destination,*,fixed_reference,candidate_reference,dtw_reference=None,threads=2,projected=None,stop=None,preparation_source=None):
     destination=Path(destination)
     destination.mkdir(parents=True,exist_ok=False)
     started=time.monotonic();usage_start=resource.getrusage(resource.RUSAGE_SELF)
-    if threads<1 or any(os.environ.get(k)!=str(threads) for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMBA_NUM_THREADS')):
+    if projected is not None:
+        if dtw_reference or [os.environ.get(k) for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMBA_NUM_THREADS')]!=['2','1','1']:
+            raise ValueError('dual pattern threads/reuse')
+    elif threads<1 or any(os.environ.get(k)!=str(threads) for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMBA_NUM_THREADS')):
         raise ValueError('explicit identical CPU thread limits required before process imports')
     fixed=read(verified_reference(fixed_reference))
-    data=EVIDENCE/'data'/(domain+('-prefix-r1' if domain.startswith('PEMS') else '-prefix-r2'))
+    data=projected or EVIDENCE/'data'/(domain+('-prefix-r1' if domain.startswith('PEMS') else '-prefix-r2'))
     meta=json.loads((data/'metadata.json').read_text());end=meta['endpoints'][0];nodes=meta['node_order']
     selection=validate_candidate_identity(candidate_reference,domain,data/'metadata.json')
     if fixed['identity']['domain']!=domain or fixed['identity']['node_order']!=nodes or fixed['identity']['metadata_sha256']!=sha(data/'metadata.json'):
         raise ValueError('fixed graph/data identity mismatch')
-    if domain=='UrbanEV':
+    if projected is not None:
+        provenance=read(verified_reference(preparation_source))
+        if provenance['variant']!='remove_zero' or provenance['code_sha256'][str(Path(__file__).resolve())]!=sha(__file__):
+            raise ValueError('preparation source mismatch')
+        pair=read(verified_reference(provenance['cities'][domain]['dtw_check']))
+        if (not pair['sem_mask']['equal'] or pair['radius']!=6 or pair['profile_hours']!=3504 or
+            meta['dataset_variant']!='remove_zero' or sha(data/'metadata.json')!=provenance['cities'][domain]['metadata_sha256']):
+            raise ValueError('checked DTW data identity')
+        verified_reference(pair['dtw'])
+        source=dict(meta['source_archive'],member=meta['member_base']+'/volume.csv',decoded_rows=end)
+    elif domain=='UrbanEV':
         from utils.ch3_data import prefix_csv
         cfg=json.loads((ROOT/'configs/ch3_baseline_ms_u96_oc01_v3.json').read_text())
         path=Path(cfg['datasets']['UrbanEV']['path'])/'volume.csv'
@@ -87,6 +100,13 @@ def prepare(domain,destination,*,fixed_reference,candidate_reference,dtw_referen
                 time_first=str(np.load(data/'times.npy',mmap_mode='r')[0]),train_last=meta['train_last'],
                 legal_train_windows=legal,threads=threads,hostname=socket.gethostname(),pid=os.getpid(),start_ticks=proc_start(os.getpid()),
                 code_sha256={str(ROOT/'ch4'/name):sha(ROOT/'ch4'/name) for name in ('native_graphs.py','prepare_native_patterns.py','pattern_candidates.py','pattern_initialization.py','kshape_rollback.py')})
+    if projected is not None:
+        retry=ROOT/'ch4/pattern_retry.py'
+        if provenance['code_sha256'][str(retry)]!=sha(retry):raise ValueError('retry source')
+        record['code_sha256'][str(retry)]=sha(retry)
+        record.update(dataset_variant='remove_zero',source_commit=None,preparation_source=preparation_source,
+                      checked_dtw=provenance['cities'][domain]['dtw_check'],
+                      thread_policy=dict(omp=2,openblas=1,numba=1))
     snapshots=destination/'producer-source';snapshots.mkdir()
     for path in record['code_sha256']:
         (snapshots/Path(path).name).write_bytes(Path(path).read_bytes())
@@ -100,11 +120,13 @@ def prepare(domain,destination,*,fixed_reference,candidate_reference,dtw_referen
                     cpu_system_seconds=usage.ru_stime-usage_start.ru_stime,max_rss_kib=usage.ru_maxrss,cpu_seconds_are_gpu_hours=False)
     try:
         if not np.asarray(valid).all():raise ValueError('native source has no missing-target rule')
-        if dtw_reference:
+        if projected is not None:
+            dtw_ref=pair['dtw']
+        elif dtw_reference:
             dtw_ref=reuse_dtw(dtw_reference,record,len(nodes))
             print(json.dumps(dict(domain=domain,stage='reused_dtw',reference=dtw_ref)),flush=True)
         else:
-            stage('dtw_matrix',train_dtw(raw,valid,periods))
+            stage('dtw_matrix',train_dtw(raw,valid,periods,stop=stop))
             dtw_ref=dict(path=str(destination/'dtw_matrix.npy'),sha256=sha(destination/'dtw_matrix.npy'))
         def initialization_stage(centers,details):
             stage('initial_centers',centers)
@@ -114,7 +136,12 @@ def prepare(domain,destination,*,fixed_reference,candidate_reference,dtw_referen
         def policy_stage(details):
             write_new(destination/'kshape-policy.json',details)
             record['rollback_policy_identity']=dict(path=str(destination/'kshape-policy.json'),sha256=sha(destination/'kshape-policy.json'))
-        centers,fit=fit_patterns(standardized,legal,periods,cand_key_days=cand_days,initialization_stage=initialization_stage,policy_stage=policy_stage)
+        if projected is not None:
+            from .pattern_retry import fit_bounded
+            centers,fit=fit_bounded(standardized,legal,periods,destination=destination,
+                candidate_reference=candidate_reference,initialization_stage=initialization_stage,policy_stage=policy_stage)
+        else:
+            centers,fit=fit_patterns(standardized,legal,periods,cand_key_days=cand_days,initialization_stage=initialization_stage,policy_stage=policy_stage)
         stage('pattern_keys',centers)
         from fastdtw import fastdtw
         record.update(costs=costs(),fastdtw_implementation=fastdtw.__module__,fit=fit,dtw_reuse=dtw_reference,

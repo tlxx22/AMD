@@ -1,4 +1,5 @@
 """Approved dataset-level protocol, including the latest 20/40 patience amendment."""
+from . import charged_dual as dual
 from .bd_spec_three import SCOPE as BATCH_SCOPE
 from .bd_spec_v19 import SCOPE as V19_SCOPE
 from .bd_spec_v18 import SCOPE as V18_SCOPE
@@ -98,6 +99,8 @@ def resolved_optimization(name,domain):
 
 
 def validate_plan(plan):
+    if plan.get("scope")==dual.SCOPE:
+        return dual.validate(plan)
     import math
     expected={(d,h,m) for d,h in [('UrbanEV',h) for h in (3,6,9,12)]+[(d,1) for d in (*CITIES,'PEMS04','PEMS08')] for m in MODELS}
     tasks=plan['tasks']

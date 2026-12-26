@@ -57,7 +57,7 @@ def native_witness(centers):
                 initial_nonempty=True,full_fit_success=False)
 
 
-def select_initial_centers(candidates):
+def select_initial_centers(candidates, *, first=None):
     x=np.asarray(candidates,dtype=np.float64)
     if x.ndim!=3 or x.shape[1:]!=(3,1) or not len(x) or not np.isfinite(x).all():
         raise ValueError('finite [candidate,3,1] input required')
@@ -66,7 +66,9 @@ def select_initial_centers(candidates):
     # Eligibility is only for centers. The unchanged full x is passed to KShape.fit.
     eligible=(norms*norms>=1e-9)&(centered>TOL*np.maximum(1.,norms))
     if np.count_nonzero(eligible)<16:raise ValueError('fewer than 16 nondegenerate center candidates')
-    selected=[int(np.flatnonzero(eligible)[0])];nearest=np.full(len(x),np.inf)
+    if first is None:first=int(np.flatnonzero(eligible)[0])
+    if not 0<=first<len(x) or not eligible[first]:raise ValueError('ineligible first candidate')
+    selected=[int(first)];nearest=np.full(len(x),np.inf)
     tie_counts=[];selected_distances=[]
     while len(selected)<16:
         nearest=np.minimum(nearest,distances_to_center(x,x[selected[-1]],norms))

@@ -28,6 +28,9 @@ PACKAGE_V11 = PUBLIC_ROOT.parent / 'amd-execution-evidence/m7/M7-BD-pairscale-v1
 
 
 def package_for(scope):
+    from . import charged_dual as dual
+    if scope==dual.SCOPE:
+        return dual.PACKAGE, dual.ATTEMPT
     from .bd_spec_v19 import SCOPE as V19_SCOPE
     from .bd_spec_v18 import SCOPE as V18_SCOPE
     from .bd_spec_three import SCOPE as BATCH_SCOPE
@@ -132,6 +135,9 @@ def verify_local(folder, config, runtime, expected):
         raise PermissionError('changed v10 initial admission')
     config_path = package_for(config['scope'])[0] / 'development-plan.json'
     check_paths(config_path, runtime['auth_path'], folder, receipt)
+    from . import charged_dual as dual
+    if config['scope']==dual.SCOPE and receipt.get('preparation')!=config['preparation']:
+        raise PermissionError('independent preparation binding changed')
     stored, config_sha, _ = snapshot(Path(folder) / 'config.json')
     if (stored != config or config_sha != receipt['config_sha256'] or
             sha(config_path) != config_sha or runtime['config_sha256'] != config_sha or

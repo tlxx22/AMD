@@ -11,6 +11,7 @@ from .model import Chapter4Model
 from .baselines import NativeTemporal,NativeSpatial,TEMPORAL
 from .optimization import optimizer_and_scheduler,training_loss
 from .state import capture,restore,save_checkpoint,update_best
+from .charged_dual import legacy
 from .imports import sha
 from .runtime_io import write_new,read
 
@@ -40,19 +41,19 @@ def make_model(task,arrays):
     from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17, bd_spec_v18, bd_spec_v19, bd_spec_three
     if name in bd_spec_three.ALL_MODELS:
         from .model_three import ThreePaths
-        bd_spec_three.validate_task(task)
+        bd_spec_three.validate_task(legacy(task))
         return ThreePaths(task['C'], task['P'], task['N'], domain=task['domain'],
             state_profile=task['state_profile'], features=task['features'], target_idx=task['target_idx'],
             seed=task['seed'], route=bd_spec_three.IDENTITY[name][0], mode=bd_spec_three.IDENTITY[name][1])
     if name in bd_spec_v19.ALL_MODELS:
         from .model_v19 import Chapter4BasisViewModel
-        bd_spec_v19.validate_task(task)
+        bd_spec_v19.validate_task(legacy(task))
         return Chapter4BasisViewModel(task['C'], task['P'], task['N'], domain=task['domain'],
             state_profile=task['state_profile'], features=task['features'], target_idx=task['target_idx'],
             seed=task['seed'], mode=bd_spec_v19.ablation(name) or 'full')
     if name in bd_spec_v18.ALL_MODELS:
         from .model_v18 import Chapter4RoutedCenterModel
-        bd_spec_v18.validate_task(task)
+        bd_spec_v18.validate_task(legacy(task))
         return Chapter4RoutedCenterModel(task['C'], task['P'], task['N'], domain=task['domain'],
             state_profile=task['state_profile'], features=task['features'], target_idx=task['target_idx'],
             seed=task['seed'], mode=bd_spec_v18.ablation(name) or 'full')
@@ -263,11 +264,11 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
     from .bd_spec_v10 import ALL_MODELS as V10_MODELS, validate_task as validate_v10
     from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17, bd_spec_v18, bd_spec_v19, bd_spec_three
     if task['model'] in bd_spec_three.ALL_MODELS:
-        bd_spec_three.validate_task(task, meta)
+        bd_spec_three.validate_task(legacy(task), meta)
     elif task['model'] in bd_spec_v19.ALL_MODELS:
-        bd_spec_v19.validate_task(task, meta)
+        bd_spec_v19.validate_task(legacy(task), meta)
     elif task['model'] in bd_spec_v18.ALL_MODELS:
-        bd_spec_v18.validate_task(task, meta)
+        bd_spec_v18.validate_task(legacy(task), meta)
     elif task['model'] in bd_spec_v17.ALL_MODELS:
         bd_spec_v17.validate_task(task, meta)
     elif task['model'] in bd_spec_v16.ALL_MODELS:
@@ -301,6 +302,8 @@ def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_rev
         model.load_state_dict(checkpoint['model'],strict=True)
         loader=DataLoader(dataset(task,arrays,'test'),batch_size=cfg['eval_batch'],shuffle=False,drop_last=False,num_workers=0)
         result=evaluate(model,loader,task,arrays,device,access,stop,'test',folder/'test_predictions')
+        if task.get('dataset_variant'):
+            result.update(dataset_variant=task['dataset_variant'],mode=task['mode'])
         write_new(folder/'test-result.json',dict(task_id=task['id'],best_sha256=binding['best_sha256'],**result));return result
     train=DataLoader(dataset(task,arrays,'train'),batch_size=cfg['batch'],shuffle=True,drop_last=False,num_workers=0,generator=generator)
     validation=DataLoader(dataset(task,arrays,'validation'),batch_size=cfg['eval_batch'],shuffle=False,drop_last=False,num_workers=0)

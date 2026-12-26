@@ -1,4 +1,5 @@
 """Only the approved v4/v5/v6 nine-group schedules; reuse owned queue, claims and seal."""
+from . import charged_dual as dual
 from .bd_spec_three import SCOPE as BATCH_SCOPE
 from .bd_spec_v19 import SCOPE as V19_SCOPE
 from .bd_spec_v18 import SCOPE as V18_SCOPE
@@ -23,9 +24,9 @@ from .imports import sha
 
 def checked_groups(c):
     from .bd_spec_three import groups_for as batch_groups
-    schedule = batch_groups if c.get('scope')==BATCH_SCOPE else groups_for
+    schedule = dual.groups if c.get("scope")==dual.SCOPE else batch_groups if c.get('scope')==BATCH_SCOPE else groups_for
     groups=c.get('execution_groups')
-    if c.get('scope') not in (SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE) or groups!=schedule(c['tasks']) or any(not g['task_ids'] for g in groups):raise ValueError('wrong/empty/missing execution group')
+    if c.get('scope') not in (SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE) or groups!=schedule(c['tasks']) or any(not g['task_ids'] for g in groups):raise ValueError('wrong/empty/missing execution group')
     ids=[i for g in groups for i in g['task_ids']]
     if ids!=[t['id'] for t in c['tasks']] or len(ids)!=len(set(ids)):raise ValueError('group task coverage/order')
     return groups

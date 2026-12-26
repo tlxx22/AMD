@@ -73,7 +73,7 @@ def urban(destination,_final=False):
     return save_domain(destination,x,y,np.isfinite(y),times,nodes,ends,scale,metadata,distance,graph_target=raw_target,_final=_final)
 
 
-def charged(destination,city,archive,_final=False):
+def charged(destination,city,archive,_final=False,*,mapping=None):
     archive=Path(archive)
     acquisition=json.loads(archive.with_name(archive.name+'.acquisition.json').read_text())
     if not acquisition.get('verified'):raise ValueError('CHARGED v3 archive integrity not verified')
@@ -91,7 +91,13 @@ def charged(destination,city,archive,_final=False):
         if not np.array_equal(clock,times[:stop]):raise ValueError(city+' volume timestamp prefix differs from approved hourly axis')
         wc=pd.to_datetime(weather.iloc[:,0],errors='raise').to_numpy()
         if not np.array_equal(wc,clock):raise ValueError(city+' weather timestamp mismatch')
-        nodes=list(volume.columns[1:]);v=volume.iloc[:,1:].apply(pd.to_numeric,errors='raise').to_numpy(float)
+        original=list(volume.columns[1:])
+        nodes=original
+        if mapping is not None:
+            nodes=mapping['node_order']
+            if original!=mapping['full_order'] or [original[i] for i in mapping['full_index']]!=nodes:
+                raise ValueError('volume station order changed')
+        v=volume[nodes].apply(pd.to_numeric,errors='raise').to_numpy(float)
         weather_values=weather[['temp','humidity','pressure']].apply(pd.to_numeric,errors='raise').to_numpy(float)
         raw=np.concatenate((v[...,None],np.broadcast_to(weather_values[:,None],(stop,len(nodes),3))),-1)
         valid=np.isfinite(raw);mean,scale=fit_scaler(raw[:ends[0]],valid[:ends[0]],shared_features=(1,2,3))
@@ -102,7 +108,9 @@ def charged(destination,city,archive,_final=False):
         site_column='site' if city in ('MEL','SPO') else 'site_id'
         if site_column not in sites:raise ValueError(city+' verified station identifier column absent')
         sites=sites.rename(columns={site_column:'site_id'});sites['site_id']=sites['site_id'].astype(str)
-        if set(distance.index)!=set(nodes) or set(distance.columns)!=set(nodes) or set(sites['site_id'])!=set(nodes):
+        if mapping is not None and (distance.index.has_duplicates or sites.site_id.duplicated().any()):
+            raise ValueError('duplicate identity')
+        if set(distance.index)!=set(original) or set(distance.columns)!=set(original) or set(sites['site_id'])!=set(original):
             raise ValueError(city+' complete station/distance/coordinate IDs mismatch')
         coordinates=sites.set_index('site_id').loc[nodes,['longitude','latitude']].to_numpy(float)
         if not np.isfinite(coordinates).all():raise ValueError(city+' nonfinite coordinates')
@@ -114,6 +122,8 @@ def charged(destination,city,archive,_final=False):
                       split_policy='80/10/10 timestamp floors; complete labels; preceding history permitted',
                       distance_definition='official WGS84 ellipsoidal geodesic km',
                       upstream_preprocessing='release README: IQR correction and zero sequence interpolation; not end-to-end causal provenance')
+        if mapping is not None:
+            metadata.update(dataset_variant='remove_zero',projection=mapping)
         result=save_domain(destination,x,y,valid[...,0],clock,nodes,ends,np.asarray([scale[0]]),metadata,distance.loc[nodes,nodes].to_numpy(float),graph_target=v,_final=_final)
         np.save(destination/'coordinates.npy',coordinates,allow_pickle=False)
         result['files']['coordinates.npy']=sha(destination/'coordinates.npy')
