@@ -2,6 +2,9 @@
 REVISION = 'ch4_v10_bd_histstate_v2'
 SCOPE = 'm7-bd-histstate-v2-12-v1'
 PROFILES = {
+    'ST-EVCDP-v1': (['volume', 'charging_price', 'Ta', 'P', 'h'],
+                    ['hour_sin', 'hour_cos', 'weekday_sin', 'weekday_cos', 'is_weekend']),
+    'MP-EVData': (['power'], ['hour_sin', 'hour_cos', 'weekday_sin', 'weekday_cos', 'is_weekend']),
     'UrbanEV': (['volume', 'e_price', 's_price', 'Ta', 'P', 'h'],
                 ['hour_sin', 'hour_cos', 'weekday_sin', 'weekday_cos', 'is_weekend']),
     'CHARGED': (['volume', 'temp', 'humidity', 'pressure'], []),
@@ -12,7 +15,7 @@ ORDER = [('UrbanEV', h) for h in (3, 6, 9, 12)] + [(d, 1) for d in (*CITIES, 'PE
 
 
 def profile_for(domain):
-    if domain == 'UrbanEV': return 'UrbanEV'
+    if domain in ('UrbanEV', 'ST-EVCDP-v1', 'MP-EVData'): return domain
     if domain in CITIES: return 'CHARGED'
     if domain in ('PEMS04', 'PEMS08'): return 'PEMS'
     raise ValueError('unknown state domain')

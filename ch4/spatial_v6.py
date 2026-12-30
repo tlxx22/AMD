@@ -20,7 +20,7 @@ def source_softmax(logits, available):
 class GlobalRouteSpatialResponse(nn.Module):
     def __init__(self, nodes, state_dim, seed=2024, *, self_only=False, static_response=False):
         super().__init__()
-        if seed != 2024 or state_dim not in (20, 11, 9) or nodes < 1:
+        if seed != 2024 or state_dim not in (20, 11, 9, 18, 10) or nodes < 1:
             raise ValueError('fixed v6 seed/profile/nodes')
         self.nodes, self.state_dim = nodes, state_dim
         self.self_only, self.static_response = self_only, static_response

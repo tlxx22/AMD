@@ -30,7 +30,7 @@ def build_candidates(target, indices):
 
 def candidate_spec(domain, metadata, times):
     end = metadata['endpoints'][0]
-    horizon, output = (12, 1) if domain == 'UrbanEV' else (1, 12) if domain.startswith('PEMS') else (1, 1)
+    horizon, output = (12, 1) if domain in ('UrbanEV','ST-EVCDP-v1') else (3, 1) if domain=='MP-EVData' else (1, 12) if domain.startswith('PEMS') else (1, 1)
     legal = end - 12 - horizon - output + 2
     periods = 288 if domain.startswith('PEMS') else 24
     days = 21 if domain == 'PEMS08' else 14

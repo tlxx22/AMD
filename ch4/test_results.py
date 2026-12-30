@@ -9,7 +9,7 @@ from .imports import sha
 from .runtime_io import read, write_new
 
 CITIES = ('AMS','JHB','LOA','MEL','SPO','SZH')
-DOMAINS = ('UrbanEV',)+CITIES+('PEMS04','PEMS08')
+DOMAINS = ('UrbanEV',)+CITIES+('PEMS04','PEMS08','ST-EVCDP-v1','MP-EVData')
 FIELDS = ('version','dataset_variant','domain','H','P','mode','seed')
 ROOT = Path(__file__).resolve().parents[2]/'amd-execution-evidence/m7'
 TARGET = ROOT/'CH4_Version_Test_Results.md'
@@ -40,7 +40,7 @@ def row(folder, task, version, commit):
     return dict(version=version, dataset_variant=task.get('dataset_variant','full' if task['domain'] in CITIES else '—'),
                 domain=task['domain'], H=task['H'], P=task['P'], mode=task.get('ablation') or 'full',
                 seed=task['seed'], producer=str(folder/name), commit=commit, claim_sha256=sha(claim),
-                result_sha256=sha(result), metric=m)
+                result_sha256=sha(result), metric=m, **({'stations':r['stations']} if task['domain']=='MP-EVData' else {}))
 
 
 def render(rows):
@@ -54,20 +54,30 @@ def render(rows):
         unique[key] = r
     lines = ['# 第四章各版本 Test 结果（标准化 MAE/MSE，seed=2024）']
     for version in sorted({r['version'] for r in unique.values()}):
-        lines.extend(['',f'## v{version}','','| 数据集 | 数据版本 | H | P | 配置 | MAE | MSE |',
+        lines.extend(['',('## 独立时间参照 ModernTCN-U+V v10' if version==0 else f'## v{version}'),'','| 数据集 | 数据版本 | H | P | 配置 | MAE | MSE |',
                       '|---|---|---:|---:|---|---:|---:|'])
         values = [r for r in unique.values() if r['version']==version]
         for mode in sorted({r['mode'] for r in values},key=lambda x:(x!='full',x)):
             for variant in ('—','full','remove_zero'):
                 subset = sorted([r for r in values if r['mode']==mode and r['dataset_variant']==variant],
                                 key=lambda r:(DOMAINS.index(r['domain']),r['H']))
-                urban = [r for r in subset if r['domain']=='UrbanEV']
+                totals = {d:[r for r in subset if r['domain']==d] for d in ('UrbanEV','ST-EVCDP-v1')}
                 for r in subset:
                     mae,mse = metric(r['metric'])
                     lines.append(f"| {r['domain']} | {variant} | {r['H']} | {r['P']} | {mode} | {mae:.15g} | {mse:.15g} |")
-                    if urban and r is urban[-1] and [x['H'] for x in urban]==[3,6,9,12]:
-                        a,b = [math.fsum(x['metric'][k] for x in urban)/4 for k in ('mae','mse')]
-                        lines.append(f'| UrbanEV 四H等权 | — | — | 1 | {mode} | {a:.15g} | {b:.15g} |')
+                    d=r['domain']
+                    four=totals.get(d)
+                    if four and r is four[-1] and [x['H'] for x in four]==[3,6,9,12]:
+                        a,b=[math.fsum(x['metric'][k] for x in four)/4 for k in ('mae','mse')]
+                        lines.append(f'| {d} 四H等权 | — | — | 1 | {mode} | {a:.15g} | {b:.15g} |')
+                    if d=='MP-EVData':
+                        require(set(r['stations'])==set('A1 A2 A3 A4 A5 A6 A9'.split()),'MP station set')
+                        for station,s in sorted(r['stations'].items()):
+                            a,b=metric(s)
+                            lines.append(f'| MP-EVData {station} | — | 3 | 1 | {mode} | {a:.15g} | {b:.15g} |')
+                if [r['domain'] for r in subset]==list(CITIES):
+                    a,b=[math.fsum(x['metric'][k] for x in subset)/6 for k in ('mae','mse')]
+                    lines.append(f'| CHARGED 六城等权 | {variant} | 1 | 1 | {mode} | {a:.15g} | {b:.15g} |')
     return ('\n'.join(lines)+'\n').encode()
 
 
@@ -128,7 +138,7 @@ def publish(folder, history, history_sha, target=TARGET):
     rows = read(fragment)
     expected = []
     for t in tasks:
-        if t.get('chapter_version'):
+        if t.get('chapter_version') is not None:
             r = row(folder,t,t['chapter_version'],read(folder/'runtime.json')['commit'])
             require(files[t['id']+'/test-result.json']==r['result_sha256'] and
                     files['claims/'+t['id']+'.json']==r['claim_sha256'],'producer mismatch')

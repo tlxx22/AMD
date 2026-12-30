@@ -1,5 +1,6 @@
 """Complete-scope MSE/MAE tables. No winner/case selection."""
 from . import charged_dual as dual
+from . import candidate_protocol as cand
 from .bd_spec_three import SCOPE as BATCH_SCOPE
 from .bd_spec_v19 import SCOPE as V19_SCOPE
 from .bd_spec_v18 import SCOPE as V18_SCOPE
@@ -71,13 +72,13 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
     from .bd_spec_v9 import SCOPE as V9_SCOPE
     from .bd_spec_v10 import SCOPE as V10_SCOPE
     extra={}
-    if anchor is not None or config['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
+    if anchor is not None or config['scope'] in (V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE,cand.SCOPE):
         import os
         from .public_review_v10 import verify_process
         if not runtime_pin:raise PermissionError('supervisor runtime pin required')
         verify_process(folder,config,anchor,os.getpid(),runtime_pin=runtime_pin)
         extra['initial_admission_sha256']=anchor
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE,cand.SCOPE):
         from .grouped_execution import verify_group_seal
         verify_group_seal(config,folder)
     for task in config['tasks']:
@@ -89,6 +90,13 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
             base.update(dataset_variant=task['dataset_variant'],mode=task['mode'],preparation_sha256=pin)
             if read(folder/'claims'/(name+'.json'))['preparation_sha256']!=pin:
                 raise ValueError('preparation claim mismatch')
+        if config['scope']==cand.SCOPE:
+            attrs=cand.binding(task)
+            base.update(attrs)
+            for record in (frozen[name]['training_binding'],read(folder/'claims'/(name+'.json')),
+                           *(read(folder/'receipts'/(name+'-'+ph+'.json')) for ph in ('train','test'))):
+                if not attrs.items()<=record.items():
+                    raise ValueError('candidate binding')
         train=read(folder/name/'train-result.json');result=read(folder/name/'test-result.json')
         if train['task_id']!=name or result['task_id']!=name or train['training_complete'] is not True or train['test_accesses']!=0:
             raise ValueError('task result identity/completion')
@@ -96,7 +104,7 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
         if sha(folder/name/'last.pt')!=train['last_sha256'] or train['best_sha256']!=frozen[name]['best_sha256']:raise ValueError('training checkpoint identity')
         claim=read(folder/'claims'/(name+'.json'))
         freeze=folder/'frozen-best.json'
-        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
+        if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE,cand.SCOPE):
             from .grouped_execution import freeze_path
             freeze=freeze_path(config,folder,name)
             if claim.get('freeze_path')!=str(freeze.relative_to(folder)):raise ValueError('claim group identity')
@@ -132,12 +140,17 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
     fields=['task','model','domain','H','P','seed']
     if config['scope']==dual.SCOPE:
         fields+=['dataset_variant','mode','preparation_sha256']
+    if config['scope']==cand.SCOPE:
+        fields+=['dataset_variant','mode','adapter','preparation_sha256']
+        extra.update(preparation=config['preparation'],new_data=config['new_data'])
+        cand.summaries(config,folder,standard)
     csv_new(folder/'comparison-standardized.csv',standard,fields+['scale','mse','mae'])
     csv_new(folder/'comparison-physical-auxiliary.csv',physical,fields+['scale','mse','mae'])
     csv_new(folder/'pems-position-standardized.csv',positions,fields+['position','mse','mae'])
     csv_new(folder/'actual-training-costs.csv',costs,fields+['epochs','updates','worker_elapsed_seconds'])
     averages=[]
-    for model in ([] if config['scope']==dual.SCOPE else config['models']):
+    for model in (sorted({r['model'] for r in standard if r['domain']=='UrbanEV'})
+                  if config['scope']==cand.SCOPE else [] if config['scope']==dual.SCOPE else config['models']):
         if config['scope'] == V16_SCOPE and model == config['model_revision']+'_shared_horizon':
             continue
         rows=[r for r in standard if r['model']==model and r['domain']=='UrbanEV']
@@ -145,8 +158,8 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
         averages.append(dict(model=model,scale='train-standardized four-H equal weight',mse=sum(r['mse'] for r in rows)/4,mae=sum(r['mae'] for r in rows)/4))
     csv_new(folder/'urban-four-H-standardized.csv',averages,['model','scale','mse','mae'])
     write_new(folder/'source-ledger.json',ledger)
-    if config['scope'] in (V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
-        controls = []
+    if config['scope'] in (V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE,cand.SCOPE):
+        controls = config['reuse']['records'] if config['scope']==cand.SCOPE else []
         combined = dict(fresh=ledger, cached_controls=controls, **extra)
         write_new(folder/'logical-results.json', combined)
         if read(folder/'logical-results.json') != combined:
@@ -174,12 +187,12 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
             raise ValueError('v14 logical summary changed')
     # All generated tables and ledger are closed before collecting identities.
     if verify_task_set(config,folder)!=frozen:raise ValueError('frozen set changed while writing summaries')
-    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):verify_group_seal(config,folder)
+    if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE,cand.SCOPE):verify_group_seal(config,folder)
     for task in config['tasks']:
         name=task['id']
         if sha(folder/name/'best.pt')!=frozen[name]['best_sha256']:raise ValueError('best changed before seal')
         claim=read(folder/'claims'/(name+'.json'))
-        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE) else folder/'frozen-best.json'
+        freeze=freeze_path(config,folder,name) if config['scope'] in (V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE,cand.SCOPE) else folder/'frozen-best.json'
         if claim['task_id']!=name or claim['freeze_sha256']!=sha(freeze):raise ValueError('claim changed before seal')
         for phase in ('train','test'):
             for rel,expected in read(folder/'receipts'/(name+'-'+phase+'.json'))['files'].items():
@@ -193,7 +206,7 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
         from .test_results import row
         commit=read(folder/'runtime.json')['commit']
         write_new(folder/'results-fragment.json',[row(folder,t,t['chapter_version'],commit)
-                  for t in config['tasks'] if t.get('chapter_version')])
+                  for t in config['tasks'] if t.get('chapter_version') is not None])
     files={str(p.relative_to(folder)):sha(p) for p in sorted(folder.rglob('*')) if p.is_file()}
     verify_payload(folder,files,with_controls=False)
     write_new(folder/'manifest.json',dict(**extra,files=files,scope=config['scope'],
@@ -210,7 +223,7 @@ def seal(config,folder,*,anchor=None,runtime_pin=None,check_stop=None):
     development={}
     from .bd_spec import SCOPE as DEVELOPMENT_SCOPE, REVISION
     from .bd_spec_v3 import SCOPE as V3_SCOPE, REVISION as V3_REVISION
-    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE):
+    if config['scope'] in (DEVELOPMENT_SCOPE,V3_SCOPE,V4_SCOPE,V5_SCOPE,V6_SCOPE,V7_SCOPE,V8_SCOPE,V9_SCOPE,V10_SCOPE,V11_SCOPE,V12_SCOPE,V13_SCOPE,V14_SCOPE,V15_SCOPE,V16_SCOPE,V17_SCOPE,V18_SCOPE,V19_SCOPE,BATCH_SCOPE,dual.SCOPE,cand.SCOPE):
         development=dict(model_revision=config['model_revision'],test_usage='development_feedback_not_blind',
                          prior_ch4_test_evaluations=config['previous_test_evaluations'],
                          cumulative_ch4_test_evaluations=config['previous_test_evaluations']+len(standard))

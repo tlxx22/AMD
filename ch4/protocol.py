@@ -1,5 +1,6 @@
 """Approved dataset-level protocol, including the latest 20/40 patience amendment."""
 from . import charged_dual as dual
+from . import candidate_protocol as cand
 from .bd_spec_three import SCOPE as BATCH_SCOPE
 from .bd_spec_v19 import SCOPE as V19_SCOPE
 from .bd_spec_v18 import SCOPE as V18_SCOPE
@@ -52,7 +53,7 @@ def validate_resource_admission(plan):
 
 
 def dataset_protocol(domain):
-    if domain not in ('UrbanEV','PEMS04','PEMS08',*CITIES):raise ValueError('unregistered domain')
+    if domain not in ('UrbanEV','PEMS04','PEMS08',cand.ST,cand.MP,*CITIES):raise ValueError('unregistered domain')
     pems=domain.startswith('PEMS')
     batch=16 if pems else {'AMS':4,'SZH':8}.get(domain,32)
     return dict(batch=batch,eval_batch=batch,batch_candidates=[batch//(2**i) for i in range(batch.bit_length())],
@@ -99,6 +100,8 @@ def resolved_optimization(name,domain):
 
 
 def validate_plan(plan):
+    if plan.get('scope')==cand.SCOPE:
+        return cand.validate(plan)
     if plan.get("scope")==dual.SCOPE:
         return dual.validate(plan)
     import math

@@ -38,6 +38,9 @@ def dataset(task,arrays,split):
 
 def make_model(task,arrays):
     name=task['model']
+    if task.get('group') and task.get('chapter_version') in (4,5,7,15,17):
+        from .candidate_models import build_candidate
+        return build_candidate(task['chapter_version'],task['mode'],task['domain'],task['features'],task['N'])
     from . import bd_spec_v11, bd_spec_v12, bd_spec_v13, bd_spec_v14, bd_spec_v15, bd_spec_v16, bd_spec_v17, bd_spec_v18, bd_spec_v19, bd_spec_three
     if name in bd_spec_three.ALL_MODELS:
         from .model_three import ThreePaths
@@ -203,6 +206,7 @@ def evaluate(model,loader,task,arrays,device,access,stop,phase,save=None):
     model.eval();standard=MetricTotals();physical=MetricTotals();positions=[MetricTotals() for _ in range(task['P'])]
     scale=torch.as_tensor(np.array(arrays['target_scale'],copy=True),dtype=torch.float64,device=device)
     batches=0;origins=0
+    stations = ([MetricTotals() for _ in task['node_order']] if task['domain']=='MP-EVData' else [])
     if save is not None:
         save=Path(save);save.mkdir(exist_ok=False)
         shape=(len(loader.dataset),task['P'],task['N'])
@@ -223,6 +227,8 @@ def evaluate(model,loader,task,arrays,device,access,stop,phase,save=None):
             model.observer.outputs(y, batch['y'], batch['mask'])
         standard.update(y,batch['y'],batch['mask']);physical.update(y.double()*scale,batch['y'].double()*scale,batch['mask'])
         for p,metric in enumerate(positions):metric.update(y[:,p],batch['y'][:,p],batch['mask'][:,p])
+        for i,metric in enumerate(stations):
+            metric.update(y[:,:,i],batch['y'][:,:,i],batch['mask'][:,:,i])
         if save is not None:
             end=origins+len(y)
             for k,v in [('prediction',y),('truth',batch['y']),('mask',batch['mask'])]:outputs[k][origins:end]=v.cpu().numpy()
@@ -238,7 +244,8 @@ def evaluate(model,loader,task,arrays,device,access,stop,phase,save=None):
         labels=origin_values[:,None]+task['H']-1+np.arange(task['P'])[None]
         np.save(save/'target_times.npy',arrays['times'][labels],allow_pickle=False)
     return dict(formal_train_standardized=standard.result(),auxiliary_physical_units=physical.result(),
-                positions_train_standardized=[m.result() for m in positions],origins=origins,batches=batches)
+                positions_train_standardized=[m.result() for m in positions],origins=origins,batches=batches,
+                **({'stations':dict(zip(task['node_order'],[m.result() for m in stations]))} if stations else {}))
 
 
 def run(task,folder,phase,stop,binding,*,test_folder=None,resume=None,resume_review=None,device='cuda:0'):

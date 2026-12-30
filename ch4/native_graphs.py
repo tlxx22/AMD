@@ -67,13 +67,17 @@ def topology_diagnostics(adjacency):
                 strong_components=int(connected_components(sp.csr_matrix(edge),directed=True,connection='strong')[0]))
 
 
-def laplacian_encoding(adjacency,dimension):
+def laplacian_encoding(adjacency,dimension,*,mp_seven=False):
     # Exact source PDFormer/STDN normalization, eig sorting and isolated-node skip.
     a=sp.coo_matrix(adjacency);degree=np.asarray(a.sum(1));isolated=int((degree==0).sum())
     inverse=np.zeros_like(degree,dtype=float);np.power(degree,-.5,out=inverse,where=degree!=0)
     d=sp.diags(inverse.flatten());lap=sp.eye(a.shape[0])-a.dot(d).transpose().dot(d)
     values,vectors=np.linalg.eig(lap.toarray());order=values.argsort()
     result=np.real(vectors[:,order])[:,isolated+1:dimension+isolated+1]
+    if mp_seven:
+        if a.shape != (7,7) or dimension not in (8,32):
+            raise ValueError('MP-EVData spectral extent')
+        result=np.pad(result, ((0,0),(0,dimension-result.shape[1])))
     if result.shape[1]!=dimension:raise ValueError('source Laplacian dimension not supported by node/isolated count')
     if not np.isfinite(result).all():raise ValueError('source Laplacian contains nonfinite values')
     return result.astype(np.float32)
@@ -155,7 +159,7 @@ def save_fixed_artifacts(destination,adjacency,identity,*,non_pems,pd_adjacency=
     values=dict(base_adjacency=a,gwn_supports=doubletransition(a),d2_supports=d2_doubletransition(a),adj_mx=pd_a,sh_mx=source_hops(pd_a),stdn_adjacency=binary)
     failures={}
     for model,key,graph,dimension in [('PDFormer','laplacian8',pd_a,8),('STDN','laplacian32',binary,32)]:
-        try:values[key]=laplacian_encoding(graph,dimension)
+        try:values[key]=laplacian_encoding(graph,dimension,mp_seven=identity.get("domain")=="MP-EVData")
         except (ValueError,np.linalg.LinAlgError) as error:failures[model]=str(error)
     for key,value in values.items():np.save(destination/(key+'.npy'),value,allow_pickle=False)
     write_new(destination/'identity.json',dict(identity=identity,code_sha256=sha(__file__),
